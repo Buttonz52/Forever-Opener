@@ -66,7 +66,10 @@ const BASE: Ability[] = [
   {
     id: 'ghostly-strike', name: 'Ghostly Strike', icon: 'spell_shadow_curse', category: 'builder',
     cost: 40, cooldown: 20, onGcd: true, comboPoints: 1, requiresTalent: 'ghostly-strike',
-    auras: [{ id: 'ghostly-strike', name: 'Ghostly Strike', target: 'self', category: 'buff', duration: 7 }],
+    auras: [
+      { id: 'ghostly-strike', name: 'Ghostly Strike', target: 'self', category: 'buff', duration: 7 },
+      { id: 'ghostly-opening', name: 'Ambush/Garrote ready', target: 'self', category: 'buff', duration: 7, allowsWithoutStealth: ['ambush', 'garrote'], note: 'Next Ambush or Garrote within 7 sec needs no Stealth' },
+    ],
     tooltip: { range: 'Melee Range', castTime: 'Instant', text: 'A strike that deals damage and increases your chance to dodge by 15% for 7 sec. Awards 1 combo point.' },
     verified: false,
   },

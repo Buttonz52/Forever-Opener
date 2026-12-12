@@ -67,6 +67,9 @@ export function simulate(plan: PlanItem[], rc: ResolvedConfig, opts: SimOptions 
       const spec = specOf(a);
       return !!spec && (spec.costMultiplier !== undefined || spec.costDelta !== undefined) && affects(spec, ab);
     });
+  /** A buff letting this ability skip its Stealth requirement (Ghostly Strike), if one is up. */
+  const stealthBypass = (ab: Ability, tick: number) =>
+    auras.find((a) => a.target === 'self' && tick >= a.start && tick < a.end && !!specOf(a)?.allowsWithoutStealth?.includes(ab.id));
   /** Energy cost at a tick after those buffs. Percentages round down. */
   const costAt = (ab: Ability, tick: number) => {
     let m = 1;
@@ -119,7 +122,7 @@ export function simulate(plan: PlanItem[], rc: ResolvedConfig, opts: SimOptions 
       casts.push(invalid(ab.requiresRace ? `${ab.name} is a racial for another race` : `Requires the ${ab.name} talent`, at));
       continue;
     }
-    if (ab.requiresStealth && !stealthed) { casts.push(invalid('Requires Stealth — you are not stealthed here', at)); continue; }
+    if (ab.requiresStealth && !stealthed && !stealthBypass(ab, t)) { casts.push(invalid('Requires Stealth — you are not stealthed here', at)); continue; }
     if (ab.finisher && cp === 0) { casts.push(invalid('Finishing move needs at least 1 combo point', at)); continue; }
     if (ab.cost > rc.maxEnergy) { casts.push(invalid(`Costs ${ab.cost} energy but your maximum is ${rc.maxEnergy}`, at)); continue; }
 
@@ -133,12 +136,20 @@ export function simulate(plan: PlanItem[], rc: ResolvedConfig, opts: SimOptions 
       at = t;
     }
 
+    // waiting for energy can outlast the Ghostly Strike window
+    let bypass: AuraInstance | undefined;
+    if (ab.requiresStealth && !stealthed) {
+      bypass = stealthBypass(ab, t);
+      if (!bypass) { casts.push(invalid('Not stealthed — the Ghostly Strike window ran out while waiting for energy', t)); continue; }
+    }
+
     // ── Cast ──
     const energyBefore = e;
     const cpBefore = cp;
     e -= costAt(ab, t);
     // buffs like Boot Knife ("your next finisher") are used up by this cast
     for (const a of costAuras(ab, t)) if (specOf(a)!.consumedOnUse) a.end = t;
+    if (bypass) bypass.end = t;
     if (ab.energyGain) e = Math.min(rc.maxEnergy, e + ab.energyGain);
     const cpSpent = ab.finisher ? cp : 0;
     if (ab.finisher) cp = 0;

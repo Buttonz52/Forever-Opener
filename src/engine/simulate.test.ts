@@ -193,3 +193,23 @@ describe('death mark', () => {
     expect(at(r, 3)).toBe(11);
   });
 });
+
+describe('ghostly strike', () => {
+  const gs = { talents: { 'ghostly-strike': 1 } };
+  it('lets the next Ambush or Garrote within 7 s skip Stealth, once', () => {
+    const r = simulate([p('cheap-shot', 0), p('ghostly-strike', 1), p('ambush', 2), p('garrote', 3)], fast(gs));
+    expect(r.casts[2].invalid).toBeUndefined();
+    expect(r.casts[3].invalid).toMatch(/Stealth/); // used up by Ambush
+  });
+
+  it('expires after 7 s', () => {
+    const r = simulate([p('cheap-shot', 0), p('ghostly-strike', 1), p('garrote', 8.5)], fast(gs));
+    expect(r.casts[2].invalid).toMatch(/Stealth/);
+  });
+
+  it('is lost if you are still waiting for energy when it runs out', () => {
+    // CS → GS at 1 s (10 left) → SS waits to 3.5 s (0 left) → Ambush (60) not affordable until 9.5 s; window ends at 8 s
+    const r = simulate([p('cheap-shot', 0), p('ghostly-strike', 1), p('sinister-strike', 2), p('ambush', 3)], cfg(gs));
+    expect(r.casts[3].invalid).toMatch(/window ran out/);
+  });
+});

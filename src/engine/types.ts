@@ -23,6 +23,8 @@ export interface AuraSpec {
   costDelta?: number;
   /** Which abilities the cost change applies to: a list of ability ids, or every finisher. */
   costAffects?: string[] | 'finishers';
+  /** While active on self, these abilities don't need Stealth (Ghostly Strike → Ambush, Garrote). Used up by that cast. */
+  allowsWithoutStealth?: string[];
   /** The aura ends as soon as an affected ability is cast (e.g. "your next finisher"). */
   consumedOnUse?: boolean;
   /** Ends early when the player leaves stealth etc. Purely informational for now. */

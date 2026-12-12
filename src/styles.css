@@ -194,11 +194,6 @@ dd { margin: 0; }
 .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
 .field > label { font-size: 13px; color: var(--muted); }
 .field p { margin: 0; }
-.result { margin: 8px 0 12px; padding: 10px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); }
-.mod-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0 10px; align-items: end; margin-bottom: 12px; }
-.mod-form .btn { margin-bottom: 12px; }
-.mods, .applied { padding-left: 18px; }
-.mods li { display: flex; gap: 8px; align-items: center; padding: 4px 0; }
 
 /* ── Saved lists ───────────────────────────────── */
 .saved .row { margin-bottom: 8px; }

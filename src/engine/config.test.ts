@@ -3,7 +3,6 @@ import { DEFAULT_CONFIG, cleanConfig, resolveConfig, type PlayerConfig } from '.
 import { upsert, withoutTalents } from '../state';
 
 const max = (over: Partial<PlayerConfig>) => resolveConfig({ ...DEFAULT_CONFIG, ...over }).maxEnergy;
-const gear = (delta: number) => ({ id: 'g', label: 'Gear', enabled: true, modifier: { type: 'maxEnergy' as const, delta } });
 
 describe('max energy', () => {
   it('is 100 base, fixed regen of 1 per 0.1 s', () => {
@@ -11,20 +10,17 @@ describe('max energy', () => {
     expect(r.maxEnergy).toBe(100);
     expect(r.regenPerDs).toBe(1);
   });
-  it('is raised by Gnome, Vigor and gear', () => {
+  it('is raised by Gnome and Vigor', () => {
     expect(max({ race: 'gnome' })).toBe(105);
     expect(max({ talents: { vigor: 1 } })).toBe(105);
     expect(max({ talents: { vigor: 2 } })).toBe(110);
     expect(max({ race: 'gnome', talents: { vigor: 2 } })).toBe(115);
-    expect(max({ race: 'gnome', talents: { vigor: 2 }, customModifiers: [gear(10)] })).toBe(125);
-    expect(max({ customModifiers: [gear(10)] })).toBe(110);
-    expect(max({ customModifiers: [{ ...gear(10), enabled: false }] })).toBe(100);
   });
 });
 
 describe('saved config', () => {
-  it('drops settings from older versions (base energy, regen)', () => {
-    const old = { ...DEFAULT_CONFIG, baseMaxEnergy: 150, regenPerSecond: 50 } as unknown as PlayerConfig;
+  it('drops settings from older versions (base energy, regen, custom modifiers)', () => {
+    const old = { ...DEFAULT_CONFIG, baseMaxEnergy: 150, regenPerSecond: 50, customModifiers: [{ id: 'g', label: 'Gear', enabled: true, modifier: { type: 'maxEnergy', delta: 10 } }] } as unknown as PlayerConfig;
     const c = cleanConfig(old);
     expect(c).toEqual(DEFAULT_CONFIG);
     expect(resolveConfig(c).maxEnergy).toBe(100);

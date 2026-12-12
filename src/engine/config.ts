@@ -3,13 +3,13 @@ import { ABILITIES } from '../data/abilities';
 import { TALENT_BY_ID } from '../data/talents';
 import { RACE_BY_ID } from '../data/races';
 
-/** Everything outside the timeline itself that changes the maths. */
 /** Fixed for every rogue: 100 base max energy, 1 energy every 0.1 s. */
 export const BASE_MAX_ENERGY = 100;
 export const REGEN_PER_SECOND = 10;
 /** Rogue global cooldown, fixed. */
 export const GCD_SECONDS = 1;
 
+/** Everything outside the timeline itself that changes the maths. */
 export interface PlayerConfig {
   race: string;
   /** 'max' or a fixed number. */
@@ -17,15 +17,6 @@ export interface PlayerConfig {
   startStealthed: boolean;
   /** talentId → rank */
   talents: Record<string, number>;
-  /** Free-form extra modifiers (gear, set bonuses, consumables…). */
-  customModifiers: CustomModifier[];
-}
-
-export interface CustomModifier {
-  id: string;
-  label: string;
-  enabled: boolean;
-  modifier: Modifier;
 }
 
 export const DEFAULT_CONFIG: PlayerConfig = {
@@ -33,7 +24,6 @@ export const DEFAULT_CONFIG: PlayerConfig = {
   startingEnergy: 'max',
   startStealthed: true,
   talents: {},
-  customModifiers: [],
 };
 
 export interface ResolvedConfig {
@@ -52,7 +42,7 @@ export interface ResolvedConfig {
 /** Settings saved on the Advanced page: everything except talents. */
 export type AdvancedSettings = Omit<PlayerConfig, 'talents'>;
 
-/** Keep only known keys (drops settings from older versions, e.g. baseMaxEnergy). */
+/** Keep only known keys (drops settings from older versions: baseMaxEnergy, gcd, customModifiers…). */
 export function cleanConfig(c: Partial<PlayerConfig> | undefined): PlayerConfig {
   const d = DEFAULT_CONFIG;
   return {
@@ -60,7 +50,6 @@ export function cleanConfig(c: Partial<PlayerConfig> | undefined): PlayerConfig 
     startingEnergy: c?.startingEnergy ?? d.startingEnergy,
     startStealthed: c?.startStealthed ?? d.startStealthed,
     talents: c?.talents ?? d.talents,
-    customModifiers: (c?.customModifiers ?? d.customModifiers).filter((m) => m.modifier.type !== 'regenMultiplier'),
   };
 }
 
@@ -71,7 +60,6 @@ export function collectModifiers(cfg: PlayerConfig): Modifier[] {
     const t = TALENT_BY_ID[id];
     if (t && rank > 0) mods.push(...t.modifiers(Math.min(rank, t.maxRank)));
   }
-  for (const c of cfg.customModifiers) if (c.enabled) mods.push(c.modifier);
   return mods;
 }
 

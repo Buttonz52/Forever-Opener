@@ -2,7 +2,7 @@
 // so that energy regen (1 energy per 0.1 s by default) stays exact.
 
 export type AuraTarget = 'self' | 'target';
-export type AuraCategory = 'stun' | 'incapacitate' | 'bleed' | 'snare' | 'buff' | 'other';
+export type AuraCategory = 'stun' | 'incapacitate' | 'bleed' | 'snare' | 'buff' | 'stealth' | 'other';
 
 export interface AuraSpec {
   id: string;

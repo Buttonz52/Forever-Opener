@@ -213,3 +213,13 @@ describe('ghostly strike', () => {
     expect(r.casts[3].invalid).toMatch(/window ran out/);
   });
 });
+
+describe('vanish', () => {
+  it('puts you back in stealth for a second opener', () => {
+    const r = simulate([p('cheap-shot', 0), p('sinister-strike', 1), p('vanish', 2), p('cheap-shot', 3)], fast());
+    expect(r.stealth[r.casts[2].at]).toBe(true);
+    expect(r.casts[3].invalid).toBeUndefined();
+    const again = simulate([p('cheap-shot', 0), p('sinister-strike', 1), p('cheap-shot', 3)], fast());
+    expect(again.casts[2].invalid).toMatch(/Stealth/);
+  });
+});

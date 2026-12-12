@@ -34,6 +34,7 @@ const AURA_COLOR: Record<AuraInstance['category'], [string, string]> = {
   bleed: ['#3d2a16', '#d89a3a'],
   snare: ['#1d3346', '#7fc7ff'],
   buff: ['#1f3b2c', '#4fbf7f'],
+  stealth: ['#25213a', '#8f86c9'],
   other: ['#2a2e38', '#a9a59a'],
 };
 
@@ -76,7 +77,23 @@ export function Timeline(props: Props) {
   const gcdCasts = sim.casts.filter((c) => onGcd(c));
   const offCasts = pack(sim.casts.filter((c) => !onGcd(c)), (c) => c.at, (c) => c.at + 8);
   const offRows = Math.max(1, ...offCasts.map((x) => x.row + 1));
-  const selfAuras = pack(sim.auras.filter((a) => a.target === 'self'), (a) => a.start, (a) => a.end);
+  // Stealth periods shown as a bar in the Buffs lane: from the start, and after Vanish or Shadowmeld-like casts.
+  const stealthBars = useMemo(() => {
+    const bars: AuraInstance[] = [];
+    let from: number | null = null;
+    for (let t = 0; t <= sim.length; t++) {
+      const on = t < sim.length && !!sim.stealth[t];
+      if (on && from === null) from = t;
+      if (!on && from !== null) {
+        const start = from;
+        const by = sim.casts.find((c) => !c.invalid && c.at === start && resolved.abilities[c.abilityId]?.entersStealth);
+        bars.push({ key: `stealth${start}`, auraId: 'stealth', name: by ? `Stealth (${resolved.abilities[by.abilityId].name})` : 'Stealth', target: 'self', category: 'stealth', start, end: t, sourceUid: by?.uid ?? '', sourceAbility: by?.abilityId ?? '' });
+        from = null;
+      }
+    }
+    return bars;
+  }, [sim, resolved]);
+  const selfAuras = pack([...stealthBars, ...sim.auras.filter((a) => a.target === 'self')], (a) => a.start, (a) => a.end);
   const targetAuras = pack(sim.auras.filter((a) => a.target === 'target'), (a) => a.start, (a) => a.end);
   const selfRows = Math.max(1, ...selfAuras.map((x) => x.row + 1));
   const targetRows = Math.max(1, ...targetAuras.map((x) => x.row + 1));

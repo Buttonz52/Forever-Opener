@@ -123,20 +123,17 @@ h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: v
 .cp { position: absolute; text-align: center; font-size: 11px; color: var(--orange); letter-spacing: 1px; white-space: nowrap; }
 .cp s { color: #6b5a50; margin-right: 2px; }
 
-.cast { position: absolute; top: 2px; height: 60px; border-radius: 6px; background: #0b0d12; border: 2px solid var(--cat, #888); color: var(--text); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 2px; font: inherit; font-size: 10px; line-height: 1; cursor: grab; overflow: hidden; text-align: center; }
-.cast .icon.fluid { width: min(40px, 100%); height: auto; aspect-ratio: 1; border-radius: 4px; box-shadow: inset 0 0 0 1px #0008; }
-.cast .icon-fallback.fluid { font-size: 11px; }
-.cast .cast-sub { color: var(--rogue); font-variant-numeric: tabular-nums; }
-.cast:hover { box-shadow: 0 0 0 1px var(--cat, #888), 0 0 10px #fff56933; }
-.cast.late { border-color: var(--orange); box-shadow: 0 0 0 1px var(--orange); }
-.cast.late .cast-sub { color: var(--orange); }
-.cast.bad { background: repeating-linear-gradient(45deg, #4a2420 0 6px, #3a1a17 6px 12px); border-color: var(--red); }
-.cast.bad .icon { filter: grayscale(1) brightness(.7); }
-.cast.bad .cast-sub { color: #ffb3a7; }
-.cast.selected { outline: 2px solid #fff; outline-offset: 1px; }
-.cast.ghost { pointer-events: none; opacity: .75; border-style: dashed; border-color: var(--rogue); }
-.cast.ghost.late { border-color: var(--orange); background: #2a1a10; }
-.cast.ghost.bad { border-color: var(--red); }
+/* Timeline casts: just the icon. */
+.cast { position: absolute; top: 10px; height: auto; aspect-ratio: 1; padding: 0; border: none; background: none; border-radius: 4px; cursor: grab; font: inherit; color: inherit; }
+.cast.off { top: 3px; }
+.cast .icon.fluid { width: 100%; height: 100%; border-radius: 4px; border: none; box-shadow: 0 1px 4px #000a; }
+.cast .icon-fallback.fluid { font-size: 10px; }
+.cast:hover .icon, .cast:focus-visible .icon { filter: brightness(1.2); }
+.cast.late::after, .cast.bad::after { content: ''; position: absolute; left: 0; right: 0; bottom: -5px; height: 3px; border-radius: 2px; background: var(--orange); }
+.cast.bad::after { background: var(--red); }
+.cast.bad .icon { filter: grayscale(1) brightness(.6); }
+.cast.selected { outline: 2px solid #fff; outline-offset: 2px; }
+.cast.ghost { pointer-events: none; opacity: .6; }
 .req-marker { position: absolute; top: 30px; height: 4px; border-top: 2px dashed var(--orange); pointer-events: none; }
 .req-marker.ghost { border-color: var(--rogue); }
 .aura-lane { height: auto; }

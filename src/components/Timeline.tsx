@@ -58,6 +58,9 @@ export function Timeline(props: Props) {
   const pct = (t: number) => `${((t - view.start) / span) * 100}%`;
   const w = (d: number) => `${(d / span) * 100}%`;
 
+  /** Casts are just their icon: as wide as the icon, or the GCD slot if that's narrower (zoomed out). */
+  const slim = (gcd: boolean) => `min(${gcd ? 44 : 30}px, ${w(resolved.gcdDs)})`;
+
   const timeAt = (clientX: number) => {
     const r = trackRef.current!.getBoundingClientRect();
     const raw = view.start + ((clientX - r.left) / r.width) * span;
@@ -118,7 +121,7 @@ export function Timeline(props: Props) {
       {hoverT !== null && preview.at !== hoverT && (
         <div className="req-marker ghost" style={{ left: pct(hoverT), width: w(preview.at - hoverT) }} />
       )}
-      <div className={`cast ghost ${preview.invalid ? 'bad' : preview.delay > 0 ? 'late' : ''}`} style={{ left: pct(preview.at), width: w(resolved.gcdDs) }}>
+      <div className={`cast ghost ${previewOnGcd ? '' : 'off'} ${preview.invalid ? 'bad' : preview.delay > 0 ? 'late' : ''}`} style={{ left: pct(preview.at), width: slim(previewOnGcd) }}>
         <AbilityIcon ability={resolved.abilities[drag.abilityId]} size={40} fluid />
       </div>
     </>
@@ -157,7 +160,7 @@ export function Timeline(props: Props) {
 
         <div className="lane" style={{ height: offRows * 34 + 6 }}>
           {offCasts.map(({ item: c, row }) => (
-            <CastBlock key={c.uid} c={c} {...props} style={{ left: pct(c.at), width: w(resolved.gcdDs * 0.8), top: 3 + row * 34, height: 30 }} />
+            <CastBlock key={c.uid} c={c} {...props} off style={{ left: pct(c.at), width: slim(false), top: 3 + row * 34 }} />
           ))}
           {!previewOnGcd && ghost}
         </div>
@@ -167,7 +170,7 @@ export function Timeline(props: Props) {
             c.delay > 0 && !c.invalid ? <div key={`r${c.uid}`} className="req-marker" style={{ left: pct(c.requestedAt), width: w(c.at - c.requestedAt) }} /> : null,
           )}
           {gcdCasts.map((c) => (
-            <CastBlock key={c.uid} c={c} {...props} style={{ left: pct(c.at), width: w(resolved.gcdDs) }} />
+            <CastBlock key={c.uid} c={c} {...props} style={{ left: pct(c.at), width: slim(true) }} />
           ))}
           {previewOnGcd && ghost}
         </div>
@@ -199,11 +202,11 @@ export function Timeline(props: Props) {
   );
 }
 
-function CastBlock({ c, style, resolved, selected, onSelect, setDrag, onRemove }: Props & { c: CastResult; style: React.CSSProperties }) {
+function CastBlock({ c, style, off, resolved, selected, onSelect, setDrag, onRemove }: Props & { c: CastResult; style: React.CSSProperties; off?: boolean }) {
   const ab = resolved.abilities[c.abilityId];
   const tip = useAbilityTip(c.abilityId, c);
   if (!ab) return null;
-  const cls = ['cast', c.invalid ? 'bad' : c.delay > 0 && c.delayReasons.some((r) => r !== 'gcd' && r !== 'order') ? 'late' : '', selected === c.uid ? 'selected' : ''].join(' ');
+  const cls = ['cast', off ? 'off' : '', c.invalid ? 'bad' : c.delay > 0 && c.delayReasons.some((r) => r !== 'gcd' && r !== 'order') ? 'late' : '', selected === c.uid ? 'selected' : ''].join(' ');
   return (
     <button
       type="button"
@@ -232,7 +235,6 @@ function CastBlock({ c, style, resolved, selected, onSelect, setDrag, onRemove }
       aria-label={`${ab.name} at ${(c.at / 10).toFixed(1)} seconds${c.invalid ? ` — ${c.invalid}` : ''}`}
     >
       <AbilityIcon ability={ab} size={40} fluid />
-      {c.invalid ? <span className="cast-sub">invalid</span> : c.delay > 0 ? <span className="cast-sub">+{(c.delay / 10).toFixed(1)}s</span> : <span className="cast-sub">{ab.cost > 0 ? `−${ab.cost}` : '0'}</span>}
     </button>
   );
 }

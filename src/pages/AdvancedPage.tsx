@@ -1,0 +1,191 @@
+import { useState } from 'react';
+import type { useAppState } from '../state';
+import { newUid } from '../state';
+import { DEFAULT_CONFIG, type CustomModifier, type ResolvedConfig } from '../engine/config';
+import type { Modifier } from '../engine/types';
+import { RACES, RACE_BY_ID } from '../data/races';
+import { ABILITIES } from '../data/abilities';
+
+type App = ReturnType<typeof useAppState>;
+
+const AURAS = Array.from(new Map(ABILITIES.flatMap((a) => a.auras ?? []).map((a) => [a.id, a.name])).entries());
+
+const KINDS: { type: Modifier['type']; label: string; needs: 'ability' | 'aura' | 'none'; field: 'delta' | 'multiplier' | 'value' }[] = [
+  { type: 'cost', label: 'Energy cost ±', needs: 'ability', field: 'delta' },
+  { type: 'cooldown', label: 'Cooldown ± (s)', needs: 'ability', field: 'delta' },
+  { type: 'comboPoints', label: 'Combo points ±', needs: 'ability', field: 'delta' },
+  { type: 'auraDuration', label: 'Duration ± (s)', needs: 'aura', field: 'delta' },
+  { type: 'auraDuration', label: 'Duration × ', needs: 'aura', field: 'multiplier' },
+  { type: 'maxEnergy', label: 'Max energy ±', needs: 'none', field: 'delta' },
+  { type: 'regenMultiplier', label: 'Energy regen ×', needs: 'none', field: 'value' },
+];
+
+function describeMod(m: Modifier): string {
+  const ab = (id: string) => ABILITIES.find((a) => a.id === id)?.name ?? id;
+  const au = (id: string) => AURAS.find(([k]) => k === id)?.[1] ?? id;
+  const sign = (n: number) => (n > 0 ? `+${n}` : `${n}`);
+  switch (m.type) {
+    case 'cost': return `${ab(m.ability)} energy cost ${sign(m.delta)}`;
+    case 'cooldown': return `${ab(m.ability)} cooldown ${sign(m.delta)}s`;
+    case 'comboPoints': return `${ab(m.ability)} combo points ${sign(m.delta)}`;
+    case 'auraDuration': return `${au(m.aura)} duration ${m.multiplier ? `×${m.multiplier}` : `${sign(m.delta ?? 0)}s`}`;
+    case 'maxEnergy': return `Max energy ${sign(m.delta)}`;
+    case 'maxEnergyMultiplier': return `Max energy ×${m.value}`;
+    case 'regenMultiplier': return `Energy regen ×${m.value}`;
+    case 'unlock': return `Unlock ${ab(m.ability)}`;
+  }
+}
+
+export function AdvancedPage({ app, resolved }: { app: App; resolved: ResolvedConfig }) {
+  const { config } = app.state;
+  const set = app.setConfig;
+  const [kind, setKind] = useState(0);
+  const [target, setTarget] = useState(ABILITIES[0].id);
+  const [aura, setAura] = useState(AURAS[0][0]);
+  const [amount, setAmount] = useState(-5);
+  const [label, setLabel] = useState('');
+
+  const add = () => {
+    const k = KINDS[kind];
+    let m: Modifier;
+    if (k.type === 'cost' || k.type === 'cooldown' || k.type === 'comboPoints') m = { type: k.type, ability: target, delta: amount };
+    else if (k.type === 'auraDuration') m = k.field === 'multiplier' ? { type: 'auraDuration', aura, multiplier: amount } : { type: 'auraDuration', aura, delta: amount };
+    else if (k.type === 'maxEnergy') m = { type: 'maxEnergy', delta: amount };
+    else m = { type: 'regenMultiplier', value: amount };
+    const c: CustomModifier = { id: newUid(), label: label || describeMod(m), enabled: true, modifier: m };
+    set((cfg) => ({ ...cfg, customModifiers: [...cfg.customModifiers, c] }));
+    setLabel('');
+  };
+
+  const num = (v: string, fallback: number) => (v === '' || Number.isNaN(Number(v)) ? fallback : Number(v));
+
+  return (
+    <main className="page">
+      <div className="adv-grid">
+        <section className="panel">
+          <h1>Character</h1>
+          <div className="field">
+            <label htmlFor="race">Race</label>
+            <select id="race" className="input" value={config.race} onChange={(e) => set((c) => ({ ...c, race: e.target.value }))}>
+              {RACES.map((r) => (
+                <option key={r.id} value={r.id}>{r.name} ({r.faction})</option>
+              ))}
+            </select>
+            <p className="muted small">{RACE_BY_ID[config.race]?.note}</p>
+          </div>
+          <div className="field">
+            <label htmlFor="base">Base max energy</label>
+            <input id="base" className="input" type="number" value={config.baseMaxEnergy} onChange={(e) => set((c) => ({ ...c, baseMaxEnergy: num(e.target.value, 100) }))} />
+          </div>
+          <div className="field">
+            <label htmlFor="regen">Energy regen per second</label>
+            <input id="regen" className="input" type="number" step="0.5" value={config.regenPerSecond} onChange={(e) => set((c) => ({ ...c, regenPerSecond: num(e.target.value, 10) }))} />
+            <p className="muted small">Default 10 / s (1 energy every 0.1 s).</p>
+          </div>
+          <div className="field">
+            <label htmlFor="gcd">Global cooldown (s)</label>
+            <input id="gcd" className="input" type="number" step="0.1" value={config.gcd} onChange={(e) => set((c) => ({ ...c, gcd: num(e.target.value, 1) }))} />
+          </div>
+          <div className="field">
+            <label htmlFor="start">Starting energy</label>
+            <input
+              id="start"
+              className="input"
+              type="number"
+              placeholder="max"
+              value={config.startingEnergy === 'max' ? '' : config.startingEnergy}
+              onChange={(e) => set((c) => ({ ...c, startingEnergy: e.target.value === '' ? 'max' : num(e.target.value, 100) }))}
+            />
+            <p className="muted small">Leave empty to start at max.</p>
+          </div>
+          <div className="field">
+            <label>
+              <input type="checkbox" checked={config.startStealthed} onChange={(e) => set((c) => ({ ...c, startStealthed: e.target.checked }))} /> Start in Stealth
+            </label>
+          </div>
+          <div className="result">
+            Result: <strong>{resolved.maxEnergy}</strong> max energy, <strong>{Math.round(resolved.regenPerDs * 100) / 10}</strong>/s, GCD <strong>{resolved.gcdDs / 10}s</strong>
+          </div>
+          <button type="button" className="btn" onClick={() => set((c) => ({ ...DEFAULT_CONFIG, talents: c.talents, customModifiers: c.customModifiers }))}>Reset to defaults</button>
+        </section>
+
+        <section className="panel">
+          <h1>Custom modifiers</h1>
+          <p className="muted">For gear, set bonuses, consumables or anything else outside talents.</p>
+          <div className="mod-form">
+            <div className="field">
+              <label htmlFor="kind">Effect</label>
+              <select id="kind" className="input" value={kind} onChange={(e) => setKind(Number(e.target.value))}>
+                {KINDS.map((k, i) => (
+                  <option key={i} value={i}>{k.label}</option>
+                ))}
+              </select>
+            </div>
+            {KINDS[kind].needs === 'ability' && (
+              <div className="field">
+                <label htmlFor="tgt">Ability</label>
+                <select id="tgt" className="input" value={target} onChange={(e) => setTarget(e.target.value)}>
+                  {ABILITIES.map((a) => (
+                    <option key={a.id} value={a.id}>{a.name}</option>
+                  ))}
+                </select>
+              </div>
+            )}
+            {KINDS[kind].needs === 'aura' && (
+              <div className="field">
+                <label htmlFor="aura">Buff / debuff</label>
+                <select id="aura" className="input" value={aura} onChange={(e) => setAura(e.target.value)}>
+                  {AURAS.map(([id, name]) => (
+                    <option key={id} value={id}>{name}</option>
+                  ))}
+                </select>
+              </div>
+            )}
+            <div className="field">
+              <label htmlFor="amt">Amount</label>
+              <input id="amt" className="input" type="number" step="0.1" value={amount} onChange={(e) => setAmount(num(e.target.value, 0))} />
+            </div>
+            <div className="field">
+              <label htmlFor="lbl">Label (optional)</label>
+              <input id="lbl" className="input" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="e.g. 3-piece set bonus" />
+            </div>
+            <button type="button" className="btn primary-btn" onClick={add}>Add modifier</button>
+          </div>
+
+          {config.customModifiers.length === 0 ? (
+            <p className="muted">No custom modifiers yet.</p>
+          ) : (
+            <ul className="mods">
+              {config.customModifiers.map((c) => (
+                <li key={c.id}>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={c.enabled}
+                      onChange={(e) => set((cfg) => ({ ...cfg, customModifiers: cfg.customModifiers.map((x) => (x.id === c.id ? { ...x, enabled: e.target.checked } : x)) }))}
+                    />{' '}
+                    <strong>{c.label}</strong> <span className="muted">{describeMod(c.modifier)}</span>
+                  </label>
+                  <button type="button" className="link-btn" onClick={() => set((cfg) => ({ ...cfg, customModifiers: cfg.customModifiers.filter((x) => x.id !== c.id) }))}>
+                    Remove
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <h2>Everything currently applied</h2>
+          {resolved.modifiers.length === 0 ? (
+            <p className="muted">Nothing — base values.</p>
+          ) : (
+            <ul className="applied">
+              {resolved.modifiers.map((m, i) => (
+                <li key={i}>{describeMod(m)}</li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+    </main>
+  );
+}

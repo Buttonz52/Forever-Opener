@@ -1,0 +1,74 @@
+import { useCallback, useEffect, useState } from 'react';
+import { DEFAULT_CONFIG, type PlayerConfig } from './engine/config';
+import type { PlanItem } from './engine/types';
+
+export interface Opener {
+  name: string;
+  plan: PlanItem[];
+}
+
+export interface AppState {
+  opener: Opener;
+  config: PlayerConfig;
+  saved: Opener[];
+}
+
+const KEY = 'opener-forge:v1';
+
+const EXAMPLE: Opener = {
+  name: 'Cheap Shot → Kidney',
+  plan: [
+    { uid: 'ex1', abilityId: 'cheap-shot', requestedAt: 0 },
+    { uid: 'ex2', abilityId: 'sinister-strike', requestedAt: 10 },
+    { uid: 'ex3', abilityId: 'kidney-shot', requestedAt: 30 },
+    { uid: 'ex4', abilityId: 'sinister-strike', requestedAt: 75 },
+    { uid: 'ex5', abilityId: 'eviscerate', requestedAt: 110 },
+  ],
+};
+
+const initial: AppState = { opener: EXAMPLE, config: DEFAULT_CONFIG, saved: [] };
+
+function fromHash(): Partial<AppState> | null {
+  const m = location.hash.match(/[#&]share=([^&]+)/);
+  if (!m) return null;
+  try {
+    const data = JSON.parse(decodeURIComponent(escape(atob(m[1])))) as { o: Opener; c: PlayerConfig };
+    return { opener: data.o, config: { ...DEFAULT_CONFIG, ...data.c } };
+  } catch {
+    return null;
+  }
+}
+
+export function shareUrl(state: AppState): string {
+  const payload = btoa(unescape(encodeURIComponent(JSON.stringify({ o: state.opener, c: state.config }))));
+  return `${location.origin}${location.pathname}#/timeline&share=${payload}`;
+}
+
+function load(): AppState {
+  let stored: AppState = initial;
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const s = JSON.parse(raw) as AppState;
+      stored = { ...initial, ...s, config: { ...DEFAULT_CONFIG, ...s.config } };
+    }
+  } catch {
+    /* ignore corrupt storage */
+  }
+  const shared = fromHash();
+  return shared ? { ...stored, ...shared } : stored;
+}
+
+export function useAppState() {
+  const [state, setState] = useState<AppState>(load);
+  useEffect(() => {
+    localStorage.setItem(KEY, JSON.stringify(state));
+  }, [state]);
+
+  const setPlan = useCallback((fn: (p: PlanItem[]) => PlanItem[]) => setState((s) => ({ ...s, opener: { ...s.opener, plan: fn(s.opener.plan) } })), []);
+  const setConfig = useCallback((fn: (c: PlayerConfig) => PlayerConfig) => setState((s) => ({ ...s, config: fn(s.config) })), []);
+  return { state, setState, setPlan, setConfig };
+}
+
+let counter = 0;
+export const newUid = () => `${Date.now().toString(36)}${(counter++).toString(36)}`;

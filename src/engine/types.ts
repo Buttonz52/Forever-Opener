@@ -1,0 +1,121 @@
+// Core data model. Times inside the engine are integer deciseconds (1 ds = 0.1 s)
+// so that energy regen (1 energy per 0.1 s by default) stays exact.
+
+export type AuraTarget = 'self' | 'target';
+export type AuraCategory = 'stun' | 'incapacitate' | 'bleed' | 'snare' | 'buff' | 'other';
+
+export interface AuraSpec {
+  id: string;
+  name: string;
+  target: AuraTarget;
+  category: AuraCategory;
+  /** Base duration in seconds (for finishers: the duration at 1 combo point unless durationByCp is set). */
+  duration: number;
+  /** Finishers: extra seconds per combo point beyond the first. */
+  perComboPoint?: number;
+  /** Finishers: explicit duration table indexed by combo points spent (index 0 = 1 CP). */
+  durationByCp?: number[];
+  /** Multiplies energy regen while active on self (e.g. Adrenaline Rush = 2). */
+  regenMultiplier?: number;
+  /** Ends early when the player leaves stealth etc. Purely informational for now. */
+  note?: string;
+}
+
+export type AbilityCategory = 'opener' | 'builder' | 'finisher' | 'utility' | 'cooldown';
+
+export interface Ability {
+  id: string;
+  name: string;
+  /** Wowhead/zamimg icon name, e.g. "ability_cheapshot". */
+  icon: string;
+  category: AbilityCategory;
+  /** Energy cost. */
+  cost: number;
+  /** Cooldown in seconds (0 = none). */
+  cooldown: number;
+  /** Triggers (and is blocked by) the global cooldown. */
+  onGcd: boolean;
+  /** Combo points awarded. */
+  comboPoints?: number;
+  /** Consumes all combo points, needs at least one. */
+  finisher?: boolean;
+  requiresStealth?: boolean;
+  /** Defaults to true for anything that is not explicitly false. */
+  breaksStealth?: boolean;
+  entersStealth?: boolean;
+  /** Finishes the cooldown of every other ability (Preparation). */
+  resetsCooldowns?: boolean;
+  /** Only available if this talent has at least one point. */
+  requiresTalent?: string;
+  auras?: AuraSpec[];
+  tooltip: { range?: string; castTime?: string; text: string };
+  spellId?: number;
+  /** false until imported/checked against real Forever data. */
+  verified: boolean;
+}
+
+/** A change to abilities or the player, produced by talents, race or custom config. */
+export type Modifier =
+  | { type: 'cost'; ability: string; delta: number }
+  | { type: 'cooldown'; ability: string; delta: number }
+  | { type: 'comboPoints'; ability: string; delta: number }
+  | { type: 'auraDuration'; aura: string; delta?: number; multiplier?: number }
+  | { type: 'maxEnergy'; delta: number }
+  | { type: 'maxEnergyMultiplier'; value: number }
+  | { type: 'regenMultiplier'; value: number }
+  | { type: 'unlock'; ability: string };
+
+export interface PlanItem {
+  uid: string;
+  abilityId: string;
+  /** Where the user dropped it, in deciseconds. The engine may push it later. */
+  requestedAt: number;
+}
+
+export type DelayReason = 'gcd' | 'energy' | 'cooldown' | 'order';
+
+export interface CastResult {
+  uid: string;
+  abilityId: string;
+  requestedAt: number;
+  /** Actual cast time in deciseconds. */
+  at: number;
+  delay: number;
+  delayReasons: DelayReason[];
+  /** Earliest time allowed by order, GCD and cooldown (before waiting for energy). */
+  readyAt: number;
+  /** Energy available at readyAt. */
+  energyAtReady: number;
+  energyBefore: number;
+  energyAfter: number;
+  cpBefore: number;
+  cpAfter: number;
+  cpSpent: number;
+  /** Set when the cast is impossible (not stealthed, no combo points, never enough energy…). Invalid casts are skipped. */
+  invalid?: string;
+}
+
+export interface AuraInstance {
+  key: string;
+  auraId: string;
+  name: string;
+  target: AuraTarget;
+  category: AuraCategory;
+  start: number;
+  end: number;
+  sourceUid: string;
+  sourceAbility: string;
+}
+
+export interface SimResult {
+  casts: CastResult[];
+  auras: AuraInstance[];
+  /** energy[t] for every decisecond t in [0, length]. */
+  energy: number[];
+  /** combo points at each decisecond. */
+  comboPoints: number[];
+  /** stealthed at each decisecond. */
+  stealth: boolean[];
+  length: number;
+  maxEnergy: number;
+}

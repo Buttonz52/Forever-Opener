@@ -1,0 +1,255 @@
+import { useMemo, useRef, useState } from 'react';
+import type { ResolvedConfig } from '../engine/config';
+import type { AuraInstance, CastResult, PlanItem, SimResult } from '../engine/types';
+import { previewDrop } from '../engine/simulate';
+import { AbilityIcon, CATEGORY_COLOR } from './AbilityIcon';
+import { useAbilityTip } from './Tooltip';
+
+export type DragPayload = { kind: 'new'; abilityId: string } | { kind: 'move'; abilityId: string; uid: string };
+
+export interface View {
+  start: number; // ds
+  end: number; // ds
+}
+
+interface Props {
+  sim: SimResult;
+  resolved: ResolvedConfig;
+  plan: PlanItem[];
+  view: View;
+  playhead: number;
+  snap: number; // ds
+  drag: DragPayload | null;
+  setDrag: (d: DragPayload | null) => void;
+  selected: string | null;
+  onSelect: (uid: string | null) => void;
+  onDrop: (payload: DragPayload, requestedAt: number) => void;
+  onRemove: (uid: string) => void;
+  onSeek: (t: number) => void;
+}
+
+const AURA_COLOR: Record<AuraInstance['category'], [string, string]> = {
+  stun: ['#4a2420', '#e0624f'],
+  incapacitate: ['#3a2350', '#b79cff'],
+  bleed: ['#3d2a16', '#d89a3a'],
+  snare: ['#1d3346', '#7fc7ff'],
+  buff: ['#1f3b2c', '#4fbf7f'],
+  other: ['#2a2e38', '#a9a59a'],
+};
+
+/** Greedy interval packing → row index per item. */
+function pack<T>(items: T[], start: (x: T) => number, end: (x: T) => number): { item: T; row: number }[] {
+  const rowsEnd: number[] = [];
+  return [...items]
+    .sort((a, b) => start(a) - start(b))
+    .map((item) => {
+      let row = rowsEnd.findIndex((e) => e <= start(item));
+      if (row === -1) row = rowsEnd.push(0) - 1;
+      rowsEnd[row] = end(item);
+      return { item, row };
+    });
+}
+
+export function Timeline(props: Props) {
+  const { sim, resolved, view, playhead, drag } = props;
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [hoverT, setHoverT] = useState<number | null>(null);
+  const span = view.end - view.start;
+  const pct = (t: number) => `${((t - view.start) / span) * 100}%`;
+  const w = (d: number) => `${(d / span) * 100}%`;
+
+  const timeAt = (clientX: number) => {
+    const r = trackRef.current!.getBoundingClientRect();
+    const raw = view.start + ((clientX - r.left) / r.width) * span;
+    return Math.max(0, Math.round(raw / props.snap) * props.snap);
+  };
+
+  const preview = useMemo(() => {
+    if (!drag || hoverT === null) return undefined;
+    return previewDrop(props.plan, resolved, drag.abilityId, hoverT, drag.kind === 'move' ? drag.uid : undefined);
+  }, [drag, hoverT, props.plan, resolved]);
+
+  const onGcd = (c: CastResult) => resolved.abilities[c.abilityId]?.onGcd !== false;
+  const gcdCasts = sim.casts.filter((c) => onGcd(c));
+  const offCasts = pack(sim.casts.filter((c) => !onGcd(c)), (c) => c.at, (c) => c.at + 8);
+  const offRows = Math.max(1, ...offCasts.map((x) => x.row + 1));
+  const selfAuras = pack(sim.auras.filter((a) => a.target === 'self'), (a) => a.start, (a) => a.end);
+  const targetAuras = pack(sim.auras.filter((a) => a.target === 'target'), (a) => a.start, (a) => a.end);
+  const selfRows = Math.max(1, ...selfAuras.map((x) => x.row + 1));
+  const targetRows = Math.max(1, ...targetAuras.map((x) => x.row + 1));
+
+  // Ruler ticks: every 1 s, labels thinned when zoomed out.
+  const secs = span / 10;
+  const labelEvery = secs <= 16 ? 1 : secs <= 40 ? 5 : 10;
+  const ticks: number[] = [];
+  for (let s = Math.ceil(view.start / 10); s <= Math.floor(view.end / 10); s++) ticks.push(s);
+
+  // Energy polyline: include the pre-cast value so each cast is a vertical drop.
+  const energyPts = useMemo(() => {
+    const before = new Map<number, number>();
+    for (const c of sim.casts) if (!c.invalid && !before.has(c.at)) before.set(c.at, c.energyBefore);
+    const pts: string[] = [];
+    const a = Math.max(0, Math.floor(view.start));
+    const b = Math.min(sim.energy.length - 1, Math.ceil(view.end));
+    for (let t = a; t <= b; t++) {
+      if (before.has(t)) pts.push(`${t},${sim.maxEnergy - before.get(t)!}`);
+      pts.push(`${t},${sim.maxEnergy - sim.energy[t]}`);
+    }
+    return pts.join(' ');
+  }, [sim, view]);
+
+  const handleDragOver = (e: React.DragEvent) => {
+    if (!drag) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = drag.kind === 'move' ? 'move' : 'copy';
+    const t = timeAt(e.clientX);
+    if (t !== hoverT) setHoverT(t);
+  };
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    if (drag) props.onDrop(drag, timeAt(e.clientX));
+    setHoverT(null);
+    props.setDrag(null);
+  };
+
+  const previewOnGcd = drag ? resolved.abilities[drag.abilityId]?.onGcd !== false : true;
+  const ghost = preview && drag && (
+    <>
+      {hoverT !== null && preview.at !== hoverT && (
+        <div className="req-marker ghost" style={{ left: pct(hoverT), width: w(preview.at - hoverT) }} />
+      )}
+      <div className={`cast ghost ${preview.invalid ? 'bad' : preview.delay > 0 ? 'late' : ''}`} style={{ left: pct(preview.at), width: w(resolved.gcdDs) }}>
+        <AbilityIcon ability={resolved.abilities[drag.abilityId]} size={28} />
+      </div>
+    </>
+  );
+
+  return (
+    <div className="timeline">
+      <div className="lane-labels" aria-hidden="true">
+        <span className="lbl ruler-lbl" />
+        <span className="lbl" style={{ height: offRows * 34 + 6 }}>Off-GCD</span>
+        <span className="lbl rogue">Rogue · GCD</span>
+        <span className="lbl" style={{ height: 70 }}>Energy</span>
+        <span className="lbl">Combo pts</span>
+        <span className="lbl buff" style={{ height: selfRows * 24 + 6 }}>Buffs</span>
+        <span className="lbl target" style={{ height: targetRows * 24 + 6 }}>Target</span>
+      </div>
+      <div
+        className={`track ${drag ? 'dropping' : ''}`}
+        ref={trackRef}
+        onDragOver={handleDragOver}
+        onDragLeave={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node)) setHoverT(null);
+        }}
+        onDrop={handleDrop}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) props.onSelect(null);
+        }}
+      >
+        <div className="ruler" onClick={(e) => props.onSeek(timeAt(e.clientX))} title="Click to move the playhead">
+          {ticks.map((s) => (
+            <span key={s} className={`tick ${s % labelEvery === 0 ? 'major' : ''}`} style={{ left: pct(s * 10) }}>
+              {s % labelEvery === 0 && <em>{s}s</em>}
+            </span>
+          ))}
+        </div>
+
+        <div className="lane" style={{ height: offRows * 34 + 6 }}>
+          {offCasts.map(({ item: c, row }) => (
+            <CastBlock key={c.uid} c={c} {...props} style={{ left: pct(c.at), width: w(resolved.gcdDs * 0.8), top: 3 + row * 34, height: 30 }} />
+          ))}
+          {!previewOnGcd && ghost}
+        </div>
+
+        <div className="lane gcd-lane" style={{ backgroundSize: `${(10 / span) * 100}% 100%`, backgroundPositionX: pct(0) }}>
+          {gcdCasts.map((c) =>
+            c.delay > 0 && !c.invalid ? <div key={`r${c.uid}`} className="req-marker" style={{ left: pct(c.requestedAt), width: w(c.at - c.requestedAt) }} /> : null,
+          )}
+          {gcdCasts.map((c) => (
+            <CastBlock key={c.uid} c={c} {...props} style={{ left: pct(c.at), width: w(resolved.gcdDs) }} />
+          ))}
+          {previewOnGcd && ghost}
+        </div>
+
+        <div className="lane energy-lane" style={{ height: 70 }}>
+          <svg viewBox={`${view.start} 0 ${span} ${sim.maxEnergy}`} preserveAspectRatio="none" aria-hidden="true">
+            <polyline points={energyPts} fill="none" stroke="#fff569" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+          </svg>
+          <span className="lane-note">max {sim.maxEnergy} · +{Math.round(resolved.regenPerDs * 100) / 10}/s</span>
+        </div>
+
+        <div className="lane cp-lane">
+          {sim.casts
+            .filter((c) => !c.invalid && (c.cpAfter > 0 || c.cpSpent > 0))
+            .map((c) => (
+              <span key={c.uid} className="cp" style={{ left: pct(c.at), width: w(resolved.gcdDs) }} title={`${c.cpAfter} combo points`}>
+                {c.cpSpent > 0 ? <s>{'●'.repeat(c.cpSpent)}</s> : null}
+                {'●'.repeat(c.cpAfter)}
+              </span>
+            ))}
+        </div>
+
+        <AuraLane packed={selfAuras} rows={selfRows} pct={pct} w={w} playhead={playhead} />
+        <AuraLane packed={targetAuras} rows={targetRows} pct={pct} w={w} playhead={playhead} />
+
+        <div className="playhead" style={{ left: pct(playhead) }} />
+      </div>
+    </div>
+  );
+}
+
+function CastBlock({ c, style, resolved, selected, onSelect, setDrag, onRemove }: Props & { c: CastResult; style: React.CSSProperties }) {
+  const ab = resolved.abilities[c.abilityId];
+  const tip = useAbilityTip(c.abilityId, c);
+  if (!ab) return null;
+  const cls = ['cast', c.invalid ? 'bad' : c.delay > 0 && c.delayReasons.some((r) => r !== 'gcd' && r !== 'order') ? 'late' : '', selected === c.uid ? 'selected' : ''].join(' ');
+  return (
+    <button
+      type="button"
+      className={cls}
+      style={{ ...style, ['--cat' as string]: CATEGORY_COLOR[ab.category] }}
+      draggable
+      onDragStart={(e) => {
+        tip.onDragStart();
+        e.dataTransfer.setData('text/plain', ab.name);
+        e.dataTransfer.effectAllowed = 'move';
+        setDrag({ kind: 'move', abilityId: ab.id, uid: c.uid });
+      }}
+      onDragEnd={() => setDrag(null)}
+      onClick={(e) => {
+        e.stopPropagation();
+        onSelect(c.uid);
+      }}
+      onDoubleClick={() => onRemove(c.uid)}
+      onKeyDown={(e) => {
+        if (e.key === 'Delete' || e.key === 'Backspace') onRemove(c.uid);
+      }}
+      onMouseEnter={tip.onMouseEnter}
+      onMouseLeave={tip.onMouseLeave}
+      onFocus={tip.onFocus}
+      onBlur={tip.onBlur}
+      aria-label={`${ab.name} at ${(c.at / 10).toFixed(1)} seconds${c.invalid ? ` — ${c.invalid}` : ''}`}
+    >
+      <AbilityIcon ability={ab} size={24} />
+      <span className="cast-name">{ab.name}</span>
+      {c.invalid ? <span className="cast-sub">invalid</span> : c.delay > 0 ? <span className="cast-sub">+{(c.delay / 10).toFixed(1)}s</span> : <span className="cast-sub">−{ab.cost}</span>}
+    </button>
+  );
+}
+
+function AuraLane({ packed, rows, pct, w, playhead }: { packed: { item: AuraInstance; row: number }[]; rows: number; pct: (t: number) => string; w: (d: number) => string; playhead: number }) {
+  return (
+    <div className="lane aura-lane" style={{ height: rows * 24 + 6 }}>
+      {packed.map(({ item: a, row }) => {
+        const [bg, border] = AURA_COLOR[a.category];
+        const active = playhead >= a.start && playhead < a.end;
+        return (
+          <div key={a.key} className={`aura ${active ? 'active' : ''}`} style={{ left: pct(a.start), width: w(a.end - a.start), top: 3 + row * 24, background: bg, borderColor: border }} title={`${a.name}: ${(a.start / 10).toFixed(1)}s → ${(a.end / 10).toFixed(1)}s`}>
+            {a.name} · {((a.end - a.start) / 10).toFixed(1)}s
+          </div>
+        );
+      })}
+    </div>
+  );
+}

@@ -1,0 +1,114 @@
+import { describe, expect, it } from 'vitest';
+import { simulate } from './simulate';
+import { DEFAULT_CONFIG, resolveConfig, type PlayerConfig } from './config';
+import type { PlanItem } from './types';
+
+const cfg = (over: Partial<PlayerConfig> = {}) => resolveConfig({ ...DEFAULT_CONFIG, ...over });
+let n = 0;
+const p = (abilityId: string, seconds: number): PlanItem => ({ uid: `u${n++}`, abilityId, requestedAt: Math.round(seconds * 10) });
+const at = (r: ReturnType<typeof simulate>, i: number) => r.casts[i].at / 10;
+
+describe('energy', () => {
+  it('regenerates 1 energy per 0.1 s up to the cap', () => {
+    const r = simulate([p('cheap-shot', 0)], cfg());
+    expect(r.energy[0]).toBe(40); // 100 - 60
+    expect(r.energy[10]).toBe(50);
+    expect(r.energy[60]).toBe(100);
+    expect(r.energy[100]).toBe(100);
+  });
+
+  it('gnome has 105 max energy', () => {
+    expect(cfg({ race: 'gnome' }).maxEnergy).toBe(105);
+    expect(cfg({ race: 'gnome', talents: { vigor: 1 } }).maxEnergy).toBe(116); // (100+10)*1.05 rounded
+  });
+
+  it('delays a cast until there is enough energy', () => {
+    // Gnome: CS at 0 (105→45), SnD needs no CP issue... use builders
+    const r = simulate([p('cheap-shot', 0), p('sinister-strike', 1), p('sinister-strike', 2)], cfg({ race: 'gnome' }));
+    expect(at(r, 0)).toBe(0);
+    expect(at(r, 1)).toBe(1); // 45+10 = 55 ≥ 45 → 10 left
+    expect(at(r, 2)).toBe(4.5); // 10 + 10*t ≥ 45 → t = 3.5 s after 1.0
+    expect(r.casts[2].delayReasons).toContain('energy');
+    expect(r.casts[2].delay).toBe(25);
+  });
+
+  it('applies talent cost reductions', () => {
+    const rc = cfg({ talents: { 'improved-sinister-strike': 2 } });
+    expect(rc.abilities['sinister-strike'].cost).toBe(40);
+  });
+
+  it('doubles regen during Adrenaline Rush', () => {
+    const r = simulate([p('cheap-shot', 0), p('adrenaline-rush', 1)], cfg({ talents: { 'adrenaline-rush': 1 } }));
+    // 40 at 0, 50 at 1.0, then +2 per tick
+    expect(r.energy[10]).toBe(50);
+    expect(r.energy[20]).toBe(70);
+  });
+});
+
+describe('global cooldown and ordering', () => {
+  it('pushes two GCD abilities dropped at the same time 1 s apart', () => {
+    const r = simulate([p('sinister-strike', 0), p('sinister-strike', 0)], cfg({ startStealthed: false }));
+    expect(at(r, 0)).toBe(0);
+    expect(at(r, 1)).toBe(1);
+    expect(r.casts[1].delayReasons).toContain('gcd');
+  });
+
+  it('lets off-GCD abilities share a moment with a GCD ability', () => {
+    const r = simulate([p('premeditation', 0), p('cheap-shot', 0)], cfg({ talents: { premeditation: 1 } }));
+    expect(at(r, 0)).toBe(0);
+    expect(at(r, 1)).toBe(0);
+    expect(r.casts[1].cpAfter).toBe(4);
+  });
+
+  it('respects ability cooldowns', () => {
+    const r = simulate([p('sinister-strike', 0), p('kidney-shot', 1), p('sinister-strike', 2), p('kidney-shot', 3)], cfg({ startStealthed: false, startingEnergy: 100, regenPerSecond: 100 }));
+    expect(at(r, 3)).toBe(21);
+    expect(r.casts[3].delayReasons).toContain('cooldown');
+  });
+});
+
+describe('validation', () => {
+  it('rejects stealth openers after stealth is broken', () => {
+    const r = simulate([p('sinister-strike', 0), p('cheap-shot', 1)], cfg());
+    expect(r.casts[1].invalid).toMatch(/Stealth/);
+  });
+
+  it('rejects finishers with no combo points', () => {
+    const r = simulate([p('eviscerate', 0)], cfg());
+    expect(r.casts[0].invalid).toMatch(/combo point/);
+  });
+
+  it('rejects talent abilities without the talent', () => {
+    const r = simulate([p('hemorrhage', 0)], cfg());
+    expect(r.casts[0].invalid).toMatch(/talent/);
+  });
+});
+
+describe('auras', () => {
+  it('scales finisher durations by combo points and talents', () => {
+    const r = simulate([p('cheap-shot', 0), p('sinister-strike', 1), p('kidney-shot', 2)], cfg({ regenPerSecond: 100 }));
+    const ks = r.auras.find((a) => a.auraId === 'kidney-shot')!;
+    expect((ks.end - ks.start) / 10).toBe(4); // 3 CP → 4 s
+    const r2 = simulate([p('cheap-shot', 0), p('slice-and-dice', 1)], cfg({ talents: { 'improved-slice-and-dice': 3 } }));
+    const snd = r2.auras.find((a) => a.auraId === 'slice-and-dice')!;
+    expect((snd.end - snd.start) / 10).toBe(17.4); // 2 CP: 12 s × 1.45
+  });
+
+  it('refreshes an aura that is reapplied', () => {
+    const r = simulate([p('cheap-shot', 0), p('rupture', 1), p('sinister-strike', 2), p('rupture', 3)], cfg({ regenPerSecond: 100 }));
+    const ruptures = r.auras.filter((a) => a.auraId === 'rupture');
+    expect(ruptures[0].end).toBe(ruptures[1].start);
+  });
+});
+
+describe('delay reporting', () => {
+  it('separates being pushed by earlier casts from waiting for energy', () => {
+    // Human, 100 energy: CS 0 (→40), SS req 1 (50→5), KS req 2 → GCD ok at 2.0 with 15 energy, waits to 3.0
+    const r = simulate([p('cheap-shot', 0), p('sinister-strike', 1), p('kidney-shot', 1.5)], cfg());
+    const ks = r.casts[2];
+    expect(ks.readyAt).toBe(20); // GCD after SS
+    expect(Math.floor(ks.energyAtReady)).toBe(15);
+    expect(ks.at).toBe(30);
+    expect(ks.delayReasons).toEqual(['gcd', 'energy']);
+  });
+});

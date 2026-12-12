@@ -1,0 +1,101 @@
+import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
+import type { ResolvedConfig } from '../engine/config';
+import { auraDuration } from '../engine/config';
+import { ABILITY_BY_ID } from '../data/abilities';
+import type { CastResult } from '../engine/types';
+
+interface TipState {
+  abilityId: string;
+  x: number;
+  y: number;
+  cast?: CastResult;
+}
+
+const Ctx = createContext<{ show: (t: TipState) => void; hide: () => void }>({ show: () => {}, hide: () => {} });
+
+export const useTooltip = () => useContext(Ctx);
+
+/** Handlers to spread on any element that should show an ability tooltip on hover/focus. */
+export function useAbilityTip(abilityId: string, cast?: CastResult) {
+  const { show, hide } = useTooltip();
+  const at = (el: Element) => {
+    const r = el.getBoundingClientRect();
+    show({ abilityId, x: r.right + 10, y: r.top, cast });
+  };
+  return {
+    onMouseEnter: (e: React.MouseEvent) => at(e.currentTarget),
+    onFocus: (e: React.FocusEvent) => at(e.currentTarget),
+    onMouseLeave: hide,
+    onBlur: hide,
+    onDragStart: hide,
+  };
+}
+
+const fmtCd = (s: number) => (s >= 60 ? `${+(s / 60).toFixed(1)} min cooldown` : `${s} sec cooldown`);
+
+export function TooltipProvider({ resolved, children }: { resolved: ResolvedConfig; children: ReactNode }) {
+  const [tip, setTip] = useState<TipState | null>(null);
+  const show = useCallback((t: TipState) => setTip(t), []);
+  const hide = useCallback(() => setTip(null), []);
+
+  const ab = tip ? resolved.abilities[tip.abilityId] : undefined;
+  const base = tip ? ABILITY_BY_ID[tip.abilityId] : undefined;
+  const changes: string[] = [];
+  if (ab && base) {
+    if (ab.cost !== base.cost) changes.push(`Energy cost ${base.cost} → ${ab.cost}`);
+    if (ab.cooldown !== base.cooldown) changes.push(`Cooldown ${base.cooldown}s → ${ab.cooldown}s`);
+    ab.auras?.forEach((a, i) => {
+      const b = base.auras?.[i];
+      if (b && (auraDuration(a, 5) !== auraDuration(b, 5) || a.duration !== b.duration)) {
+        changes.push(a.perComboPoint !== undefined || a.durationByCp ? `${a.name} at 5 CP: ${auraDuration(b, 5)}s → ${auraDuration(a, 5)}s` : `${a.name}: ${b.duration}s → ${a.duration}s`);
+      }
+    });
+  }
+
+  // keep on screen
+  const left = tip ? Math.min(tip.x, window.innerWidth - 340) : 0;
+  const top = tip ? Math.min(Math.max(8, tip.y), window.innerHeight - 260) : 0;
+
+  return (
+    <Ctx.Provider value={{ show, hide }}>
+      {children}
+      {tip && ab && (
+        <div className="wow-tip" style={{ left, top }} role="tooltip">
+          <div className="tip-name">{ab.name}</div>
+          <div className="tip-row">
+            <span>{ab.cost > 0 ? `${ab.cost} Energy` : ''}</span>
+            <span>{ab.tooltip.range}</span>
+          </div>
+          <div className="tip-row">
+            <span>{ab.tooltip.castTime ?? 'Instant'}</span>
+            <span>{ab.cooldown > 0 ? fmtCd(ab.cooldown) : ''}</span>
+          </div>
+          {ab.requiresTalent && !resolved.available.some((a) => a.id === ab.id) && <div className="tip-red">Requires talent</div>}
+          <div className="tip-desc">{ab.tooltip.text}</div>
+          {!ab.onGcd && <div className="tip-meta">Not on the global cooldown</div>}
+          {changes.length > 0 && (
+            <div className="tip-mods">
+              {changes.map((c) => (
+                <div key={c}>{c}</div>
+              ))}
+            </div>
+          )}
+          {tip.cast && (
+            <div className="tip-meta">
+              {tip.cast.invalid ? (
+                <span className="tip-red">{tip.cast.invalid}</span>
+              ) : (
+                <>
+                  Cast at {(tip.cast.at / 10).toFixed(1)}s · energy {Math.round(tip.cast.energyBefore)} → {Math.round(tip.cast.energyAfter)}
+                  {tip.cast.cpSpent > 0 && ` · spends ${tip.cast.cpSpent} CP`}
+                  {tip.cast.delay > 0 && ` · waited ${(tip.cast.delay / 10).toFixed(1)}s (${tip.cast.delayReasons.join(', ')})`}
+                </>
+              )}
+            </div>
+          )}
+          {!ab.verified && <div className="tip-meta">Placeholder data</div>}
+        </div>
+      )}
+    </Ctx.Provider>
+  );
+}

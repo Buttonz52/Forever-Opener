@@ -17,7 +17,8 @@ function describe(c: CastResult, name: string, cost: number): { kind: 'bad' | 'l
   if (c.invalid) return { kind: 'bad', text: `${name} at ${fmt(c.at)}: ${c.invalid}.` };
   if (c.delayReasons.includes('energy')) {
     const pushed = c.readyAt > c.requestedAt ? ` (placed at ${fmt(c.requestedAt)}, but the casts before it push it to ${fmt(c.readyAt)})` : '';
-    return { kind: 'late', text: `${name} needs ${cost} energy at ${fmt(c.readyAt)}${pushed} — you'll have ${Math.floor(c.energyAtReady)}. Moved to ${fmt(c.at)}, the first moment you can cast it.` };
+    const paid = c.energyBefore - c.energyAfter || cost;
+    return { kind: 'late', text: `${name} needs ${paid} energy at ${fmt(c.readyAt)}${pushed} — you'll have ${Math.floor(c.energyAtReady)}. Moved to ${fmt(c.at)}, the first moment you can cast it.` };
   }
   if (c.delayReasons.includes('cooldown')) return { kind: 'late', text: `${name} is on cooldown at ${fmt(c.requestedAt)}. Moved to ${fmt(c.at)}.` };
   return null;

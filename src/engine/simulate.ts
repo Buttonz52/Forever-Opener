@@ -57,6 +57,17 @@ export function simulate(plan: PlanItem[], rc: ResolvedConfig, opts: SimOptions 
     return m;
   };
 
+  /** Energy cost at a tick, after cost-reducing self buffs (Eureka!). Rounded down. */
+  const costAt = (ab: { id: string; cost: number }, tick: number) => {
+    let m = 1;
+    for (const a of auras) {
+      if (a.target !== 'self' || tick < a.start || tick >= a.end) continue;
+      const spec = rc.abilities[a.sourceAbility]?.auras?.find((s) => s.id === a.auraId);
+      if (spec?.costMultiplier && spec.costAffects?.includes(ab.id)) m *= spec.costMultiplier;
+    }
+    return m === 1 ? ab.cost : Math.floor(ab.cost * m);
+  };
+
   const step = () => {
     e = Math.min(rc.maxEnergy, e + rc.regenPerDs * regenMultAt(t));
     t += 1;
@@ -93,17 +104,20 @@ export function simulate(plan: PlanItem[], rc: ResolvedConfig, opts: SimOptions 
     }
     advanceTo(at);
 
-    if (!available.has(ab.id)) { casts.push(invalid(`Requires the ${ab.name} talent`, at)); continue; }
+    if (!available.has(ab.id)) {
+      casts.push(invalid(ab.requiresRace ? `${ab.name} is a racial for another race` : `Requires the ${ab.name} talent`, at));
+      continue;
+    }
     if (ab.requiresStealth && !stealthed) { casts.push(invalid('Requires Stealth — you are not stealthed here', at)); continue; }
     if (ab.finisher && cp === 0) { casts.push(invalid('Finishing move needs at least 1 combo point', at)); continue; }
     if (ab.cost > rc.maxEnergy) { casts.push(invalid(`Costs ${ab.cost} energy but your maximum is ${rc.maxEnergy}`, at)); continue; }
 
     const readyAt = at;
     const energyAtReady = e;
-    if (e + EPS < ab.cost) {
+    if (e + EPS < costAt(ab, t)) {
       const giveUp = t + MAX_WAIT_DS;
-      while (e + EPS < ab.cost && t < giveUp) step();
-      if (e + EPS < ab.cost) { casts.push(invalid('Never regenerates enough energy', t)); continue; }
+      while (e + EPS < costAt(ab, t) && t < giveUp) step();
+      if (e + EPS < costAt(ab, t)) { casts.push(invalid('Never regenerates enough energy', t)); continue; }
       reasons.push('energy');
       at = t;
     }
@@ -111,7 +125,7 @@ export function simulate(plan: PlanItem[], rc: ResolvedConfig, opts: SimOptions 
     // ── Cast ──
     const energyBefore = e;
     const cpBefore = cp;
-    e -= ab.cost;
+    e -= costAt(ab, t);
     const cpSpent = ab.finisher ? cp : 0;
     if (ab.finisher) cp = 0;
     cp = Math.min(MAX_COMBO_POINTS, cp + (ab.comboPoints ?? 0));

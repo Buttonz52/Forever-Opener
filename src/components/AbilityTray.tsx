@@ -11,6 +11,7 @@ const GROUPS: { label: string; cats: AbilityCategory[] }[] = [
   { label: 'Finishers', cats: ['finisher'] },
   { label: 'Utility', cats: ['utility'] },
   { label: 'Cooldowns', cats: ['cooldown'] },
+  { label: 'Racials', cats: ['racial'] },
 ];
 
 interface Props {
@@ -43,17 +44,23 @@ export function AbilityTray({ resolved, setDrag, onAppend }: Props) {
           </section>
         );
       })}
-      {resolved.locked.filter(match).length > 0 && (
-        <section>
-          <h3>Needs a talent</h3>
-          <div className="tray-grid">
-            {resolved.locked.filter(match).map((a) => (
-              <TrayItem key={a.id} a={a} locked />
-            ))}
-          </div>
-        </section>
-      )}
+      <LockedGroup label="Needs a talent" items={resolved.locked.filter((a) => !a.requiresRace && match(a))} />
+      <LockedGroup label="Other races' racials" items={resolved.locked.filter((a) => a.requiresRace && match(a))} />
     </aside>
+  );
+}
+
+function LockedGroup({ label, items }: { label: string; items: Ability[] }) {
+  if (!items.length) return null;
+  return (
+    <section>
+      <h3>{label}</h3>
+      <div className="tray-grid">
+        {items.map((a) => (
+          <TrayItem key={a.id} a={a} locked />
+        ))}
+      </div>
+    </section>
   );
 }
 

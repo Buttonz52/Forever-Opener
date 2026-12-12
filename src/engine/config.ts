@@ -116,7 +116,7 @@ export function resolveConfig(cfg: PlayerConfig, base: Ability[] = ABILITIES): R
   maxEnergy = Math.round(maxEnergy * mult);
 
   const all = Object.values(abilities);
-  const isAvailable = (a: Ability) => !a.requiresTalent || unlocked.has(a.id);
+  const isAvailable = (a: Ability) => (!a.requiresTalent || unlocked.has(a.id)) && (!a.requiresRace || a.requiresRace === cfg.race);
 
   return {
     abilities,

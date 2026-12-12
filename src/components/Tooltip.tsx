@@ -1,3 +1,4 @@
+import { RACE_BY_ID } from '../data/races';
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
 import type { ResolvedConfig } from '../engine/config';
 import { auraDuration } from '../engine/config';
@@ -70,6 +71,7 @@ export function TooltipProvider({ resolved, children }: { resolved: ResolvedConf
             <span>{ab.tooltip.castTime ?? 'Instant'}</span>
             <span>{ab.cooldown > 0 ? fmtCd(ab.cooldown) : ''}</span>
           </div>
+          {ab.requiresRace && <div className={resolved.available.some((a) => a.id === ab.id) ? 'tip-meta' : 'tip-red'}>Racial: {RACE_BY_ID[ab.requiresRace]?.name ?? ab.requiresRace}</div>}
           {ab.requiresTalent && !resolved.available.some((a) => a.id === ab.id) && <div className="tip-red">Requires talent</div>}
           <div className="tip-desc">{ab.tooltip.text}</div>
           {!ab.onGcd && <div className="tip-meta">Not on the global cooldown</div>}

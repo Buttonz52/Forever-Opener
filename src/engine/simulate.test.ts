@@ -117,3 +117,32 @@ describe('delay reporting', () => {
     expect(ks.delayReasons).toEqual(['gcd', 'energy']);
   });
 });
+
+describe('racials', () => {
+  it('are only usable by their race', () => {
+    expect(cfg({ race: 'orc' }).available.some((a) => a.id === 'blood-fury')).toBe(true);
+    expect(cfg({ race: 'human' }).available.some((a) => a.id === 'blood-fury')).toBe(false);
+    const r = simulate([p('blood-fury', 0)], cfg({ race: 'human' }));
+    expect(r.casts[0].invalid).toMatch(/another race/);
+  });
+
+  it('are off the GCD and keep stealth', () => {
+    const r = simulate([p('blood-fury', 0), p('cheap-shot', 0)], cfg({ race: 'orc' }));
+    expect(at(r, 1)).toBe(0);
+    expect(r.casts[1].invalid).toBeUndefined();
+  });
+
+  it('Eureka! cuts damaging ability costs by 10% (rounded down) for 8 s', () => {
+    const c = fast({ race: 'gnome' });
+    const r = simulate([p('eureka', 0), p('ambush', 0), p('kick', 1), p('sinister-strike', 9)], c);
+    const cost = (i: number) => r.casts[i].energyBefore - r.casts[i].energyAfter;
+    expect(cost(1)).toBe(Math.floor(c.abilities.ambush.cost * 0.9));
+    expect(cost(2)).toBe(c.abilities.kick.cost); // no damage → full cost
+    expect(cost(3)).toBe(c.abilities['sinister-strike'].cost); // after 8 s → full cost
+  });
+
+  it('Shadowmeld puts you back in stealth', () => {
+    const r = simulate([p('cheap-shot', 0), p('shadowmeld', 2), p('cheap-shot', 2)], fast({ race: 'night-elf' }));
+    expect(r.casts[2].invalid).toBeUndefined();
+  });
+});

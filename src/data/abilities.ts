@@ -190,6 +190,72 @@ const BASE: Ability[] = [
     tooltip: { castTime: 'Instant', text: 'When activated, this ability immediately finishes the cooldown on your other Rogue abilities.' },
     verified: false,
   },
+  // ── Racials (only usable by that race; all instant and off the GCD) ──
+  {
+    id: 'blood-fury', name: 'Blood Fury', icon: 'racial_orc_berserkerstrength', category: 'racial', requiresRace: 'orc',
+    cost: 0, cooldown: 120, onGcd: false, breaksStealth: false,
+    auras: [{ id: 'blood-fury', name: 'Blood Fury', target: 'self', category: 'buff', duration: 15 }],
+    tooltip: { castTime: 'Instant', text: 'Increases Attack Power and Spell Power by 10% for 15 sec.' },
+    verified: false,
+  },
+  {
+    id: 'berserking', name: 'Berserking', icon: 'racial_troll_berserk', category: 'racial', requiresRace: 'troll',
+    cost: 0, cooldown: 180, onGcd: false, breaksStealth: false,
+    auras: [{ id: 'berserking', name: 'Berserking', target: 'self', category: 'buff', duration: 15 }],
+    tooltip: { castTime: 'Instant', text: 'Increases your spellcasting and attack speed by 10% for 15 sec.' },
+    verified: false,
+  },
+  {
+    id: 'eureka', name: 'Eureka!', icon: 'inv_gnometoy', category: 'racial', requiresRace: 'gnome',
+    cost: 0, cooldown: 120, onGcd: false, breaksStealth: false,
+    auras: [{
+      id: 'eureka', name: 'Eureka!', target: 'self', category: 'buff', duration: 8, costMultiplier: 0.9,
+      costAffects: ['ambush', 'sinister-strike', 'backstab', 'hemorrhage', 'ghostly-strike', 'mutilate', 'gouge', 'eviscerate'],
+      note: 'Energy cost −10% (rounded down) on non-periodic damaging abilities',
+    }],
+    tooltip: { castTime: 'Instant', text: 'Your non-periodic damaging abilities have their Energy cost reduced by 10% and deal 10% more damage for 8 sec.' },
+    verified: false,
+  },
+  {
+    id: 'escape-artist', name: 'Escape Artist', icon: 'ability_rogue_trip', category: 'racial', requiresRace: 'gnome',
+    cost: 0, cooldown: 120, onGcd: false, breaksStealth: false,
+    auras: [{ id: 'escape-artist', name: 'Escape Artist', target: 'self', category: 'buff', duration: 3 }],
+    tooltip: { castTime: 'Instant', text: 'Instantly escape the effects of any movement impairing effect and gain immunity to those effects for 3 sec.' },
+    verified: false,
+  },
+  {
+    id: 'elunes-light', name: "Elune's Light", icon: 'spell_nature_moonglow', category: 'racial', requiresRace: 'night-elf',
+    cost: 0, cooldown: 180, onGcd: false, breaksStealth: false,
+    auras: [{ id: 'elunes-light', name: "Elune's Light", target: 'self', category: 'buff', duration: 15 }],
+    tooltip: { castTime: 'Instant', text: 'Increases your critical strike chance with all spells and attacks by 10% for 15 sec.' },
+    verified: false,
+  },
+  {
+    id: 'shadowmeld', name: 'Shadowmeld', icon: 'ability_ambush', category: 'racial', requiresRace: 'night-elf',
+    cost: 0, cooldown: 10, onGcd: false, breaksStealth: false, entersStealth: true,
+    tooltip: { castTime: 'Instant', text: 'Activate to slip into the shadows, reducing the chance for enemies to detect your presence. Lasts until cancelled or upon moving.' },
+    verified: false,
+  },
+  {
+    id: 'stoneform', name: 'Stoneform', icon: 'spell_shadow_unholystrength', category: 'racial', requiresRace: 'dwarf',
+    cost: 0, cooldown: 180, onGcd: false, breaksStealth: false,
+    auras: [{ id: 'stoneform', name: 'Stoneform', target: 'self', category: 'buff', duration: 8 }],
+    tooltip: { castTime: 'Instant', text: 'Instantly removes and grants immunity to all Bleed, Poison, and Disease effects, and reduces all Physical damage taken by 10% for 8 sec.' },
+    verified: false,
+  },
+  {
+    id: 'perception', name: 'Perception', icon: 'spell_nature_sleep', category: 'racial', requiresRace: 'human',
+    cost: 0, cooldown: 180, onGcd: false, breaksStealth: false,
+    auras: [{ id: 'perception', name: 'Perception', target: 'self', category: 'buff', duration: 20 }],
+    tooltip: { castTime: 'Instant', text: 'Dramatically increases stealth detection for 20 sec.' },
+    verified: false,
+  },
+  {
+    id: 'will-of-the-forsaken', name: 'Will of the Forsaken', icon: 'spell_shadow_raisedead', category: 'racial', requiresRace: 'undead',
+    cost: 0, cooldown: 120, onGcd: false, breaksStealth: false,
+    tooltip: { castTime: 'Instant', text: 'Instantly removes all Charm, Fear and Sleep effects.' },
+    verified: false,
+  },
 ];
 
 interface Generated {

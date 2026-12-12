@@ -8,6 +8,7 @@ export const CATEGORY_COLOR: Record<Ability['category'], string> = {
   finisher: '#7fc7ff',
   utility: '#b79cff',
   cooldown: '#b79cff',
+  racial: '#5fd38d',
 };
 
 const abbr = (name: string) =>

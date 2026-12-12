@@ -17,11 +17,14 @@ export interface AuraSpec {
   durationByCp?: number[];
   /** Multiplies energy regen while active on self (e.g. Adrenaline Rush = 2). */
   regenMultiplier?: number;
+  /** While active on self, multiplies the energy cost of the listed abilities (Eureka! = 0.9). */
+  costMultiplier?: number;
+  costAffects?: string[];
   /** Ends early when the player leaves stealth etc. Purely informational for now. */
   note?: string;
 }
 
-export type AbilityCategory = 'opener' | 'builder' | 'finisher' | 'utility' | 'cooldown';
+export type AbilityCategory = 'opener' | 'builder' | 'finisher' | 'utility' | 'cooldown' | 'racial';
 
 export interface Ability {
   id: string;
@@ -45,6 +48,8 @@ export interface Ability {
   entersStealth?: boolean;
   /** Finishes the cooldown of every other ability (Preparation). */
   resetsCooldowns?: boolean;
+  /** Racial: only available to this race id. */
+  requiresRace?: string;
   /** Only available if this talent has at least one point. */
   requiresTalent?: string;
   auras?: AuraSpec[];

@@ -23,6 +23,14 @@ Notes:
 - Forever has Mutilate. It also lists Shiv, but marks it level 70, so Shiv is left out.
 - Forever reworked some abilities. Hemorrhage is spell 16511 (one rank); Premeditation has a 2 min cooldown and a 20 s window.
 
+## Icons ✅
+
+`fetch-icons.mjs` downloads every icon named in the ability data from Wowhead (`wow.zamimg.com`) into `public/icons/`. The app serves its own copies, so icons work anywhere it's hosted. Run it after `fetch-abilities.mjs` when abilities are added.
+
+```bash
+NODE_USE_ENV_PROXY=1 node scripts/fetch-icons.mjs
+```
+
 ## Talents: not imported yet ⚠️
 
 Talent tooltips work through the same API (for example, 13732 is "Efficient Strikes" in Forever). The **tree layout** (which digit in the export code is which talent) is only on the talent calculator page, and Wowhead's CDN refuses that page to cloud servers (HTTP 403).

@@ -19,15 +19,16 @@ const abbr = (name: string) =>
     .slice(0, 3);
 
 /** Wowhead icon with a coloured-initials fallback (offline, blocked CDN, or wrong icon name). */
-export function AbilityIcon({ ability, size = 40 }: { ability: Ability; size?: number }) {
+/** `size` in px; pass `fluid` to let CSS size it (it stays square). */
+export function AbilityIcon({ ability, size = 40, fluid }: { ability: Ability; size?: number; fluid?: boolean }) {
   const [failed, setFailed] = useState(false);
-  const style = { width: size, height: size, background: CATEGORY_COLOR[ability.category] };
+  const style = fluid ? { background: CATEGORY_COLOR[ability.category] } : { width: size, height: size, background: CATEGORY_COLOR[ability.category] };
   if (failed) {
     return (
-      <span className="icon icon-fallback" style={{ ...style, fontSize: Math.max(10, size / 3.2) }} aria-hidden="true">
+      <span className={`icon icon-fallback${fluid ? ' fluid' : ''}`} style={{ ...style, fontSize: Math.max(10, size / 3.2) }} aria-hidden="true">
         {abbr(ability.name)}
       </span>
     );
   }
-  return <img className="icon" src={iconUrl(ability.icon)} alt="" width={size} height={size} style={style} onError={() => setFailed(true)} draggable={false} />;
+  return <img className={`icon${fluid ? ' fluid' : ''}`} src={iconUrl(ability.icon)} alt="" width={size} height={size} style={style} onError={() => setFailed(true)} draggable={false} />;
 }

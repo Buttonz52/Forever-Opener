@@ -238,4 +238,5 @@ export const wowheadUrl = (a: Ability) => (a.spellId ? `https://www.wowhead.com/
 
 export const ABILITY_BY_ID: Record<string, Ability> = Object.fromEntries(ABILITIES.map((a) => [a.id, a]));
 
-export const iconUrl = (icon: string) => `https://wow.zamimg.com/images/wow/icons/large/${icon}.jpg`;
+/** Icons are downloaded from Wowhead into public/icons by scripts/fetch-icons.mjs and served with the app. */
+export const iconUrl = (icon: string) => `${import.meta.env.BASE_URL}icons/${icon}.jpg`;

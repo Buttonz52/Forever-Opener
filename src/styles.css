@@ -123,13 +123,18 @@ h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: v
 .cp { position: absolute; text-align: center; font-size: 11px; color: var(--orange); letter-spacing: 1px; white-space: nowrap; }
 .cp s { color: #6b5a50; margin-right: 2px; }
 
-.cast { position: absolute; top: 2px; height: 60px; border-radius: 8px; background: var(--cat, #888); border: 2px solid #000; color: #0d0e12; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 2px; font: inherit; font-size: 10px; line-height: 1.1; cursor: grab; overflow: hidden; text-align: center; }
-.cast .cast-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.cast .cast-sub { opacity: .8; }
+.cast { position: absolute; top: 2px; height: 60px; border-radius: 6px; background: #0b0d12; border: 2px solid var(--cat, #888); color: var(--text); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 2px; font: inherit; font-size: 10px; line-height: 1; cursor: grab; overflow: hidden; text-align: center; }
+.cast .icon.fluid { width: min(40px, 100%); height: auto; aspect-ratio: 1; border-radius: 4px; box-shadow: inset 0 0 0 1px #0008; }
+.cast .icon-fallback.fluid { font-size: 11px; }
+.cast .cast-sub { color: var(--rogue); font-variant-numeric: tabular-nums; }
+.cast:hover { box-shadow: 0 0 0 1px var(--cat, #888), 0 0 10px #fff56933; }
 .cast.late { border-color: var(--orange); box-shadow: 0 0 0 1px var(--orange); }
-.cast.bad { background: repeating-linear-gradient(45deg, #4a2420 0 6px, #3a1a17 6px 12px); color: #ffb3a7; border-color: var(--red); }
+.cast.late .cast-sub { color: var(--orange); }
+.cast.bad { background: repeating-linear-gradient(45deg, #4a2420 0 6px, #3a1a17 6px 12px); border-color: var(--red); }
+.cast.bad .icon { filter: grayscale(1) brightness(.7); }
+.cast.bad .cast-sub { color: #ffb3a7; }
 .cast.selected { outline: 2px solid #fff; outline-offset: 1px; }
-.cast.ghost { pointer-events: none; opacity: .75; border-style: dashed; border-color: var(--rogue); background: #2a2914; }
+.cast.ghost { pointer-events: none; opacity: .75; border-style: dashed; border-color: var(--rogue); }
 .cast.ghost.late { border-color: var(--orange); background: #2a1a10; }
 .cast.ghost.bad { border-color: var(--red); }
 .req-marker { position: absolute; top: 30px; height: 4px; border-top: 2px dashed var(--orange); pointer-events: none; }

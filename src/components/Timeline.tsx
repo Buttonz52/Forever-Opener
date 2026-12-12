@@ -119,7 +119,7 @@ export function Timeline(props: Props) {
         <div className="req-marker ghost" style={{ left: pct(hoverT), width: w(preview.at - hoverT) }} />
       )}
       <div className={`cast ghost ${preview.invalid ? 'bad' : preview.delay > 0 ? 'late' : ''}`} style={{ left: pct(preview.at), width: w(resolved.gcdDs) }}>
-        <AbilityIcon ability={resolved.abilities[drag.abilityId]} size={28} />
+        <AbilityIcon ability={resolved.abilities[drag.abilityId]} size={40} fluid />
       </div>
     </>
   );
@@ -231,9 +231,8 @@ function CastBlock({ c, style, resolved, selected, onSelect, setDrag, onRemove }
       onBlur={tip.onBlur}
       aria-label={`${ab.name} at ${(c.at / 10).toFixed(1)} seconds${c.invalid ? ` — ${c.invalid}` : ''}`}
     >
-      <AbilityIcon ability={ab} size={24} />
-      <span className="cast-name">{ab.name}</span>
-      {c.invalid ? <span className="cast-sub">invalid</span> : c.delay > 0 ? <span className="cast-sub">+{(c.delay / 10).toFixed(1)}s</span> : <span className="cast-sub">−{ab.cost}</span>}
+      <AbilityIcon ability={ab} size={40} fluid />
+      {c.invalid ? <span className="cast-sub">invalid</span> : c.delay > 0 ? <span className="cast-sub">+{(c.delay / 10).toFixed(1)}s</span> : <span className="cast-sub">{ab.cost > 0 ? `−${ab.cost}` : '0'}</span>}
     </button>
   );
 }

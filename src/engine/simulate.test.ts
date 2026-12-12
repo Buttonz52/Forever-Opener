@@ -175,3 +175,10 @@ describe('cooldowns', () => {
     expect(r.casts[3].delayReasons).toContain('cooldown');
   });
 });
+
+describe('boot knife window', () => {
+  it('the finisher discount expires after 10 s', () => {
+    const r = simulate([p('cheap-shot', 0), p('shank', 1), p('eviscerate', 11.5)], fast({ talents: { 'boot-knife': 1 } }));
+    expect(r.casts[2].energyBefore - r.casts[2].energyAfter).toBe(35);
+  });
+});

@@ -105,7 +105,7 @@ export const TALENTS: Talent[] = [
     id: 'boot-knife', name: 'Boot Knife', tree: 'subtlety', maxRank: 1,
     modifiers: () => [
       { type: 'comboPoints', ability: 'shank', delta: 2 },
-      { type: 'addAura', ability: 'shank', aura: { id: 'boot-knife', name: 'Boot Knife', target: 'self', category: 'buff', duration: 60, costDelta: -10, costAffects: 'finishers', consumedOnUse: true, note: 'Until your next finishing move' } },
+      { type: 'addAura', ability: 'shank', aura: { id: 'boot-knife', name: 'Boot Knife', target: 'self', category: 'buff', duration: 10, costDelta: -10, costAffects: 'finishers', consumedOnUse: true, note: 'Next finisher within 10 sec' } },
     ],
     description: () => 'Grants your Shank ability a 100% chance to add 2 Combo Points to the target and cause your next Finishing Move to cost 10 less Energy.', verified: true,
   },

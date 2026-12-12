@@ -232,3 +232,13 @@ describe('vanish off the GCD', () => {
     expect(r.casts[3].invalid).toBeUndefined();
   });
 });
+
+describe('preparation off the GCD', () => {
+  it('resets Vanish so you can Vanish twice in a row', () => {
+    const t = { talents: { preparation: 1 } };
+    const r = simulate([p('cheap-shot', 0), p('vanish', 1.5), p('preparation', 1.5), p('vanish', 1.5)], fast(t));
+    expect(at(r, 2)).toBe(1.5);
+    expect(at(r, 3)).toBe(1.5);
+    expect(r.casts[3].delayReasons).not.toContain('cooldown');
+  });
+});

@@ -202,7 +202,7 @@ const BASE: Ability[] = [
   },
   {
     id: 'preparation', name: 'Preparation', icon: 'spell_shadow_antishadow', category: 'cooldown',
-    cost: 0, cooldown: 600, onGcd: true, breaksStealth: false, requiresTalent: 'preparation', resetsCooldowns: true,
+    cost: 0, cooldown: 600, onGcd: false, breaksStealth: false, requiresTalent: 'preparation', resetsCooldowns: true,
     tooltip: { castTime: 'Instant', text: 'When activated, this ability immediately finishes the cooldown on your other Rogue abilities.' },
     verified: false,
   },

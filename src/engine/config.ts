@@ -7,11 +7,11 @@ import { RACE_BY_ID } from '../data/races';
 /** Fixed for every rogue: 100 base max energy, 1 energy every 0.1 s. */
 export const BASE_MAX_ENERGY = 100;
 export const REGEN_PER_SECOND = 10;
+/** Rogue global cooldown, fixed. */
+export const GCD_SECONDS = 1;
 
 export interface PlayerConfig {
   race: string;
-  /** Global cooldown in seconds. */
-  gcd: number;
   /** 'max' or a fixed number. */
   startingEnergy: 'max' | number;
   startStealthed: boolean;
@@ -30,7 +30,6 @@ export interface CustomModifier {
 
 export const DEFAULT_CONFIG: PlayerConfig = {
   race: 'human',
-  gcd: 1,
   startingEnergy: 'max',
   startStealthed: true,
   talents: {},
@@ -58,7 +57,6 @@ export function cleanConfig(c: Partial<PlayerConfig> | undefined): PlayerConfig 
   const d = DEFAULT_CONFIG;
   return {
     race: c?.race ?? d.race,
-    gcd: c?.gcd ?? d.gcd,
     startingEnergy: c?.startingEnergy ?? d.startingEnergy,
     startStealthed: c?.startStealthed ?? d.startStealthed,
     talents: c?.talents ?? d.talents,
@@ -138,7 +136,7 @@ export function resolveConfig(cfg: PlayerConfig, base: Ability[] = ABILITIES): R
     locked: all.filter((a) => !isAvailable(a)),
     maxEnergy,
     regenPerDs: (REGEN_PER_SECOND * regenMult) / 10,
-    gcdDs: Math.round(cfg.gcd * 10),
+    gcdDs: Math.round(GCD_SECONDS * 10),
     startEnergy: cfg.startingEnergy === 'max' ? maxEnergy : Math.min(maxEnergy, cfg.startingEnergy),
     startStealthed: cfg.startStealthed,
     modifiers: mods,

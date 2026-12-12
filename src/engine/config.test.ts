@@ -37,3 +37,11 @@ describe('saved config', () => {
     expect(l).toEqual([{ name: 'a', v: 3 }, { name: 'b', v: 2 }]);
   });
 });
+
+describe('global cooldown', () => {
+  it('is a fixed 1 s and old saved GCD settings are dropped', () => {
+    const old = { ...DEFAULT_CONFIG, gcd: 1.5 } as unknown as PlayerConfig;
+    expect('gcd' in cleanConfig(old)).toBe(false);
+    expect(resolveConfig(cleanConfig(old)).gcdDs).toBe(10);
+  });
+});

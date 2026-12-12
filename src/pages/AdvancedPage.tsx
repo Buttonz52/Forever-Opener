@@ -101,10 +101,6 @@ export function AdvancedPage({ app, resolved }: { app: App; resolved: ResolvedCo
           <div className="fixed-stat"><strong>Max energy</strong><strong className="ok-text">{resolved.maxEnergy}</strong></div>
           <p className="muted small">Base max energy is fixed. Max energy changes with Gnome (+5), the Vigor talent (+5 per point), and gear (add gear as a custom modifier).</p>
           <div className="field">
-            <label htmlFor="gcd">Global cooldown (s)</label>
-            <input id="gcd" className="input" type="number" step="0.1" value={config.gcd} onChange={(e) => set((c) => ({ ...c, gcd: num(e.target.value, 1) }))} />
-          </div>
-          <div className="field">
             <label htmlFor="start">Starting energy</label>
             <input
               id="start"
@@ -122,7 +118,7 @@ export function AdvancedPage({ app, resolved }: { app: App; resolved: ResolvedCo
             </label>
           </div>
           <div className="result">
-            Result: <strong>{resolved.maxEnergy}</strong> max energy, GCD <strong>{resolved.gcdDs / 10}s</strong>, starting {config.startingEnergy === 'max' ? 'at max' : `with ${resolved.startEnergy}`} energy{config.startStealthed ? ', stealthed' : ''}
+            Result: <strong>{resolved.maxEnergy}</strong> max energy, starting {config.startingEnergy === 'max' ? 'at max' : `with ${resolved.startEnergy}`} energy{config.startStealthed ? ', stealthed' : ''}
           </div>
           <button type="button" className="btn" onClick={() => set((c) => ({ ...DEFAULT_CONFIG, talents: c.talents }))}>Reset to defaults</button>
         </section>

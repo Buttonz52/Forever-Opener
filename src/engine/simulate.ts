@@ -1,4 +1,4 @@
-import type { AuraInstance, CastResult, DelayReason, PlanItem, SimResult } from './types';
+import type { Ability, AuraInstance, AuraSpec, CastResult, DelayReason, PlanItem, SimResult } from './types';
 import { auraDuration, type ResolvedConfig } from './config';
 
 const EPS = 1e-9;
@@ -47,25 +47,36 @@ export function simulate(plan: PlanItem[], rc: ResolvedConfig, opts: SimOptions 
   let gcdFreeAt = 0;
   const cdReady: Record<string, number> = {};
 
+  const specOf = (a: AuraInstance) => rc.abilities[a.sourceAbility]?.auras?.find((s) => s.id === a.auraId);
   const regenMultAt = (tick: number) => {
     let m = 1;
     for (const a of auras) {
       if (a.target !== 'self' || tick < a.start || tick >= a.end) continue;
-      const spec = rc.abilities[a.sourceAbility]?.auras?.find((s) => s.id === a.auraId);
+      const spec = specOf(a);
       if (spec?.regenMultiplier) m *= spec.regenMultiplier;
     }
     return m;
   };
 
-  /** Energy cost at a tick, after cost-reducing self buffs (Eureka!). Rounded down. */
-  const costAt = (ab: { id: string; cost: number }, tick: number) => {
+  const affects = (spec: AuraSpec, ab: Ability) =>
+    spec.costAffects === 'finishers' ? !!ab.finisher : !!spec.costAffects?.includes(ab.id);
+  /** Self buffs active at a tick that change this ability's cost (Eureka!, Boot Knife). */
+  const costAuras = (ab: Ability, tick: number) =>
+    auras.filter((a) => {
+      if (a.target !== 'self' || tick < a.start || tick >= a.end) return false;
+      const spec = specOf(a);
+      return !!spec && (spec.costMultiplier !== undefined || spec.costDelta !== undefined) && affects(spec, ab);
+    });
+  /** Energy cost at a tick after those buffs. Percentages round down. */
+  const costAt = (ab: Ability, tick: number) => {
     let m = 1;
-    for (const a of auras) {
-      if (a.target !== 'self' || tick < a.start || tick >= a.end) continue;
-      const spec = rc.abilities[a.sourceAbility]?.auras?.find((s) => s.id === a.auraId);
-      if (spec?.costMultiplier && spec.costAffects?.includes(ab.id)) m *= spec.costMultiplier;
+    let d = 0;
+    for (const a of costAuras(ab, tick)) {
+      const spec = specOf(a)!;
+      m *= spec.costMultiplier ?? 1;
+      d += spec.costDelta ?? 0;
     }
-    return m === 1 ? ab.cost : Math.floor(ab.cost * m);
+    return Math.max(0, (m === 1 ? ab.cost : Math.floor(ab.cost * m)) + d);
   };
 
   const step = () => {
@@ -126,6 +137,9 @@ export function simulate(plan: PlanItem[], rc: ResolvedConfig, opts: SimOptions 
     const energyBefore = e;
     const cpBefore = cp;
     e -= costAt(ab, t);
+    // buffs like Boot Knife ("your next finisher") are used up by this cast
+    for (const a of costAuras(ab, t)) if (specOf(a)!.consumedOnUse) a.end = t;
+    if (ab.energyGain) e = Math.min(rc.maxEnergy, e + ab.energyGain);
     const cpSpent = ab.finisher ? cp : 0;
     if (ab.finisher) cp = 0;
     cp = Math.min(MAX_COMBO_POINTS, cp + (ab.comboPoints ?? 0));

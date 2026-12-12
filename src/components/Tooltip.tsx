@@ -45,6 +45,9 @@ export function TooltipProvider({ resolved, children }: { resolved: ResolvedConf
   if (ab && base) {
     if (ab.cost !== base.cost) changes.push(`Energy cost ${base.cost} → ${ab.cost}`);
     if (ab.cooldown !== base.cooldown) changes.push(`Cooldown ${base.cooldown}s → ${ab.cooldown}s`);
+    if ((ab.energyGain ?? 0) !== (base.energyGain ?? 0)) changes.push(`Energy generated ${base.energyGain ?? 0} → ${ab.energyGain ?? 0}`);
+    if (!ab.finisher && (ab.comboPoints ?? 0) !== (base.comboPoints ?? 0)) changes.push(`Combo points ${base.comboPoints ?? 0} → ${ab.comboPoints ?? 0}`);
+    ab.auras?.slice(base.auras?.length ?? 0).forEach((a) => changes.push(`Also: ${a.name}${a.note ? ` (${a.note.toLowerCase()})` : ` for ${a.duration}s`}`));
     ab.auras?.forEach((a, i) => {
       const b = base.auras?.[i];
       if (b && (auraDuration(a, 5) !== auraDuration(b, 5) || a.duration !== b.duration)) {

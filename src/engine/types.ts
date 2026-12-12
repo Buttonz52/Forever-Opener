@@ -17,9 +17,14 @@ export interface AuraSpec {
   durationByCp?: number[];
   /** Multiplies energy regen while active on self (e.g. Adrenaline Rush = 2). */
   regenMultiplier?: number;
-  /** While active on self, multiplies the energy cost of the listed abilities (Eureka! = 0.9). */
+  /** While active on self, multiplies the energy cost of affected abilities (Eureka! = 0.9). */
   costMultiplier?: number;
-  costAffects?: string[];
+  /** While active on self, adds to the energy cost of affected abilities (Boot Knife = -10). */
+  costDelta?: number;
+  /** Which abilities the cost change applies to: a list of ability ids, or every finisher. */
+  costAffects?: string[] | 'finishers';
+  /** The aura ends as soon as an affected ability is cast (e.g. "your next finisher"). */
+  consumedOnUse?: boolean;
   /** Ends early when the player leaves stealth etc. Purely informational for now. */
   note?: string;
 }
@@ -38,6 +43,8 @@ export interface Ability {
   cooldown: number;
   /** Triggers (and is blocked by) the global cooldown. */
   onGcd: boolean;
+  /** Energy given back when cast (Shank). */
+  energyGain?: number;
   /** Combo points awarded. */
   comboPoints?: number;
   /** Consumes all combo points, needs at least one. */
@@ -68,6 +75,8 @@ export type Modifier =
   | { type: 'maxEnergy'; delta: number }
   | { type: 'maxEnergyMultiplier'; value: number }
   | { type: 'regenMultiplier'; value: number }
+  | { type: 'energyGain'; ability: string; delta: number }
+  | { type: 'addAura'; ability: string; aura: AuraSpec }
   | { type: 'unlock'; ability: string };
 
 export interface PlanItem {

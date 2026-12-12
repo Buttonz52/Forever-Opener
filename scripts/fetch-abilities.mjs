@@ -11,7 +11,7 @@ export const SPELLS = {
   'sinister-strike': 11294, backstab: 25300, hemorrhage: 16511, 'ghostly-strike': 14278, gouge: 11286,
   'kidney-shot': 8643, eviscerate: 31016, 'slice-and-dice': 6774, rupture: 11275, 'expose-armor': 11198,
   kick: 1769, blind: 2094, sprint: 11305, evasion: 5277, vanish: 1857,
-  mutilate: 1329, shiv: 5938, feint: 1966, distract: 1725,
+  mutilate: 1329, shank: 1329549, shiv: 5938, feint: 1966, distract: 1725,
   'cold-blood': 14177, 'adrenaline-rush': 13750, 'blade-flurry': 13877, preparation: 14185,
   // racials (Forever rogue versions where they exist)
   'blood-fury': 20572, berserking: 20554, eureka: 1259812, 'escape-artist': 20589, 'elunes-light': 1259799,
@@ -70,7 +70,8 @@ export function parseTooltip(t) {
     range: (text.match(/(Melee Range|\d+ yd range)/i) ?? [])[1],
     castTime: /Instant/.test(text) ? 'Instant' : undefined,
     cooldown: cd ? Number(cd[1]) * (cd[2].toLowerCase() === 'min' ? 60 : 1) : 0,
-    description: descM ? strip(descM[1]) : text,
+    // talent-dependent notes like "[ Boot Knife : … ]" are dropped; talents add them back
+    description: (descM ? strip(descM[1]) : text).replace(/\s*\[ ?[A-Z][\w' ]+ : [^\]]{15,}\]\s*/g, ' ').replace(/ +/g, ' ').trim(),
     requiresStealth: /Requires Stealth/i.test(text),
     keepsStealth: /Does not break Stealth/i.test(text),
     finisher: /Combo Points/.test(text.split('\n')[0]) || /Finishing move/i.test(text),

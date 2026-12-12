@@ -146,3 +146,36 @@ describe('racials', () => {
     expect(r.casts[2].invalid).toBeUndefined();
   });
 });
+
+describe('shank', () => {
+  it('costs 5, gives back 25 energy and has a 10 s cooldown', () => {
+    const r = simulate([p('cheap-shot', 0), p('shank', 1), p('shank', 2)], cfg());
+    expect(r.casts[1].energyBefore).toBe(50); // 40 + 10
+    expect(r.casts[1].energyAfter).toBe(70); // 50 - 5 + 25
+    expect(at(r, 2)).toBe(11);
+    expect(r.casts[2].delayReasons).toContain('cooldown');
+  });
+
+  it('Flash of Steel: +15 energy and 7.5 s cooldown', () => {
+    const r = simulate([p('cheap-shot', 0), p('shank', 1), p('shank', 2)], cfg({ talents: { 'flash-of-steel': 1 } }));
+    expect(r.casts[1].energyAfter).toBe(85);
+    expect(at(r, 2)).toBe(8.5);
+  });
+
+  it('Boot Knife: 2 combo points and the next finisher costs 10 less, once', () => {
+    const r = simulate([p('cheap-shot', 0), p('shank', 1), p('eviscerate', 2), p('sinister-strike', 3), p('eviscerate', 4)], fast({ talents: { 'boot-knife': 1 } }));
+    expect(r.casts[1].cpAfter).toBe(4); // 2 from Cheap Shot + 2
+    const cost = (i: number) => r.casts[i].energyBefore - r.casts[i].energyAfter;
+    expect(cost(2)).toBe(25); // 35 - 10
+    expect(cost(4)).toBe(35); // buff used up
+  });
+});
+
+describe('cooldowns', () => {
+  it('a second Kidney Shot waits for the cooldown', () => {
+    const r = simulate([p('cheap-shot', 0), p('kidney-shot', 1), p('sinister-strike', 2), p('kidney-shot', 3)], fast());
+    const cd = cfg().abilities['kidney-shot'].cooldown;
+    expect(at(r, 3)).toBe(1 + cd);
+    expect(r.casts[3].delayReasons).toContain('cooldown');
+  });
+});

@@ -341,6 +341,22 @@
     "comboPoints": 2,
     "raw": "Mutilate 60 Energy Melee Range Instant Requires Rogue Requires level 40\nInstantly attacks with both weapons for % weapon damage plus an additional 2 with each weapon. Damage is increased by 20% against Poisoned targets. Awards 2 combo points."
   },
+  "shank": {
+    "spellId": 1329549,
+    "name": "Shank",
+    "icon": "ability_theblackarrow",
+    "rank": 2,
+    "cost": 5,
+    "range": "Melee Range",
+    "castTime": "Instant",
+    "cooldown": 10,
+    "description": "Instantly strike with your off-hand weapon, dealing 50% weapon damage and generating 25 Energy. Shank cannot Miss.",
+    "requiresStealth": false,
+    "keepsStealth": false,
+    "finisher": false,
+    "duration": 6,
+    "raw": "Shank Rank 2 5 Energy Melee Range Instant 10 sec cooldown Requires Rogue Requires level 44\nRequires Melee Weapon Instantly strike with your off-hand weapon, dealing 50% weapon damage [ Venom : increasing your Poison damage dealt by 30% and your chance to apply Poisons by 20% for 6 sec / ]and generating 25 Energy. [ Boot Knife : 100% chance to award 2 Combo Points ] Shank cannot Miss."
+  },
   "shiv": {
     "spellId": 5938,
     "name": "Shiv",

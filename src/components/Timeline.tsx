@@ -115,6 +115,26 @@ export function Timeline(props: Props) {
     props.setDrag(null);
   };
 
+  // While dragging, shade the stretches where that ability is still on cooldown.
+  const cdZones = useMemo(() => {
+    if (!drag) return [];
+    const ab = resolved.abilities[drag.abilityId];
+    if (!ab || ab.cooldown <= 0) return [];
+    const resets = sim.casts.filter((c) => !c.invalid && resolved.abilities[c.abilityId]?.resetsCooldowns).map((c) => c.at);
+    return sim.casts
+      .filter((c) => c.abilityId === ab.id && !c.invalid && !(drag.kind === 'move' && c.uid === drag.uid))
+      .map((c) => {
+        const end = c.at + Math.round(ab.cooldown * 10);
+        const reset = resets.find((r) => r > c.at && r < end);
+        return { start: c.at, end: reset ?? end };
+      });
+  }, [drag, sim, resolved]);
+  const cdShade = cdZones.map((z, i) => (
+    <div key={`cd${i}`} className="cd-zone" style={{ left: pct(z.start), width: w(z.end - z.start) }}>
+      <span>on cooldown until {(z.end / 10).toFixed(1)}s</span>
+    </div>
+  ));
+
   const previewOnGcd = drag ? resolved.abilities[drag.abilityId]?.onGcd !== false : true;
   const ghost = preview && drag && (
     <>
@@ -159,6 +179,7 @@ export function Timeline(props: Props) {
         </div>
 
         <div className="lane" style={{ height: offRows * 34 + 6 }}>
+          {!previewOnGcd && cdShade}
           {offCasts.map(({ item: c, row }) => (
             <CastBlock key={c.uid} c={c} {...props} off style={{ left: pct(c.at), width: slim(false), top: 3 + row * 34 }} />
           ))}
@@ -166,6 +187,7 @@ export function Timeline(props: Props) {
         </div>
 
         <div className="lane gcd-lane" style={{ backgroundSize: `${(10 / span) * 100}% 100%`, backgroundPositionX: pct(0) }}>
+          {previewOnGcd && cdShade}
           {gcdCasts.map((c) =>
             c.delay > 0 && !c.invalid ? <div key={`r${c.uid}`} className="req-marker" style={{ left: pct(c.requestedAt), width: w(c.at - c.requestedAt) }} /> : null,
           )}

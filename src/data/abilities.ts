@@ -71,6 +71,12 @@ const BASE: Ability[] = [
     verified: false,
   },
   {
+    id: 'shank', name: 'Shank', icon: 'ability_theblackarrow', category: 'builder',
+    cost: 5, cooldown: 10, onGcd: true, energyGain: 25,
+    tooltip: { range: 'Melee Range', castTime: 'Instant', text: 'Instantly strike with your off-hand weapon, dealing 50% weapon damage and generating 25 Energy. Shank cannot Miss.' },
+    verified: false,
+  },
+  {
     id: 'gouge', name: 'Gouge', icon: 'ability_gouge', category: 'builder',
     cost: 45, cooldown: 10, onGcd: true, comboPoints: 1,
     auras: [{ id: 'gouge', name: 'Gouge', target: 'target', category: 'incapacitate', duration: 4, note: 'Breaks on damage' }],

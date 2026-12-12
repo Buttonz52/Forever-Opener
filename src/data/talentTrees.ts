@@ -29,6 +29,7 @@ export const TREE_ORDER: Record<TreeId, TreeSlot[]> = {
     { id: 'seal-fate', name: 'Seal Fate', maxRank: 5 },
     { id: 'vigor', name: 'Vigor', maxRank: 2 },
     { id: 'mutilate', name: 'Mutilate (position unknown)', maxRank: 1 },
+    { id: 'venom', name: 'Venom (position unknown)', maxRank: 1 },
   ],
   combat: [
     { id: 'improved-gouge', name: 'Improved Gouge', maxRank: 3 },
@@ -50,6 +51,7 @@ export const TREE_ORDER: Record<TreeId, TreeSlot[]> = {
     { id: 'weapon-expertise', name: 'Weapon Expertise', maxRank: 2 },
     { id: 'aggression', name: 'Aggression', maxRank: 3 },
     { id: 'adrenaline-rush', name: 'Adrenaline Rush', maxRank: 1 },
+    { id: 'flash-of-steel', name: 'Flash of Steel (position unknown)', maxRank: 1 },
   ],
   subtlety: [
     { id: 'master-of-deception', name: 'Master of Deception', maxRank: 5 },
@@ -69,6 +71,7 @@ export const TREE_ORDER: Record<TreeId, TreeSlot[]> = {
     { id: 'hemorrhage', name: 'Hemorrhage', maxRank: 1 },
     { id: 'deadliness', name: 'Deadliness', maxRank: 5 },
     { id: 'premeditation', name: 'Premeditation', maxRank: 1 },
+    { id: 'boot-knife', name: 'Boot Knife (position unknown)', maxRank: 1 },
   ],
 };
 

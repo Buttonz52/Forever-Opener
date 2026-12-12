@@ -134,6 +134,10 @@ h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: v
 .cast.bad .icon { filter: grayscale(1) brightness(.6); }
 .cast.selected { outline: 2px solid #fff; outline-offset: 2px; }
 .cast.ghost { pointer-events: none; opacity: .6; }
+.cd-zone { position: absolute; top: 0; bottom: 0; pointer-events: none; z-index: 0;
+  background: repeating-linear-gradient(135deg, rgba(120,140,170,.16) 0 6px, transparent 6px 12px);
+  border-left: 2px solid rgba(160,180,210,.5); overflow: hidden; }
+.cd-zone span { position: absolute; bottom: 2px; left: 4px; font-size: 10px; color: #aab6c8; white-space: nowrap; }
 .req-marker { position: absolute; top: 30px; height: 4px; border-top: 2px dashed var(--orange); pointer-events: none; }
 .req-marker.ghost { border-color: var(--rogue); }
 .aura-lane { height: auto; }

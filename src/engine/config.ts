@@ -91,7 +91,11 @@ export function resolveConfig(cfg: PlayerConfig, base: Ability[] = ABILITIES): R
     let cost = a.cost;
     let cooldown = a.cooldown;
     let cp = a.comboPoints ?? 0;
+    let gain = a.energyGain ?? 0;
+    const extraAuras: AuraSpec[] = [];
     for (const m of mods) {
+      if (m.type === 'energyGain' && m.ability === a.id) gain += m.delta;
+      if (m.type === 'addAura' && m.ability === a.id) extraAuras.push(m.aura);
       if (m.type === 'cost' && m.ability === a.id) cost += m.delta;
       if (m.type === 'cooldown' && m.ability === a.id) cooldown += m.delta;
       if (m.type === 'comboPoints' && m.ability === a.id) cp += m.delta;
@@ -101,7 +105,8 @@ export function resolveConfig(cfg: PlayerConfig, base: Ability[] = ABILITIES): R
       cost: Math.max(0, cost),
       cooldown: Math.max(0, cooldown),
       comboPoints: cp || undefined,
-      auras: a.auras?.map((x) => applyAura(x, mods)),
+      energyGain: gain || undefined,
+      auras: a.auras || extraAuras.length ? [...(a.auras ?? []), ...extraAuras].map((x) => applyAura(x, mods)) : undefined,
     };
   }
 

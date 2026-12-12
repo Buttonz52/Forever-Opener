@@ -45,6 +45,8 @@ export interface Ability {
   cooldown: number;
   /** Triggers (and is blocked by) the global cooldown. */
   onGcd: boolean;
+  /** Its combo points are lost if not added to or spent within this many seconds (Premeditation). */
+  comboPointsExpire?: number;
   /** Energy given back when cast (Shank). */
   energyGain?: number;
   /** Combo points awarded. */

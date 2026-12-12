@@ -82,9 +82,16 @@ export function simulate(plan: PlanItem[], rc: ResolvedConfig, opts: SimOptions 
     return Math.max(0, (m === 1 ? ab.cost : Math.floor(ab.cost * m)) + d);
   };
 
+  /** Premeditation: points that vanish unless added to or spent in time. */
+  let cpExpiry: { at: number; aura: AuraInstance } | null = null;
+
   const step = () => {
     e = Math.min(rc.maxEnergy, e + rc.regenPerDs * regenMultAt(t));
     t += 1;
+    if (cpExpiry && t >= cpExpiry.at) {
+      cp = 0;
+      cpExpiry = null;
+    }
     energy[t] = e;
     comboPoints[t] = cp;
     stealth[t] = stealthed;
@@ -151,6 +158,11 @@ export function simulate(plan: PlanItem[], rc: ResolvedConfig, opts: SimOptions 
     for (const a of costAuras(ab, t)) if (specOf(a)!.consumedOnUse) a.end = t;
     if (bypass) bypass.end = t;
     if (ab.energyGain) e = Math.min(rc.maxEnergy, e + ab.energyGain);
+    // adding to or spending the points keeps them
+    if (cpExpiry && (ab.finisher || ab.comboPoints)) {
+      cpExpiry.aura.end = t;
+      cpExpiry = null;
+    }
     const cpSpent = ab.finisher ? cp : 0;
     if (ab.finisher) cp = 0;
     cp = Math.min(MAX_COMBO_POINTS, cp + (ab.comboPoints ?? 0));
@@ -166,6 +178,15 @@ export function simulate(plan: PlanItem[], rc: ResolvedConfig, opts: SimOptions 
         key: `${item.uid}:${spec.id}`, auraId: spec.id, name: spec.name, target: spec.target, category: spec.category,
         start: at, end: at + dur, sourceUid: item.uid, sourceAbility: ab.id,
       });
+    }
+
+    if (ab.comboPointsExpire) {
+      const aura: AuraInstance = {
+        key: `${item.uid}:cp-expiry`, auraId: 'cp-expiry', name: `${ab.name} points`, target: 'target', category: 'other',
+        start: t, end: t + Math.round(ab.comboPointsExpire * 10), sourceUid: item.uid, sourceAbility: ab.id,
+      };
+      auras.push(aura);
+      cpExpiry = { at: aura.end, aura };
     }
 
     if (ab.resetsCooldowns) for (const k of Object.keys(cdReady)) delete cdReady[k];

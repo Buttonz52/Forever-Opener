@@ -242,3 +242,40 @@ describe('preparation off the GCD', () => {
     expect(r.casts[3].delayReasons).not.toContain('cooldown');
   });
 });
+
+describe('adrenaline rush', () => {
+  it('doubles regen only while active (15 s)', () => {
+    const t = { talents: { 'adrenaline-rush': 1 }, race: 'human' };
+    // start at 0 energy so the cap never hides the slope
+    const r = simulate([p('adrenaline-rush', 0)], cfg({ ...t, startingEnergy: 0 }), { minLength: 400 });
+    expect(r.energy[10]).toBe(20); // 20 per second while active
+    expect(r.energy[50]).toBe(100); // capped at max
+    const slow = simulate([p('adrenaline-rush', 0), p('sinister-strike', 14), p('sinister-strike', 15), p('sinister-strike', 16)], fast({ ...t, startStealthed: false }));
+    expect(slow.casts.every((c) => !c.invalid)).toBe(true);
+    // spend at 14 s, then compare the half-second before and after the buff ends at 15 s
+    const r2 = simulate([p('adrenaline-rush', 0), p('sinister-strike', 14)], cfg({ ...t, startStealthed: false }), { minLength: 400 });
+    expect(r2.energy[150] - r2.energy[145]).toBe(10); // 20 per second
+    expect(r2.energy[155] - r2.energy[150]).toBe(5); // back to 10 per second
+  });
+});
+
+describe('premeditation', () => {
+  const t = { talents: { premeditation: 1 } };
+  it('adds 2 combo points to the target right away', () => {
+    const r = simulate([p('premeditation', 0)], cfg(t));
+    expect(r.casts[0].cpAfter).toBe(2);
+    expect(r.comboPoints[1]).toBe(2);
+  });
+
+  it('loses the points after 20 s if they are not used', () => {
+    const r = simulate([p('premeditation', 0)], cfg(t), { minLength: 300 });
+    expect(r.comboPoints[199]).toBe(2);
+    expect(r.comboPoints[200]).toBe(0);
+  });
+
+  it('keeps them once you add to them', () => {
+    const r = simulate([p('premeditation', 0), p('cheap-shot', 5)], cfg(t), { minLength: 300 });
+    expect(r.comboPoints[250]).toBe(4);
+    expect(r.auras.find((a) => a.auraId === 'cp-expiry')!.end).toBe(50);
+  });
+});

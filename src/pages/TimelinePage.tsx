@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ResolvedConfig } from '../engine/config';
 import { simulate } from '../engine/simulate';
 import type { CastResult, PlanItem } from '../engine/types';
-import { newUid, shareUrl, type useAppState } from '../state';
+import { newUid, shareUrl, upsert, type useAppState } from '../state';
+import { SavedPanel } from '../components/SavedPanel';
 import { AbilityTray } from '../components/AbilityTray';
 import { Timeline, type DragPayload, type View } from '../components/Timeline';
 import { Overview } from '../components/Overview';
@@ -145,32 +146,6 @@ export function TimelinePage({ app, resolved }: { app: App; resolved: ResolvedCo
             onChange={(e) => setState((s) => ({ ...s, opener: { ...s.opener, name: e.target.value } }))}
           />
           <div className="spacer" />
-          {state.saved.length > 0 && (
-            <>
-              <label className="sr-only" htmlFor="load">Load a saved opener</label>
-              <select
-                id="load"
-                className="input"
-                value=""
-                onChange={(e) => {
-                  const o = state.saved.find((s) => s.name === e.target.value);
-                  if (o) setState((s) => ({ ...s, opener: structuredClone(o) }));
-                }}
-              >
-                <option value="">Load saved…</option>
-                {state.saved.map((s) => (
-                  <option key={s.name}>{s.name}</option>
-                ))}
-              </select>
-            </>
-          )}
-          <button
-            type="button"
-            className="btn"
-            onClick={() => setState((s) => ({ ...s, saved: [...s.saved.filter((o) => o.name !== s.opener.name), structuredClone(s.opener)] }))}
-          >
-            Save opener
-          </button>
           <button
             type="button"
             className="btn"
@@ -287,6 +262,15 @@ export function TimelinePage({ app, resolved }: { app: App; resolved: ResolvedCo
               </ul>
             )}
           </section>
+          <SavedPanel
+            title="Saved openers"
+            items={state.saved}
+            defaultName={state.opener.name}
+            describe={(o) => `${o.plan.length} casts`}
+            onSave={(name) => setState((s) => ({ ...s, opener: { ...s.opener, name }, saved: upsert(s.saved, structuredClone({ ...s.opener, name })) }))}
+            onLoad={(o) => { setState((s) => ({ ...s, opener: structuredClone(o) })); setSelected(null); setNotice(null); }}
+            onDelete={(name) => setState((s) => ({ ...s, saved: s.saved.filter((o) => o.name !== name) }))}
+          />
         </div>
       </div>
     </main>

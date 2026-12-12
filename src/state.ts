@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { DEFAULT_CONFIG, type PlayerConfig } from './engine/config';
+import { DEFAULT_CONFIG, cleanConfig, type AdvancedSettings, type PlayerConfig } from './engine/config';
 import type { PlanItem } from './engine/types';
 
 export interface Opener {
@@ -7,10 +7,23 @@ export interface Opener {
   plan: PlanItem[];
 }
 
+export interface SavedTalents {
+  name: string;
+  talents: Record<string, number>;
+}
+
+export interface SavedSettings {
+  name: string;
+  settings: AdvancedSettings;
+}
+
 export interface AppState {
   opener: Opener;
   config: PlayerConfig;
+  /** Saved openers. */
   saved: Opener[];
+  savedTalents: SavedTalents[];
+  savedSettings: SavedSettings[];
 }
 
 const KEY = 'opener-forge:v1';
@@ -26,14 +39,14 @@ const EXAMPLE: Opener = {
   ],
 };
 
-const initial: AppState = { opener: EXAMPLE, config: DEFAULT_CONFIG, saved: [] };
+const initial: AppState = { opener: EXAMPLE, config: DEFAULT_CONFIG, saved: [], savedTalents: [], savedSettings: [] };
 
 function fromHash(): Partial<AppState> | null {
   const m = location.hash.match(/[#&]share=([^&]+)/);
   if (!m) return null;
   try {
     const data = JSON.parse(decodeURIComponent(escape(atob(m[1])))) as { o: Opener; c: PlayerConfig };
-    return { opener: data.o, config: { ...DEFAULT_CONFIG, ...data.c } };
+    return { opener: data.o, config: cleanConfig(data.c) };
   } catch {
     return null;
   }
@@ -50,7 +63,12 @@ function load(): AppState {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const s = JSON.parse(raw) as AppState;
-      stored = { ...initial, ...s, config: { ...DEFAULT_CONFIG, ...s.config } };
+      stored = {
+        ...initial,
+        ...s,
+        config: cleanConfig(s.config),
+        savedSettings: (s.savedSettings ?? []).map((x) => ({ ...x, settings: withoutTalents(cleanConfig({ ...x.settings, talents: {} })) })),
+      };
     }
   } catch {
     /* ignore corrupt storage */
@@ -68,6 +86,20 @@ export function useAppState() {
   const setPlan = useCallback((fn: (p: PlanItem[]) => PlanItem[]) => setState((s) => ({ ...s, opener: { ...s.opener, plan: fn(s.opener.plan) } })), []);
   const setConfig = useCallback((fn: (c: PlayerConfig) => PlayerConfig) => setState((s) => ({ ...s, config: fn(s.config) })), []);
   return { state, setState, setPlan, setConfig };
+}
+
+export function withoutTalents(c: PlayerConfig): AdvancedSettings {
+  const { talents, ...rest } = c;
+  return rest;
+}
+
+/** Insert or replace by name, keeping list order (new names go last). */
+export function upsert<T extends { name: string }>(list: T[], item: T): T[] {
+  const i = list.findIndex((x) => x.name === item.name);
+  if (i === -1) return [...list, item];
+  const next = list.slice();
+  next[i] = item;
+  return next;
 }
 
 let counter = 0;

@@ -5,7 +5,8 @@ Plan rogue PvP opener combos for **World of Warcraft: Forever**.
 - **Timeline:** drag abilities from the tray onto a per-second timeline that shows energy, combo points, your buffs and the target's debuffs. Play it back at 1×, 2× or 4×, and zoom with the overview bar.
 - **Error checking:** an ability you can't afford yet is moved to the first moment you can, with a note explaining why. Impossible casts are flagged in red: no stealth, no combo points, or a missing talent.
 - **Talents:** import a talent-calculator link or set ranks by hand. Talents that change costs, cooldowns or durations update the timeline straight away.
-- **Advanced:** race (Gnome = 105 energy), base energy, regen rate (default 10/s), GCD, starting energy, and custom modifiers for gear or set bonuses.
+- **Advanced:** race, GCD, starting energy, whether you start in stealth, and custom modifiers (such as gear that raises max energy). Base max energy (100) and regen (10/s) are fixed. Max energy changes only with Gnome (+5%), the Vigor talent (+10) and gear.
+- **Saving:** name and save openers, talent builds and Advanced settings, then load or delete them later. Saves stay in your browser. A share link carries one opener plus its talents and settings.
 
 > Ability data (costs, cooldowns, combo points, durations, tooltip text, icons) comes from Wowhead's **WoW Forever** tooltip API. To refresh it, run `NODE_USE_ENV_PROXY=1 node scripts/fetch-abilities.mjs`. Talent trees and effects are still **placeholders** (WoW Classic). See [`scripts/README.md`](scripts/README.md).
 

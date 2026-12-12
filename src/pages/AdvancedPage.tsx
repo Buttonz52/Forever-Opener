@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import type { useAppState } from '../state';
-import { newUid } from '../state';
-import { DEFAULT_CONFIG, type CustomModifier, type ResolvedConfig } from '../engine/config';
+import { newUid, upsert, withoutTalents } from '../state';
+import { BASE_MAX_ENERGY, DEFAULT_CONFIG, REGEN_PER_SECOND, type CustomModifier, type ResolvedConfig } from '../engine/config';
+import { SavedPanel } from '../components/SavedPanel';
 import type { Modifier } from '../engine/types';
 import { RACES, RACE_BY_ID } from '../data/races';
 import { ABILITIES } from '../data/abilities';
@@ -16,8 +17,7 @@ const KINDS: { type: Modifier['type']; label: string; needs: 'ability' | 'aura' 
   { type: 'comboPoints', label: 'Combo points ±', needs: 'ability', field: 'delta' },
   { type: 'auraDuration', label: 'Duration ± (s)', needs: 'aura', field: 'delta' },
   { type: 'auraDuration', label: 'Duration × ', needs: 'aura', field: 'multiplier' },
-  { type: 'maxEnergy', label: 'Max energy ±', needs: 'none', field: 'delta' },
-  { type: 'regenMultiplier', label: 'Energy regen ×', needs: 'none', field: 'value' },
+  { type: 'maxEnergy', label: 'Max energy ± (gear)', needs: 'none', field: 'delta' },
 ];
 
 function describeMod(m: Modifier): string {
@@ -50,17 +50,37 @@ export function AdvancedPage({ app, resolved }: { app: App; resolved: ResolvedCo
     let m: Modifier;
     if (k.type === 'cost' || k.type === 'cooldown' || k.type === 'comboPoints') m = { type: k.type, ability: target, delta: amount };
     else if (k.type === 'auraDuration') m = k.field === 'multiplier' ? { type: 'auraDuration', aura, multiplier: amount } : { type: 'auraDuration', aura, delta: amount };
-    else if (k.type === 'maxEnergy') m = { type: 'maxEnergy', delta: amount };
-    else m = { type: 'regenMultiplier', value: amount };
+    else m = { type: 'maxEnergy', delta: amount };
     const c: CustomModifier = { id: newUid(), label: label || describeMod(m), enabled: true, modifier: m };
     set((cfg) => ({ ...cfg, customModifiers: [...cfg.customModifiers, c] }));
     setLabel('');
   };
 
+  const energySteps: { label: string; value: string }[] = [];
+  for (const m of resolved.modifiers) {
+    if (m.type === 'maxEnergy') energySteps.push({ label: sourceOf(m), value: `${m.delta > 0 ? '+' : ''}${m.delta}` });
+    if (m.type === 'maxEnergyMultiplier') energySteps.push({ label: sourceOf(m), value: `×${m.value} (+${Math.round((m.value - 1) * 100)}%)` });
+  }
+  function sourceOf(m: Modifier): string {
+    if (RACE_BY_ID[config.race]?.modifiers.includes(m)) return RACE_BY_ID[config.race].name;
+    const custom = config.customModifiers.find((c) => c.modifier === m);
+    if (custom) return custom.label;
+    return 'Talents';
+  }
+
   const num = (v: string, fallback: number) => (v === '' || Number.isNaN(Number(v)) ? fallback : Number(v));
 
   return (
     <main className="page">
+      <SavedPanel
+        title="Saved settings"
+        items={app.state.savedSettings}
+        defaultName={`${RACE_BY_ID[config.race]?.name ?? ''} · ${resolved.maxEnergy} energy`}
+        describe={(s) => `${RACE_BY_ID[s.settings.race]?.name ?? s.settings.race} · ${s.settings.customModifiers.filter((m) => m.enabled).length} modifiers${s.settings.startStealthed ? ' · stealthed' : ''}`}
+        onSave={(name) => app.setState((st) => ({ ...st, savedSettings: upsert(st.savedSettings, { name, settings: withoutTalents(st.config) }) }))}
+        onLoad={(s) => set((c) => ({ ...structuredClone(s.settings), talents: c.talents }))}
+        onDelete={(name) => app.setState((st) => ({ ...st, savedSettings: st.savedSettings.filter((x) => x.name !== name) }))}
+      />
       <div className="adv-grid">
         <section className="panel">
           <h1>Character</h1>
@@ -73,15 +93,14 @@ export function AdvancedPage({ app, resolved }: { app: App; resolved: ResolvedCo
             </select>
             <p className="muted small">{RACE_BY_ID[config.race]?.note}</p>
           </div>
-          <div className="field">
-            <label htmlFor="base">Base max energy</label>
-            <input id="base" className="input" type="number" value={config.baseMaxEnergy} onChange={(e) => set((c) => ({ ...c, baseMaxEnergy: num(e.target.value, 100) }))} />
-          </div>
-          <div className="field">
-            <label htmlFor="regen">Energy regen per second</label>
-            <input id="regen" className="input" type="number" step="0.5" value={config.regenPerSecond} onChange={(e) => set((c) => ({ ...c, regenPerSecond: num(e.target.value, 10) }))} />
-            <p className="muted small">Default 10 / s (1 energy every 0.1 s).</p>
-          </div>
+          <h2>Energy</h2>
+          <div className="fixed-stat"><span>Base max energy</span><span>{BASE_MAX_ENERGY}</span></div>
+          {energySteps.map((st) => (
+            <div key={st.label} className="fixed-stat"><span className="muted">{st.label}</span><span>{st.value}</span></div>
+          ))}
+          <div className="fixed-stat"><strong>Max energy</strong><strong className="ok-text">{resolved.maxEnergy}</strong></div>
+          <div className="fixed-stat"><span>Regeneration</span><span>{REGEN_PER_SECOND} / s (1 every 0.1 s)</span></div>
+          <p className="muted small">Base energy and regen are fixed. Max energy changes with Gnome, the Vigor talent, and gear (add gear as a custom modifier).</p>
           <div className="field">
             <label htmlFor="gcd">Global cooldown (s)</label>
             <input id="gcd" className="input" type="number" step="0.1" value={config.gcd} onChange={(e) => set((c) => ({ ...c, gcd: num(e.target.value, 1) }))} />
@@ -104,9 +123,9 @@ export function AdvancedPage({ app, resolved }: { app: App; resolved: ResolvedCo
             </label>
           </div>
           <div className="result">
-            Result: <strong>{resolved.maxEnergy}</strong> max energy, <strong>{Math.round(resolved.regenPerDs * 100) / 10}</strong>/s, GCD <strong>{resolved.gcdDs / 10}s</strong>
+            Result: <strong>{resolved.maxEnergy}</strong> max energy, GCD <strong>{resolved.gcdDs / 10}s</strong>, starting {config.startingEnergy === 'max' ? 'at max' : `with ${resolved.startEnergy}`} energy{config.startStealthed ? ', stealthed' : ''}
           </div>
-          <button type="button" className="btn" onClick={() => set((c) => ({ ...DEFAULT_CONFIG, talents: c.talents, customModifiers: c.customModifiers }))}>Reset to defaults</button>
+          <button type="button" className="btn" onClick={() => set((c) => ({ ...DEFAULT_CONFIG, talents: c.talents }))}>Reset to defaults</button>
         </section>
 
         <section className="panel">

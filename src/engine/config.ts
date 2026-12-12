@@ -4,11 +4,12 @@ import { TALENT_BY_ID } from '../data/talents';
 import { RACE_BY_ID } from '../data/races';
 
 /** Everything outside the timeline itself that changes the maths. */
+/** Fixed for every rogue: 100 base max energy, 1 energy every 0.1 s. */
+export const BASE_MAX_ENERGY = 100;
+export const REGEN_PER_SECOND = 10;
+
 export interface PlayerConfig {
   race: string;
-  baseMaxEnergy: number;
-  /** Energy per second (default 10 = 1 per 0.1 s). */
-  regenPerSecond: number;
   /** Global cooldown in seconds. */
   gcd: number;
   /** 'max' or a fixed number. */
@@ -29,8 +30,6 @@ export interface CustomModifier {
 
 export const DEFAULT_CONFIG: PlayerConfig = {
   race: 'human',
-  baseMaxEnergy: 100,
-  regenPerSecond: 10,
   gcd: 1,
   startingEnergy: 'max',
   startStealthed: true,
@@ -49,6 +48,22 @@ export interface ResolvedConfig {
   startEnergy: number;
   startStealthed: boolean;
   modifiers: Modifier[];
+}
+
+/** Settings saved on the Advanced page: everything except talents. */
+export type AdvancedSettings = Omit<PlayerConfig, 'talents'>;
+
+/** Keep only known keys (drops settings from older versions, e.g. baseMaxEnergy). */
+export function cleanConfig(c: Partial<PlayerConfig> | undefined): PlayerConfig {
+  const d = DEFAULT_CONFIG;
+  return {
+    race: c?.race ?? d.race,
+    gcd: c?.gcd ?? d.gcd,
+    startingEnergy: c?.startingEnergy ?? d.startingEnergy,
+    startStealthed: c?.startStealthed ?? d.startStealthed,
+    talents: c?.talents ?? d.talents,
+    customModifiers: (c?.customModifiers ?? d.customModifiers).filter((m) => m.modifier.type !== 'regenMultiplier'),
+  };
 }
 
 export function collectModifiers(cfg: PlayerConfig): Modifier[] {
@@ -104,7 +119,7 @@ export function resolveConfig(cfg: PlayerConfig, base: Ability[] = ABILITIES): R
     };
   }
 
-  let maxEnergy = cfg.baseMaxEnergy;
+  let maxEnergy = BASE_MAX_ENERGY;
   let mult = 1;
   let regenMult = 1;
   for (const m of mods) {
@@ -122,7 +137,7 @@ export function resolveConfig(cfg: PlayerConfig, base: Ability[] = ABILITIES): R
     available: all.filter(isAvailable),
     locked: all.filter((a) => !isAvailable(a)),
     maxEnergy,
-    regenPerDs: (cfg.regenPerSecond * regenMult) / 10,
+    regenPerDs: (REGEN_PER_SECOND * regenMult) / 10,
     gcdDs: Math.round(cfg.gcd * 10),
     startEnergy: cfg.startingEnergy === 'max' ? maxEnergy : Math.min(maxEnergy, cfg.startingEnergy),
     startStealthed: cfg.startStealthed,

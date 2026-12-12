@@ -4,6 +4,11 @@ import { DEFAULT_CONFIG, resolveConfig, type PlayerConfig } from './config';
 import type { PlanItem } from './types';
 
 const cfg = (over: Partial<PlayerConfig> = {}) => resolveConfig({ ...DEFAULT_CONFIG, ...over });
+/** Same config with 10× regen, to take energy out of a test. */
+const fast = (over: Partial<PlayerConfig> = {}) => {
+  const r = cfg(over);
+  return { ...r, regenPerDs: r.regenPerDs * 10 };
+};
 let n = 0;
 const p = (abilityId: string, seconds: number): PlanItem => ({ uid: `u${n++}`, abilityId, requestedAt: Math.round(seconds * 10) });
 const at = (r: ReturnType<typeof simulate>, i: number) => r.casts[i].at / 10;
@@ -61,7 +66,7 @@ describe('global cooldown and ordering', () => {
   });
 
   it('respects ability cooldowns', () => {
-    const r = simulate([p('sinister-strike', 0), p('kidney-shot', 1), p('sinister-strike', 2), p('kidney-shot', 3)], cfg({ startStealthed: false, startingEnergy: 100, regenPerSecond: 100 }));
+    const r = simulate([p('sinister-strike', 0), p('kidney-shot', 1), p('sinister-strike', 2), p('kidney-shot', 3)], fast({ startStealthed: false }));
     expect(at(r, 3)).toBe(21);
     expect(r.casts[3].delayReasons).toContain('cooldown');
   });
@@ -86,7 +91,7 @@ describe('validation', () => {
 
 describe('auras', () => {
   it('scales finisher durations by combo points and talents', () => {
-    const r = simulate([p('cheap-shot', 0), p('sinister-strike', 1), p('kidney-shot', 2)], cfg({ regenPerSecond: 100 }));
+    const r = simulate([p('cheap-shot', 0), p('sinister-strike', 1), p('kidney-shot', 2)], fast());
     const ks = r.auras.find((a) => a.auraId === 'kidney-shot')!;
     expect((ks.end - ks.start) / 10).toBe(4); // 3 CP → 4 s
     const r2 = simulate([p('cheap-shot', 0), p('slice-and-dice', 1)], cfg({ talents: { 'improved-slice-and-dice': 3 } }));
@@ -95,7 +100,7 @@ describe('auras', () => {
   });
 
   it('refreshes an aura that is reapplied', () => {
-    const r = simulate([p('cheap-shot', 0), p('rupture', 1), p('sinister-strike', 2), p('rupture', 3)], cfg({ regenPerSecond: 100 }));
+    const r = simulate([p('cheap-shot', 0), p('rupture', 1), p('sinister-strike', 2), p('rupture', 3)], fast());
     const ruptures = r.auras.filter((a) => a.auraId === 'rupture');
     expect(ruptures[0].end).toBe(ruptures[1].start);
   });

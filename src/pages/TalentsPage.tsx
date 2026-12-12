@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import type { useAppState } from '../state';
+import { upsert, type useAppState } from '../state';
+import { SavedPanel } from '../components/SavedPanel';
 import { TREES, TREE_ORDER } from '../data/talentTrees';
 import { TALENT_BY_ID, TREE_NAMES } from '../data/talents';
 import { exportTalentCode, parseTalentImport } from '../engine/talentImport';
@@ -30,6 +31,7 @@ export function TalentsPage({ app }: { app: App }) {
     }
   };
 
+  const split = (t: Record<string, number>) => TREES.map((tree) => TREE_ORDER[tree].reduce((m, s) => m + (t[s.id] ?? 0), 0)).join('/');
   const total = TREES.reduce((n, t) => n + TREE_ORDER[t].reduce((m, s) => m + (config.talents[s.id] ?? 0), 0), 0);
 
   return (
@@ -57,6 +59,16 @@ export function TalentsPage({ app }: { app: App }) {
         </p>
         <p className="warn-text small">Tree layout is a placeholder (WoW Classic order) until checked against the WoW Forever calculator.</p>
       </section>
+
+      <SavedPanel
+        title="Saved talent builds"
+        items={app.state.savedTalents}
+        defaultName={`Build ${split(config.talents)}`}
+        describe={(b) => split(b.talents)}
+        onSave={(name) => app.setState((s) => ({ ...s, savedTalents: upsert(s.savedTalents, { name, talents: { ...s.config.talents } }) }))}
+        onLoad={(b) => app.setConfig((c) => ({ ...c, talents: { ...b.talents } }))}
+        onDelete={(name) => app.setState((s) => ({ ...s, savedTalents: s.savedTalents.filter((x) => x.name !== name) }))}
+      />
 
       <div className="trees">
         {TREES.map((tree) => {

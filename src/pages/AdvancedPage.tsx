@@ -100,7 +100,7 @@ export function AdvancedPage({ app, resolved }: { app: App; resolved: ResolvedCo
           ))}
           <div className="fixed-stat"><strong>Max energy</strong><strong className="ok-text">{resolved.maxEnergy}</strong></div>
           <div className="fixed-stat"><span>Regeneration</span><span>{REGEN_PER_SECOND} / s (1 every 0.1 s)</span></div>
-          <p className="muted small">Base energy and regen are fixed. Max energy changes with Gnome, the Vigor talent, and gear (add gear as a custom modifier).</p>
+          <p className="muted small">Base energy and regen are fixed. Max energy changes with Gnome (+5), the Vigor talent (+5 per point), and gear (add gear as a custom modifier).</p>
           <div className="field">
             <label htmlFor="gcd">Global cooldown (s)</label>
             <input id="gcd" className="input" type="number" step="0.1" value={config.gcd} onChange={(e) => set((c) => ({ ...c, gcd: num(e.target.value, 1) }))} />

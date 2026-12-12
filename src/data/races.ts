@@ -13,7 +13,7 @@ export const RACES: Race[] = [
   { id: 'human', name: 'Human', faction: 'Alliance', modifiers: [], note: 'Perception (stealth detection) — no energy effect.' },
   { id: 'dwarf', name: 'Dwarf', faction: 'Alliance', modifiers: [], note: 'Stoneform — no energy effect.' },
   { id: 'night-elf', name: 'Night Elf', faction: 'Alliance', modifiers: [], note: 'Shadowmeld — no energy effect.' },
-  { id: 'gnome', name: 'Gnome', faction: 'Alliance', modifiers: [{ type: 'maxEnergyMultiplier', value: 1.05 }], note: 'Expansive Mind: +5% maximum energy (100 → 105).' },
+  { id: 'gnome', name: 'Gnome', faction: 'Alliance', modifiers: [{ type: 'maxEnergy', delta: 5 }], note: 'Expansive Mind: +5 maximum energy (100 → 105). Adds flat, alongside Vigor.' },
   { id: 'orc', name: 'Orc', faction: 'Horde', modifiers: [], note: 'Hardiness (stun resistance) — no energy effect.' },
   { id: 'undead', name: 'Undead', faction: 'Horde', modifiers: [], note: 'Will of the Forsaken — no energy effect.' },
   { id: 'troll', name: 'Troll', faction: 'Horde', modifiers: [], note: 'Berserking — no energy effect.' },

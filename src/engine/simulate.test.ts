@@ -24,7 +24,7 @@ describe('energy', () => {
 
   it('gnome has 105 max energy', () => {
     expect(cfg({ race: 'gnome' }).maxEnergy).toBe(105);
-    expect(cfg({ race: 'gnome', talents: { vigor: 1 } }).maxEnergy).toBe(116); // (100+10)*1.05 rounded
+    expect(cfg({ race: 'gnome', talents: { vigor: 2 } }).maxEnergy).toBe(115); // flat: 100 + 5 + 10
   });
 
   it('delays a cast until there is enough energy', () => {

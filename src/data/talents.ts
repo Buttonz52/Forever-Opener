@@ -44,8 +44,8 @@ export const TALENTS: Talent[] = [
     modifiers: () => [], description: (n) => `Critical strikes from combo-point abilities have a ${n * 20}% chance to add an extra combo point. (Random — not simulated.)`, verified: false,
   },
   {
-    id: 'vigor', name: 'Vigor', tree: 'assassination', maxRank: 1,
-    modifiers: () => [{ type: 'maxEnergy', delta: 10 }], description: () => 'Increases your maximum Energy by 10.', verified: false,
+    id: 'vigor', name: 'Vigor', tree: 'assassination', maxRank: 2,
+    modifiers: (n) => [{ type: 'maxEnergy', delta: 5 * n }], description: (n) => `Increases your maximum Energy by ${5 * n}.`, verified: false,
   },
 
   {

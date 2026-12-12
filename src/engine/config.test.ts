@@ -13,8 +13,10 @@ describe('max energy', () => {
   });
   it('is raised by Gnome, Vigor and gear', () => {
     expect(max({ race: 'gnome' })).toBe(105);
-    expect(max({ talents: { vigor: 1 } })).toBe(110);
-    expect(max({ race: 'gnome', talents: { vigor: 1 } })).toBe(116);
+    expect(max({ talents: { vigor: 1 } })).toBe(105);
+    expect(max({ talents: { vigor: 2 } })).toBe(110);
+    expect(max({ race: 'gnome', talents: { vigor: 2 } })).toBe(115);
+    expect(max({ race: 'gnome', talents: { vigor: 2 }, customModifiers: [gear(10)] })).toBe(125);
     expect(max({ customModifiers: [gear(10)] })).toBe(110);
     expect(max({ customModifiers: [{ ...gear(10), enabled: false }] })).toBe(100);
   });

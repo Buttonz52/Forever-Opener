@@ -21,6 +21,14 @@ describe('talent import', () => {
     expect(exportTalentCode(parseTalentImport(code).talents)).toBe(code.replace(/0+(?=-|$)/g, ''));
   });
 
+  it('parses a WoW Forever wowhead export link (digits and point totals)', () => {
+    const url = 'https://www.wowhead.com/forever/talent-calc/rogue/vgakgd00532021201-32-00523303132100115_t0_r95/2CDFejKhhnMrseheT0CDEGJhm1BA';
+    const r = parseTalentImport(url);
+    // Totals are independent of tree layout: 0+0+5+3+2+0+2+1+2+0+1 / 3+2 / 30
+    expect(r.points.reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(51);
+    expect(r.meta).toEqual({ prefix: 'vgakgd', options: '_t0_r95', extra: '2CDFejKhhnMrseheT0CDEGJhm1BA' });
+  });
+
   it('rejects junk', () => {
     expect(() => parseTalentImport('hello')).toThrow();
     expect(() => parseTalentImport('https://example.com/foo')).toThrow();

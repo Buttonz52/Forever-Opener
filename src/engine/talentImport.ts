@@ -4,27 +4,32 @@ export interface ImportResult {
   talents: Record<string, number>;
   points: [number, number, number];
   warnings: string[];
+  /** Extra parts of a Wowhead Forever link we keep but don't interpret yet. */
+  meta: { prefix?: string; options?: string; extra?: string };
 }
 
 /**
- * Parses a talent build in Wowhead's (Classic-style) format:
- *   https://www.wowhead.com/<…>/talent-calc/rogue/00532310155104-02305001-5023020100501051
- * or just the trailing code. One digit per talent in tree order, trees separated
- * by "-", trailing zeros may be omitted (and so may whole trailing trees).
+ * Parses a Wowhead talent calculator link or code.
  *
- * The Forever calculator's exact format is not confirmed yet — this handles the
- * classic format and fails loudly on anything else.
+ * WoW Forever links look like
+ *   https://www.wowhead.com/forever/talent-calc/rogue/vgakgd00532021201-32-00523303132100115_t0_r95/2CDFejKhhnMrseheT0CDEGJhm1BA
+ *   └ letters prefix ┘└──── one digit per talent, trees split by "-" ────┘└ options ┘ └ extra segment ┘
+ * Classic-style links/codes (digits only) work too. Trailing zeros, and whole trailing trees, may be omitted.
  */
 export function parseTalentImport(input: string): ImportResult {
   const trimmed = input.trim();
   if (!trimmed) throw new Error('Paste a talent calculator link or code.');
 
-  let code = trimmed;
-  const m = trimmed.match(/talent-calc\/rogue\/([0-9-]+)/i);
-  if (m) code = m[1];
-  else if (/^https?:/i.test(trimmed)) throw new Error('That link has no rogue talent code in it (expected …/talent-calc/rogue/<digits>).');
+  const re = /^([a-z]*)([0-9]+(?:-[0-9]*){0,2}|-[0-9-]*)((?:_[a-z0-9]+)*)(?:\/([A-Za-z0-9]+))?\/?$/i;
+  let rest = trimmed;
+  const link = trimmed.match(/talent-calc\/rogue\/(.+?)(?:[?#].*)?$/i);
+  if (link) rest = link[1];
+  else if (/^https?:/i.test(trimmed)) throw new Error('That link is not a rogue talent calculator link (expected …/talent-calc/rogue/<code>).');
 
-  if (!/^[0-9]*(-[0-9]*){0,2}$/.test(code)) throw new Error(`Unrecognised talent code "${code}". Expected digits separated by "-".`);
+  const m = rest.match(re);
+  if (!m) throw new Error(`Unrecognised talent code "${rest}". Expected digits separated by "-".`);
+  const code = m[2];
+  const meta = { prefix: m[1] || undefined, options: m[3] || undefined, extra: m[4] || undefined };
 
   const parts = code.split('-');
   const talents: Record<string, number> = {};
@@ -46,7 +51,7 @@ export function parseTalentImport(input: string): ImportResult {
 
   const total = points[0] + points[1] + points[2];
   if (total > 51) warnings.push(`Build spends ${total} points (max 51 at level 60).`);
-  return { talents, points, warnings };
+  return { talents, points, warnings, meta };
 }
 
 /** The inverse, for share links / copying back into a calculator. */

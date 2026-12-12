@@ -14,8 +14,7 @@ export const SPELLS = {
   mutilate: 1329, shank: 1329549, shiv: 5938, feint: 1966, distract: 1725,
   'cold-blood': 14177, 'adrenaline-rush': 13750, 'blade-flurry': 13877, preparation: 14185,
   // racials (Forever rogue versions where they exist)
-  'blood-fury': 20572, berserking: 20554, eureka: 1259812, 'escape-artist': 20589, 'elunes-light': 1259799,
-  shadowmeld: 20580, stoneform: 20594, perception: 20600, 'will-of-the-forsaken': 7744,
+  'blood-fury': 20572, berserking: 20554, eureka: 1259812, 'elunes-light': 1259799,
 };
 
 const UA = 'opener-forge data script';

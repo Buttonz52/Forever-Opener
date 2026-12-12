@@ -141,10 +141,6 @@ describe('racials', () => {
     expect(cost(3)).toBe(c.abilities['sinister-strike'].cost); // after 8 s → full cost
   });
 
-  it('Shadowmeld puts you back in stealth', () => {
-    const r = simulate([p('cheap-shot', 0), p('shadowmeld', 2), p('cheap-shot', 2)], fast({ race: 'night-elf' }));
-    expect(r.casts[2].invalid).toBeUndefined();
-  });
 });
 
 describe('shank', () => {

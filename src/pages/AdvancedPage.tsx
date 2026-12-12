@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { useAppState } from '../state';
 import { newUid, upsert, withoutTalents } from '../state';
-import { BASE_MAX_ENERGY, DEFAULT_CONFIG, REGEN_PER_SECOND, type CustomModifier, type ResolvedConfig } from '../engine/config';
+import { BASE_MAX_ENERGY, DEFAULT_CONFIG, type CustomModifier, type ResolvedConfig } from '../engine/config';
 import { SavedPanel } from '../components/SavedPanel';
 import type { Modifier } from '../engine/types';
 import { RACES, RACE_BY_ID } from '../data/races';
@@ -99,8 +99,7 @@ export function AdvancedPage({ app, resolved }: { app: App; resolved: ResolvedCo
             <div key={st.label} className="fixed-stat"><span className="muted">{st.label}</span><span>{st.value}</span></div>
           ))}
           <div className="fixed-stat"><strong>Max energy</strong><strong className="ok-text">{resolved.maxEnergy}</strong></div>
-          <div className="fixed-stat"><span>Regeneration</span><span>{REGEN_PER_SECOND} / s (1 every 0.1 s)</span></div>
-          <p className="muted small">Base energy and regen are fixed. Max energy changes with Gnome (+5), the Vigor talent (+5 per point), and gear (add gear as a custom modifier).</p>
+          <p className="muted small">Base max energy is fixed. Max energy changes with Gnome (+5), the Vigor talent (+5 per point), and gear (add gear as a custom modifier).</p>
           <div className="field">
             <label htmlFor="gcd">Global cooldown (s)</label>
             <input id="gcd" className="input" type="number" step="0.1" value={config.gcd} onChange={(e) => set((c) => ({ ...c, gcd: num(e.target.value, 1) }))} />

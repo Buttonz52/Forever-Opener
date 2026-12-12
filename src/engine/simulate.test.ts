@@ -182,3 +182,14 @@ describe('boot knife window', () => {
     expect(r.casts[2].energyBefore - r.casts[2].energyAfter).toBe(35);
   });
 });
+
+describe('death mark', () => {
+  it('needs the talent, is a 25-energy finisher with a 6 s mark and 10 s cooldown', () => {
+    expect(simulate([p('cheap-shot', 0), p('death-mark', 1)], cfg()).casts[1].invalid).toMatch(/talent/);
+    const r = simulate([p('cheap-shot', 0), p('death-mark', 1), p('sinister-strike', 2), p('death-mark', 3)], fast({ talents: { 'death-mark': 1 } }));
+    expect(r.casts[1].energyBefore - r.casts[1].energyAfter).toBe(25);
+    expect(r.casts[1].cpAfter).toBe(0);
+    expect(r.auras.find((a) => a.auraId === 'death-mark')!.end).toBe(r.casts[1].at + 60);
+    expect(at(r, 3)).toBe(11);
+  });
+});

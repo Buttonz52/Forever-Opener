@@ -134,6 +134,10 @@ export const TALENTS: Talent[] = [
     modifiers: () => [{ type: 'unlock', ability: 'preparation' }], description: () => 'Unlocks Preparation.', verified: false,
   },
   {
+    id: 'death-mark', name: 'Death Mark', tree: 'subtlety', maxRank: 1,
+    modifiers: () => [{ type: 'unlock', ability: 'death-mark' }], description: () => 'Unlocks Death Mark. Requires Preparation.', verified: true,
+  },
+  {
     id: 'hemorrhage', name: 'Hemorrhage', tree: 'subtlety', maxRank: 1,
     modifiers: () => [{ type: 'unlock', ability: 'hemorrhage' }], description: () => 'Unlocks Hemorrhage.', verified: false,
   },

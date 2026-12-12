@@ -67,6 +67,7 @@ export const TREE_ORDER: Record<TreeId, TreeSlot[]> = {
     { id: 'serrated-blades', name: 'Serrated Blades', maxRank: 3 },
     { id: 'heightened-senses', name: 'Heightened Senses', maxRank: 2 },
     { id: 'preparation', name: 'Preparation', maxRank: 1 },
+    { id: 'death-mark', name: 'Death Mark (row 7, after Preparation)', maxRank: 1 },
     { id: 'dirty-deeds', name: 'Dirty Deeds', maxRank: 2 },
     { id: 'hemorrhage', name: 'Hemorrhage', maxRank: 1 },
     { id: 'deadliness', name: 'Deadliness', maxRank: 5 },

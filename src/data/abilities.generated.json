@@ -357,6 +357,21 @@
     "duration": 6,
     "raw": "Shank Rank 2 5 Energy Melee Range Instant 10 sec cooldown Requires Rogue Requires level 44\nRequires Melee Weapon Instantly strike with your off-hand weapon, dealing 50% weapon damage [ Venom : increasing your Poison damage dealt by 30% and your chance to apply Poisons by 20% for 6 sec / ]and generating 25 Energy. [ Boot Knife : 100% chance to award 2 Combo Points ] Shank cannot Miss."
   },
+  "death-mark": {
+    "spellId": 1316709,
+    "name": "Death Mark",
+    "icon": "ability_creature_cursed_02",
+    "rank": 1,
+    "cost": 25,
+    "range": "20 yd range",
+    "castTime": "Instant",
+    "cooldown": 10,
+    "description": "Finishing move that marks the target, storing a portion of the damage dealt by your attacks per Combo Point. Garrote and Rupture damage is stored at twice the rate. After 6 sec, the stored damage is dealt, up to a maximum increased by Attack Power and Critical Strike chance:\n1 point : 12% stored, damage cap\n2 points: 24% stored, damage cap\n3 points: 36% stored, damage cap\n4 points: 48% stored, damage cap\n5 points: 60% stored, damage cap",
+    "requiresStealth": false,
+    "keepsStealth": false,
+    "finisher": true,
+    "raw": "Death Mark Talent Rank 1 25 Energy / 1 to 5 Combo Points 20 yd range Instant 10 sec cooldown Requires Rogue Requires level 40\nFinishing move that marks the target, storing a portion of the damage dealt by your attacks per Combo Point. Garrote and Rupture damage is stored at twice the rate. After 6 sec, the stored damage is dealt, up to a maximum increased by Attack Power and Critical Strike chance:\n1 point : 12% stored, [((63 + 102 + 0.04 * Attack Power) * ($mcrit / 100 + 1)) * 1.5 ] damage cap\n2 points: 24% stored, [((63 + (204) + 2 * 0.04 * Attack Power) * ($mcrit / 100 + 1)) * 1.5 ] damage cap\n3 points: 36% stored, [((63 + (306) + 3 * 0.04 * Attack Power) * ($mcrit / 100 + 1)) * 1.5 ] damage cap\n4 points: 48% stored, [((63 + (408) + 4 * 0.04 * Attack Power) * ($mcrit / 100 + 1)) * 1.5 ] damage cap\n5 points: 60% stored, [((63 + (510) + 5 * 0.04 * Attack Power) * ($mcrit / 100 + 1)) * 1.5 ] damage cap"
+  },
   "shiv": {
     "spellId": 5938,
     "name": "Shiv",

@@ -106,6 +106,13 @@ const BASE: Ability[] = [
     verified: false,
   },
   {
+    id: 'death-mark', name: 'Death Mark', icon: 'ability_creature_cursed_02', category: 'finisher',
+    cost: 25, cooldown: 10, onGcd: true, finisher: true, requiresTalent: 'death-mark',
+    auras: [{ id: 'death-mark', name: 'Death Mark', target: 'target', category: 'other', duration: 6, note: 'Stored damage is dealt when it ends' }],
+    tooltip: { range: '20 yd range', castTime: 'Instant', text: 'Finishing move that marks the target, storing a portion of the damage dealt by your attacks per combo point (12% per point). Garrote and Rupture damage is stored at twice the rate. After 6 sec, the stored damage is dealt.' },
+    verified: false,
+  },
+  {
     id: 'slice-and-dice', name: 'Slice and Dice', icon: 'ability_rogue_slicedice', category: 'finisher',
     cost: 25, cooldown: 0, onGcd: true, finisher: true,
     auras: [{ id: 'slice-and-dice', name: 'Slice and Dice', target: 'self', category: 'buff', duration: 9, perComboPoint: 3 }],

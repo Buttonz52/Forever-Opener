@@ -173,7 +173,7 @@ const BASE: Ability[] = [
   },
   {
     id: 'vanish', name: 'Vanish', icon: 'ability_vanish', category: 'utility',
-    cost: 0, cooldown: 300, onGcd: true, breaksStealth: false, entersStealth: true,
+    cost: 0, cooldown: 300, onGcd: false, breaksStealth: false, entersStealth: true,
     tooltip: { range: 'Self', castTime: 'Instant', text: 'Allows the rogue to vanish from sight, entering an improved stealth mode for 10 sec. Also breaks movement impairing effects.' },
     verified: false,
   },

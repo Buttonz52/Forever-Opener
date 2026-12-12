@@ -223,3 +223,12 @@ describe('vanish', () => {
     expect(again.casts[2].invalid).toMatch(/Stealth/);
   });
 });
+
+describe('vanish off the GCD', () => {
+  it('lets you open from stealth in the same moment', () => {
+    const r = simulate([p('cheap-shot', 0), p('sinister-strike', 1), p('vanish', 2), p('cheap-shot', 2)], fast());
+    expect(at(r, 2)).toBe(2);
+    expect(at(r, 3)).toBe(2);
+    expect(r.casts[3].invalid).toBeUndefined();
+  });
+});

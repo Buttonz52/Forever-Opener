@@ -28,6 +28,7 @@ export const TREE_ORDER: Record<TreeId, TreeSlot[]> = {
     { id: 'improved-kidney-shot', name: 'Improved Kidney Shot', maxRank: 3 },
     { id: 'seal-fate', name: 'Seal Fate', maxRank: 5 },
     { id: 'vigor', name: 'Vigor', maxRank: 1 },
+    { id: 'mutilate', name: 'Mutilate (position unknown)', maxRank: 1 },
   ],
   combat: [
     { id: 'improved-gouge', name: 'Improved Gouge', maxRank: 3 },

@@ -7,7 +7,7 @@ Plan rogue PvP opener combos for **World of Warcraft: Forever**.
 - **Talents:** import a talent-calculator link or set ranks by hand. Talents that change costs, cooldowns or durations update the timeline straight away.
 - **Advanced:** race (Gnome = 105 energy), base energy, regen rate (default 10/s), GCD, starting energy, and custom modifiers for gear or set bonuses.
 
-> ⚠️ Ability and talent numbers are **placeholders** (WoW Classic values) until real Forever data is imported. See [`scripts/README.md`](scripts/README.md).
+> Ability data (costs, cooldowns, combo points, durations, tooltip text, icons) comes from Wowhead's **WoW Forever** tooltip API. To refresh it, run `NODE_USE_ENV_PROXY=1 node scripts/fetch-abilities.mjs`. Talent trees and effects are still **placeholders** (WoW Classic). See [`scripts/README.md`](scripts/README.md).
 
 ## Develop
 

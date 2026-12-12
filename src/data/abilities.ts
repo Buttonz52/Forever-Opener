@@ -1,12 +1,13 @@
 import type { Ability } from '../engine/types';
+import generated from './abilities.generated.json';
 
 /**
- * PLACEHOLDER ability data, based on WoW Classic max ranks.
- * Every entry is `verified: false` until it is replaced by data imported from
- * Wowhead (WoW Forever) — see scripts/README.md for the import plan.
- * Do not trust these numbers for real theorycrafting yet.
+ * Hand-written MECHANICS for each ability (GCD, categories, which aura goes on whom,
+ * stealth rules…). Numbers and text here are fallbacks only: they are overwritten
+ * by WoW Forever data pulled from Wowhead (abilities.generated.json, made by
+ * scripts/fetch-abilities.mjs) wherever that has them.
  */
-export const ABILITIES: Ability[] = [
+const BASE: Ability[] = [
   // ── Openers ──────────────────────────────────────────────
   {
     id: 'cheap-shot', name: 'Cheap Shot', icon: 'ability_cheapshot', category: 'opener',
@@ -77,6 +78,13 @@ export const ABILITIES: Ability[] = [
     verified: false,
   },
 
+  {
+    id: 'mutilate', name: 'Mutilate', icon: 'ability_rogue_shadowstrikes', category: 'builder',
+    cost: 60, cooldown: 0, onGcd: true, comboPoints: 2, requiresTalent: 'mutilate',
+    tooltip: { range: 'Melee Range', castTime: 'Instant', text: 'Instantly attacks with both weapons. Awards 2 combo points.' },
+    verified: false,
+  },
+
   // ── Finishers ────────────────────────────────────────────
   {
     id: 'kidney-shot', name: 'Kidney Shot', icon: 'ability_rogue_kidneyshot', category: 'finisher',
@@ -125,6 +133,12 @@ export const ABILITIES: Ability[] = [
     cost: 30, cooldown: 300, onGcd: true,
     auras: [{ id: 'blind', name: 'Blind', target: 'target', category: 'incapacitate', duration: 10, note: 'Breaks on damage' }],
     tooltip: { range: '10 yd range', castTime: 'Instant', text: 'Blinds the target, causing it to wander disoriented for up to 10 sec. Any damage caused will remove the effect.' },
+    verified: false,
+  },
+  {
+    id: 'distract', name: 'Distract', icon: 'ability_rogue_distract', category: 'utility',
+    cost: 30, cooldown: 30, onGcd: true, breaksStealth: false,
+    tooltip: { range: '30 yd range', castTime: 'Instant', text: 'Throws a distraction, attracting the attention of all nearby enemies. Does not break stealth.' },
     verified: false,
   },
   {
@@ -177,6 +191,50 @@ export const ABILITIES: Ability[] = [
     verified: false,
   },
 ];
+
+interface Generated {
+  spellId: number;
+  name: string;
+  icon: string;
+  cost: number;
+  cooldown: number;
+  range?: string;
+  castTime?: string;
+  description: string;
+  requiresStealth: boolean;
+  comboPoints?: number;
+  durationByCp?: number[];
+  duration?: number;
+}
+
+/** Overlay Wowhead numbers and text on the hand-written mechanics. */
+function withGenerated(a: Ability, g: Generated | undefined): Ability {
+  if (!g) return a;
+  const auras = a.auras?.map((aura, i) => {
+    if (i > 0) return aura;
+    if (g.durationByCp) return { ...aura, duration: g.durationByCp[0], perComboPoint: undefined, durationByCp: g.durationByCp };
+    if (g.duration !== undefined) return { ...aura, duration: g.duration };
+    return aura;
+  });
+  return {
+    ...a,
+    name: g.name,
+    icon: g.icon,
+    cost: g.cost,
+    cooldown: g.cooldown,
+    comboPoints: a.finisher ? undefined : (g.comboPoints ?? a.comboPoints),
+    requiresStealth: g.requiresStealth || a.requiresStealth,
+    auras,
+    spellId: g.spellId,
+    tooltip: { range: g.range ?? a.tooltip.range, castTime: g.castTime ?? a.tooltip.castTime, text: g.description },
+    verified: true,
+  };
+}
+
+const GEN = generated as Record<string, Generated>;
+export const ABILITIES: Ability[] = BASE.map((a) => withGenerated(a, GEN[a.id]));
+
+export const wowheadUrl = (a: Ability) => (a.spellId ? `https://www.wowhead.com/forever/spell=${a.spellId}` : undefined);
 
 export const ABILITY_BY_ID: Record<string, Ability> = Object.fromEntries(ABILITIES.map((a) => [a.id, a]));
 

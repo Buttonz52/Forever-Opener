@@ -48,6 +48,11 @@ export const TALENTS: Talent[] = [
     modifiers: () => [{ type: 'maxEnergy', delta: 10 }], description: () => 'Increases your maximum Energy by 10.', verified: false,
   },
 
+  {
+    id: 'mutilate', name: 'Mutilate', tree: 'assassination', maxRank: 1,
+    modifiers: () => [{ type: 'unlock', ability: 'mutilate' }], description: () => 'Unlocks Mutilate.', verified: false,
+  },
+
   // Combat
   {
     id: 'improved-gouge', name: 'Improved Gouge', tree: 'combat', maxRank: 3,

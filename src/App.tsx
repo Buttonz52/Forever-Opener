@@ -53,7 +53,7 @@ export default function App() {
         {page === 'talents' && <TalentsPage app={app} />}
         {page === 'advanced' && <AdvancedPage app={app} resolved={resolved} />}
         <footer className="footer">
-          Ability and talent numbers are <strong>placeholders</strong> (WoW Classic values) until real WoW Forever data is imported.
+          Ability costs, cooldowns, durations and tooltips come from Wowhead's WoW Forever data. Talent effects are still <strong>placeholders</strong> (WoW Classic) until the Forever talent trees are imported.
         </footer>
       </div>
     </TooltipProvider>

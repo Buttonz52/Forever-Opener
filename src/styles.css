@@ -292,3 +292,49 @@ dd { margin: 0; }
 .m-app .ruler, .m-app .lbl.ruler-lbl { height: 32px; }
 .m-app .ruler-knob { width: 16px; height: 16px; margin-left: -8px; bottom: -8px; }
 .m-seek { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+
+/* ── Talent calculator (Wowhead-style) ─────────────────────── */
+.calc { display: grid; gap: 10px; }
+.calc-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.calc-left { font-size: 15px; } .calc-left strong { color: var(--rogue); }
+.calc-trees { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; }
+.tpanel { background: #1a1a1a; border: 1px solid #2b2b2b; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; }
+.tpanel-head { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #222; border-bottom: 1px solid #000; }
+.tpanel-head img { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #c9a227; }
+.tpanel-head h2 { margin: 0; font: 600 15px/1 var(--font, system-ui), sans-serif; letter-spacing: 0; text-transform: none; flex: 1; color: #eee; }
+.tpanel-pts { font-variant-numeric: tabular-nums; color: #ccc; font-size: 14px; }
+.tpanel-body { flex: 1; background-size: cover; background-position: center; position: relative; padding: 4px 0 14px; display: flex; justify-content: center; }
+.tpanel-body::before { content: ''; position: absolute; inset: 0; background: linear-gradient(#0006, #0003 30%, #0005); pointer-events: none; }
+.tpanel-grid { position: relative; }
+.tnode { position: absolute; width: 40px; height: 40px; padding: 0; border: 0; background: none; cursor: pointer; }
+.tnode img { width: 40px; height: 40px; display: block; border-radius: 4px; border: 2px solid #5b5b5b; box-shadow: 0 0 0 1px #000, 0 2px 6px #000a; filter: grayscale(1) brightness(.75); }
+.tnode.open img { filter: none; border-color: #1eb31e; }
+.tnode.max img { filter: none; border-color: #f8c33c; }
+.tnode:hover img { box-shadow: 0 0 0 1px #000, 0 0 10px #ffffff55; }
+.tnode.sel img { outline: 2px solid #fff; outline-offset: 1px; }
+.tnode-rank { position: absolute; right: -8px; bottom: -8px; min-width: 26px; text-align: center; font: 700 11px/15px system-ui, sans-serif; padding: 0 3px; border-radius: 3px; background: #000d; border: 1px solid #3a3a3a; color: #aaa; font-variant-numeric: tabular-nums; }
+.tnode.open .tnode-rank { color: #1eff00; }
+.tnode.max .tnode-rank { color: #f8c33c; }
+.tnode .tdot { left: -5px; top: -5px; }
+.tarrow { position: absolute; background: linear-gradient(90deg, #555, #9a9a9a 50%, #555); pointer-events: none; }
+.tarrow.v { width: 8px; }
+.tarrow.h { height: 8px; background: linear-gradient(#555, #9a9a9a 50%, #555); }
+.tarrow.lit.v { background: linear-gradient(90deg, #8a6a12, #f8c33c 50%, #8a6a12); }
+.tarrow.lit.h { background: linear-gradient(#8a6a12, #f8c33c 50%, #8a6a12); }
+.tarrow.v::after { content: ''; position: absolute; left: -4px; bottom: -6px; border: 8px solid transparent; border-top-color: #9a9a9a; border-bottom: 0; }
+.tarrow.lit.v::after { border-top-color: #f8c33c; }
+.tarrow.h.right::after { content: ''; position: absolute; right: -6px; top: -4px; border: 8px solid transparent; border-left-color: #9a9a9a; border-right: 0; }
+.tarrow.h.left::after { content: ''; position: absolute; left: -6px; top: -4px; border: 8px solid transparent; border-right-color: #9a9a9a; border-left: 0; }
+.tarrow.lit.h.right::after { border-left-color: #f8c33c; } .tarrow.lit.h.left::after { border-right-color: #f8c33c; }
+.tpanel-reset { margin: 8px; padding: 8px; border: 1px solid #2b2b2b; border-radius: 4px; background: #262626; color: #ddd; cursor: pointer; font-size: 14px; }
+.tpanel-reset span { color: var(--rogue); margin-right: 6px; }
+.tpanel-reset:disabled { opacity: .5; cursor: default; }
+.tpanel .tdetail { margin: 0 10px; }
+.ttip { position: fixed; z-index: 50; pointer-events: none; max-width: 320px; }
+.ttip-rank { color: #fff; font-size: 13px; }
+.ttip-next { color: #fff; margin-top: 6px; }
+.ttip-hint { margin-top: 6px; font-size: 12px; }
+.ttip-hint.learn { color: #1eff00; } .ttip-hint.unlearn { color: #ff4040; }
+
+.touch-only { display: none; }
+@media (hover: none) { .touch-only { display: inline; } .hover-only { display: none; } }

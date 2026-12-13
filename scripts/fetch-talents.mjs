@@ -62,3 +62,13 @@ for (const [tree, tid] of Object.entries(TREES)) {
 }
 await writeFile(new URL('../src/data/talentTrees.generated.json', import.meta.url), JSON.stringify(out, null, 1) + '\n');
 console.log(`hash version ${out.hashVersion}`);
+
+// Tree background art, as on Wowhead's calculator.
+const { mkdir } = await import('node:fs/promises');
+const bgDir = new URL('../public/talent-bg/', import.meta.url);
+await mkdir(bgDir, { recursive: true });
+for (const tid of Object.values(TREES)) {
+  const r = await fetch(`https://wow.zamimg.com/images/wow/talents/backgrounds/classicplus/${tid}.jpg`);
+  if (r.ok) await writeFile(new URL(`${tid}.jpg`, bgDir), Buffer.from(await r.arrayBuffer()));
+  else console.warn(`! background ${tid}: HTTP ${r.status}`);
+}

@@ -5,7 +5,7 @@ import { AbilityIcon } from './AbilityIcon';
 import { useAbilityTip } from './Tooltip';
 import type { DragPayload } from './Timeline';
 
-const GROUPS: { label: string; cats: AbilityCategory[] }[] = [
+export const GROUPS: { label: string; cats: AbilityCategory[] }[] = [
   { label: 'Openers', cats: ['opener'] },
   { label: 'Builders', cats: ['builder'] },
   { label: 'Finishers', cats: ['finisher'] },

@@ -7,6 +7,8 @@ import { TalentsPage } from './pages/TalentsPage';
 import { AdvancedPage } from './pages/AdvancedPage';
 import { TooltipProvider } from './components/Tooltip';
 import { TREES, TREE_ORDER } from './data/talentTrees';
+import { MobileApp } from './MobileApp';
+import { useIsMobile } from './useIsMobile';
 
 type Page = 'timeline' | 'talents' | 'advanced';
 const PAGES: { id: Page; label: string }[] = [
@@ -30,7 +32,16 @@ export default function App() {
   }, []);
 
   const resolved = useMemo(() => resolveConfig(app.state.config), [app.state.config]);
+  const view = useIsMobile();
   const split = TREES.map((t) => TREE_ORDER[t].reduce((n, s) => n + (app.state.config.talents[s.id] ?? 0), 0)).join('/');
+
+  if (view.mobile) {
+    return (
+      <TooltipProvider resolved={resolved}>
+        <MobileApp app={app} resolved={resolved} setViewMode={view.setMode} />
+      </TooltipProvider>
+    );
+  }
 
   return (
     <TooltipProvider resolved={resolved}>
@@ -54,6 +65,15 @@ export default function App() {
         {page === 'advanced' && <AdvancedPage app={app} resolved={resolved} />}
         <footer className="footer">
           Ability costs, cooldowns, durations and tooltips come from Wowhead's WoW Forever data. Talent effects are still <strong>placeholders</strong> (WoW Classic) until the Forever talent trees are imported.
+          <div style={{ marginTop: 6 }}>
+            <button type="button" className="link-btn" style={{ margin: 0 }} onClick={() => view.setMode('mobile')}>Switch to phone layout</button>
+            {view.mode !== 'auto' && (
+              <>
+                {' · '}
+                <button type="button" className="link-btn" style={{ margin: 0 }} onClick={() => view.setMode('auto')}>Choose layout automatically</button>
+              </>
+            )}
+          </div>
         </footer>
       </div>
     </TooltipProvider>

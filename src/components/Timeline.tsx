@@ -26,7 +26,13 @@ interface Props {
   onDrop: (payload: DragPayload, requestedAt: number) => void;
   onRemove: (uid: string) => void;
   onSeek: (t: number) => void;
+  /** Phone mode: swipe to scroll, pinch to zoom, long-press a cast to move it. No hover tooltips. */
+  touch?: boolean;
+  onView?: (v: View) => void;
 }
+
+const MIN_SPAN = 30;
+const LONG_PRESS_MS = 350;
 
 const AURA_COLOR: Record<AuraInstance['category'], [string, string]> = {
   stun: ['#4a2420', '#e0624f'],
@@ -68,6 +74,77 @@ export function Timeline(props: Props) {
     return Math.max(0, Math.round(raw / props.snap) * props.snap);
   };
 
+  // ── Touch: long-press drag of casts (HTML drag and drop doesn't work on phones) ──
+  const dragging = useRef(false);
+  const startPointerDrag = (p: DragPayload) => {
+    dragging.current = true;
+    props.setDrag(p);
+    navigator.vibrate?.(10);
+    const move = (ev: PointerEvent) => setHoverT(timeAt(ev.clientX));
+    const finish = (ev: PointerEvent, drop: boolean) => {
+      removeEventListener('pointermove', move);
+      removeEventListener('pointerup', up);
+      removeEventListener('pointercancel', cancel);
+      dragging.current = false;
+      if (drop) props.onDrop(p, timeAt(ev.clientX));
+      setHoverT(null);
+      props.setDrag(null);
+    };
+    const up = (ev: PointerEvent) => finish(ev, true);
+    const cancel = (ev: PointerEvent) => finish(ev, false);
+    addEventListener('pointermove', move);
+    addEventListener('pointerup', up);
+    addEventListener('pointercancel', cancel);
+  };
+
+  // ── Touch: one finger scrolls sideways, two fingers pinch-zoom ──
+  const fingers = useRef(new Map<number, number>());
+  const gesture = useRef<{ v0: View; x0: number; d0: number; c0: number; moved: boolean } | null>(null);
+  const suppressClick = useRef(false);
+  const beginGesture = () => {
+    const xs = [...fingers.current.values()];
+    const c0 = xs.reduce((a, b) => a + b, 0) / xs.length;
+    gesture.current = { v0: view, x0: c0, d0: xs.length > 1 ? Math.abs(xs[0] - xs[1]) : 0, c0, moved: gesture.current?.moved ?? false };
+  };
+  const onTrackPointerDown = (e: React.PointerEvent) => {
+    if (!props.touch || e.pointerType !== 'touch' || dragging.current) return;
+    if (fingers.current.size === 0) suppressClick.current = false;
+    fingers.current.set(e.pointerId, e.clientX);
+    beginGesture();
+    if (fingers.current.size > 1) return;
+    gesture.current!.moved = false;
+    const move = (ev: PointerEvent) => {
+      if (!fingers.current.has(ev.pointerId) || dragging.current || !gesture.current || !props.onView) return;
+      fingers.current.set(ev.pointerId, ev.clientX);
+      const g = gesture.current;
+      const r = trackRef.current!.getBoundingClientRect();
+      const xs = [...fingers.current.values()];
+      const c = xs.reduce((a, b) => a + b, 0) / xs.length;
+      const span0 = g.v0.end - g.v0.start;
+      const total = Math.max(sim.length, MIN_SPAN);
+      let span = span0;
+      if (xs.length > 1 && g.d0 > 0) span = Math.min(total, Math.max(MIN_SPAN, (span0 * g.d0) / Math.max(1, Math.abs(xs[0] - xs[1]))));
+      if (Math.abs(c - g.x0) > 6 || span !== span0) g.moved = true;
+      if (!g.moved) return;
+      const anchor = g.v0.start + ((g.c0 - r.left) / r.width) * span0;
+      let start = anchor - ((c - r.left) / r.width) * span;
+      start = Math.min(Math.max(0, start), total - span);
+      props.onView({ start, end: start + span });
+    };
+    const up = (ev: PointerEvent) => {
+      fingers.current.delete(ev.pointerId);
+      if (fingers.current.size > 0) { beginGesture(); return; }
+      if (gesture.current?.moved) suppressClick.current = true;
+      gesture.current = null;
+      removeEventListener('pointermove', move);
+      removeEventListener('pointerup', up);
+      removeEventListener('pointercancel', up);
+    };
+    addEventListener('pointermove', move);
+    addEventListener('pointerup', up);
+    addEventListener('pointercancel', up);
+  };
+
   const preview = useMemo(() => {
     if (!drag || hoverT === null) return undefined;
     return previewDrop(props.plan, resolved, drag.abilityId, hoverT, drag.kind === 'move' ? drag.uid : undefined);
@@ -100,7 +177,7 @@ export function Timeline(props: Props) {
 
   // Ruler ticks: every 1 s, labels thinned when zoomed out.
   const secs = span / 10;
-  const labelEvery = secs <= 16 ? 1 : secs <= 40 ? 5 : 10;
+  const labelEvery = props.touch ? (secs <= 7 ? 1 : secs <= 16 ? 2 : secs <= 40 ? 5 : 10) : secs <= 16 ? 1 : secs <= 40 ? 5 : 10;
   const ticks: number[] = [];
   for (let s = Math.ceil(view.start / 10); s <= Math.floor(view.end / 10); s++) ticks.push(s);
 
@@ -178,6 +255,13 @@ export function Timeline(props: Props) {
       <div
         className={`track ${drag ? 'dropping' : ''}`}
         ref={trackRef}
+        onPointerDown={onTrackPointerDown}
+        onClickCapture={(e) => {
+          if (suppressClick.current) {
+            suppressClick.current = false;
+            e.stopPropagation();
+          }
+        }}
         onDragOver={handleDragOver}
         onDragLeave={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget as Node)) setHoverT(null);
@@ -198,7 +282,7 @@ export function Timeline(props: Props) {
         <div className="lane" style={{ height: offRows * 34 + 6 }}>
           {!previewOnGcd && cdShade}
           {offCasts.map(({ item: c, row }) => (
-            <CastBlock key={c.uid} c={c} {...props} off style={{ left: pct(c.at), width: slim(false), top: 3 + row * 34 }} />
+            <CastBlock key={c.uid} c={c} {...props} startPointerDrag={startPointerDrag} off style={{ left: pct(c.at), width: slim(false), top: 3 + row * 34 }} />
           ))}
           {!previewOnGcd && ghost}
         </div>
@@ -209,7 +293,7 @@ export function Timeline(props: Props) {
             c.delay > 0 && !c.invalid ? <div key={`r${c.uid}`} className="req-marker" style={{ left: pct(c.requestedAt), width: w(c.at - c.requestedAt) }} /> : null,
           )}
           {gcdCasts.map((c) => (
-            <CastBlock key={c.uid} c={c} {...props} style={{ left: pct(c.at), width: slim(true) }} />
+            <CastBlock key={c.uid} c={c} {...props} startPointerDrag={startPointerDrag} style={{ left: pct(c.at), width: slim(true) }} />
           ))}
           {previewOnGcd && ghost}
         </div>
@@ -241,17 +325,46 @@ export function Timeline(props: Props) {
   );
 }
 
-function CastBlock({ c, style, off, resolved, selected, onSelect, setDrag, onRemove }: Props & { c: CastResult; style: React.CSSProperties; off?: boolean }) {
+function CastBlock({ c, style, off, resolved, selected, onSelect, setDrag, onRemove, touch, startPointerDrag }: Props & { c: CastResult; style: React.CSSProperties; off?: boolean; startPointerDrag: (p: DragPayload) => void }) {
   const ab = resolved.abilities[c.abilityId];
   const tip = useAbilityTip(c.abilityId, c);
+  const press = useRef<{ timer: number; x: number; y: number } | null>(null);
   if (!ab) return null;
+  const cancelPress = () => {
+    if (press.current) clearTimeout(press.current.timer);
+    press.current = null;
+  };
+  const touchProps = touch
+    ? {
+        onPointerDown: (e: React.PointerEvent) => {
+          if (e.pointerType !== 'touch') return;
+          const timer = window.setTimeout(() => {
+            press.current = null;
+            onSelect(c.uid);
+            startPointerDrag({ kind: 'move', abilityId: ab.id, uid: c.uid });
+          }, LONG_PRESS_MS);
+          press.current = { timer, x: e.clientX, y: e.clientY };
+        },
+        onPointerMove: (e: React.PointerEvent) => {
+          if (press.current && Math.hypot(e.clientX - press.current.x, e.clientY - press.current.y) > 8) cancelPress();
+        },
+        onPointerUp: cancelPress,
+        onPointerCancel: cancelPress,
+        onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
+      }
+    : {
+        onMouseEnter: tip.onMouseEnter,
+        onMouseLeave: tip.onMouseLeave,
+        onFocus: tip.onFocus,
+        onBlur: tip.onBlur,
+      };
   const cls = ['cast', off ? 'off' : '', c.invalid ? 'bad' : c.delay > 0 && c.delayReasons.some((r) => r !== 'gcd' && r !== 'order') ? 'late' : '', selected === c.uid ? 'selected' : ''].join(' ');
   return (
     <button
       type="button"
       className={cls}
       style={{ ...style, ['--cat' as string]: CATEGORY_COLOR[ab.category] }}
-      draggable
+      draggable={!touch}
       onDragStart={(e) => {
         tip.onDragStart();
         e.dataTransfer.setData('text/plain', ab.name);
@@ -267,10 +380,7 @@ function CastBlock({ c, style, off, resolved, selected, onSelect, setDrag, onRem
       onKeyDown={(e) => {
         if (e.key === 'Delete' || e.key === 'Backspace') onRemove(c.uid);
       }}
-      onMouseEnter={tip.onMouseEnter}
-      onMouseLeave={tip.onMouseLeave}
-      onFocus={tip.onFocus}
-      onBlur={tip.onBlur}
+      {...touchProps}
       aria-label={`${ab.name} at ${(c.at / 10).toFixed(1)} seconds${c.invalid ? ` — ${c.invalid}` : ''}`}
     >
       <AbilityIcon ability={ab} size={40} fluid />

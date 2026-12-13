@@ -1,0 +1,165 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { ResolvedConfig } from '../engine/config';
+import { simulate } from '../engine/simulate';
+import type { CastResult, PlanItem } from '../engine/types';
+import { newUid, shareUrl, type useAppState } from '../state';
+import type { DragPayload, View } from '../components/Timeline';
+
+export type App = ReturnType<typeof useAppState>;
+export const SPEEDS = [1, 2, 4] as const;
+export const fmt = (ds: number) => `${(ds / 10).toFixed(1)}s`;
+
+export function describe(c: CastResult, name: string, cost: number): { kind: 'bad' | 'late'; text: string } | null {
+  if (c.invalid) return { kind: 'bad', text: `${name} at ${fmt(c.at)}: ${c.invalid}.` };
+  if (c.delayReasons.includes('energy')) {
+    const pushed = c.readyAt > c.requestedAt ? ` (placed at ${fmt(c.requestedAt)}, but the casts before it push it to ${fmt(c.readyAt)})` : '';
+    const paid = c.energyBefore - c.energyAfter || cost;
+    return { kind: 'late', text: `${name} needs ${paid} energy at ${fmt(c.readyAt)}${pushed} — you'll have ${Math.floor(c.energyAtReady)}. Moved to ${fmt(c.at)}, the first moment you can cast it.` };
+  }
+  if (c.delayReasons.includes('cooldown')) return { kind: 'late', text: `${name} is on cooldown at ${fmt(c.requestedAt)}. Moved to ${fmt(c.at)}.` };
+  return null;
+}
+
+/** Everything the timeline needs, shared by the desktop and mobile layouts. */
+export function useTimeline(app: App, resolved: ResolvedConfig) {
+  const { state, setPlan, setState } = app;
+  const plan = state.opener.plan;
+  const sim = useMemo(() => simulate(plan, resolved), [plan, resolved]);
+
+  const [drag, setDrag] = useState<DragPayload | null>(null);
+  const [view, setView] = useState<View>({ start: 0, end: 120 });
+  const [playhead, setPlayhead] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(1);
+  const [snap, setSnap] = useState(5);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ kind: 'bad' | 'late' | 'ok'; text: string } | null>(null);
+
+  // keep the view inside the timeline
+  useEffect(() => {
+    if (view.end > sim.length) setView((v) => ({ start: Math.max(0, sim.length - (v.end - v.start)), end: sim.length }));
+  }, [sim.length, view.end]);
+
+  // playback
+  const raf = useRef(0);
+  useEffect(() => {
+    if (!playing) return;
+    let last = performance.now();
+    const tick = (now: number) => {
+      const dt = (now - last) / 100; // ms → ds
+      last = now;
+      setPlayhead((p) => {
+        const n = p + dt * speed;
+        if (n >= sim.length) {
+          setPlaying(false);
+          return sim.length;
+        }
+        return n;
+      });
+      raf.current = requestAnimationFrame(tick);
+    };
+    raf.current = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf.current);
+  }, [playing, speed, sim.length]);
+
+  // follow the playhead while playing
+  useEffect(() => {
+    if (playing && (playhead > view.end || playhead < view.start)) {
+      const s = view.end - view.start;
+      const start = Math.min(playhead, sim.length - s);
+      setView({ start, end: start + s });
+    }
+  }, [playhead, playing, view, sim.length]);
+
+  const report = (next: PlanItem[], uid: string) => {
+    const r = simulate(next, resolved);
+    const c = r.casts.find((x) => x.uid === uid);
+    const ab = c && resolved.abilities[c.abilityId];
+    setNotice(c && ab ? describe(c, ab.name, ab.cost) : null);
+  };
+
+  const onDrop = (p: DragPayload, requestedAt: number) => {
+    if (p.kind === 'new') {
+      const uid = newUid();
+      const next = [...plan, { uid, abilityId: p.abilityId, requestedAt }];
+      setPlan(() => next);
+      report(next, uid);
+      setSelected(uid);
+    } else {
+      const next = plan.map((x) => (x.uid === p.uid ? { ...x, requestedAt } : x));
+      setPlan(() => next);
+      report(next, p.uid);
+    }
+  };
+
+  /** When the next ability would go if added "after the last cast". */
+  const appendAt = plan.length
+    ? sim.casts.filter((c) => !c.invalid).reduce((m, c) => Math.max(m, c.at + (resolved.abilities[c.abilityId]?.onGcd ? resolved.gcdDs : 0)), 0)
+    : 0;
+  const onAppend = (abilityId: string, at: number = appendAt) => onDrop({ kind: 'new', abilityId }, at);
+
+  const remove = (uid: string) => {
+    setPlan((p) => p.filter((x) => x.uid !== uid));
+    if (selected === uid) setSelected(null);
+    setNotice(null);
+  };
+
+  const nudge = (uid: string, d: number) => {
+    const c = sim.casts.find((x) => x.uid === uid);
+    if (!c) return;
+    const next = plan.map((x) => (x.uid === uid ? { ...x, requestedAt: Math.max(0, c.at + d) } : x));
+    setPlan(() => next);
+    report(next, uid);
+  };
+
+  const problems = sim.casts
+    .map((c) => {
+      const ab = resolved.abilities[c.abilityId];
+      return ab ? describe(c, ab.name, ab.cost) : null;
+    })
+    .filter((x): x is NonNullable<typeof x> => !!x);
+
+  const sel = sim.casts.find((c) => c.uid === selected);
+  const selAb = sel && resolved.abilities[sel.abilityId];
+
+  const stunCoverage = useMemo(() => {
+    const stuns = sim.auras.filter((a) => a.target === 'target' && (a.category === 'stun' || a.category === 'incapacitate'));
+    const covered = new Set<number>();
+    for (const a of stuns) for (let t = a.start; t < a.end; t++) covered.add(t);
+    return covered.size / 10;
+  }, [sim]);
+  const lastCast = sim.casts.filter((c) => !c.invalid).reduce((m, c) => Math.max(m, c.at), 0);
+
+
+
+  const [copied, setCopied] = useState(false);
+  const copyShare = async () => {
+    await navigator.clipboard?.writeText(shareUrl(state));
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
+  const togglePlay = () => {
+    if (playhead >= sim.length) setPlayhead(0);
+    setPlaying((p) => !p);
+  };
+  const restart = () => {
+    setPlayhead(0);
+    setPlaying(false);
+  };
+  const seek = (t: number) => {
+    setPlayhead(t);
+    setPlaying(false);
+  };
+  const clear = () => {
+    setPlan(() => []);
+    setNotice(null);
+  };
+
+  return {
+    state, setState, plan, sim, drag, setDrag, view, setView, playhead, playing, speed, setSpeed, snap, setSnap,
+    selected, setSelected, appendAt, notice, setNotice, onDrop, onAppend, remove, nudge, problems, sel, selAb, stunCoverage, lastCast,
+    copied, copyShare, togglePlay, restart, seek, clear,
+  };
+}
+
+export type TimelineModel = ReturnType<typeof useTimeline>;

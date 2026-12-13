@@ -1,142 +1,23 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { upsert } from '../state';
 import type { ResolvedConfig } from '../engine/config';
-import { simulate } from '../engine/simulate';
-import type { CastResult, PlanItem } from '../engine/types';
-import { newUid, shareUrl, upsert, type useAppState } from '../state';
 import { SavedPanel } from '../components/SavedPanel';
 import { AbilityTray } from '../components/AbilityTray';
-import { Timeline, type DragPayload, type View } from '../components/Timeline';
+import { Timeline } from '../components/Timeline';
 import { Overview } from '../components/Overview';
 import { UnitFrames } from '../components/UnitFrames';
-
-type App = ReturnType<typeof useAppState>;
-const SPEEDS = [1, 2, 4] as const;
-const fmt = (ds: number) => `${(ds / 10).toFixed(1)}s`;
-
-function describe(c: CastResult, name: string, cost: number): { kind: 'bad' | 'late'; text: string } | null {
-  if (c.invalid) return { kind: 'bad', text: `${name} at ${fmt(c.at)}: ${c.invalid}.` };
-  if (c.delayReasons.includes('energy')) {
-    const pushed = c.readyAt > c.requestedAt ? ` (placed at ${fmt(c.requestedAt)}, but the casts before it push it to ${fmt(c.readyAt)})` : '';
-    const paid = c.energyBefore - c.energyAfter || cost;
-    return { kind: 'late', text: `${name} needs ${paid} energy at ${fmt(c.readyAt)}${pushed} — you'll have ${Math.floor(c.energyAtReady)}. Moved to ${fmt(c.at)}, the first moment you can cast it.` };
-  }
-  if (c.delayReasons.includes('cooldown')) return { kind: 'late', text: `${name} is on cooldown at ${fmt(c.requestedAt)}. Moved to ${fmt(c.at)}.` };
-  return null;
-}
+import { SPEEDS, fmt, useTimeline, type App } from './useTimeline';
 
 export function TimelinePage({ app, resolved }: { app: App; resolved: ResolvedConfig }) {
-  const { state, setPlan, setState } = app;
-  const plan = state.opener.plan;
-  const sim = useMemo(() => simulate(plan, resolved), [plan, resolved]);
-
-  const [drag, setDrag] = useState<DragPayload | null>(null);
-  const [view, setView] = useState<View>({ start: 0, end: 120 });
-  const [playhead, setPlayhead] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(1);
-  const [snap, setSnap] = useState(5);
-  const [selected, setSelected] = useState<string | null>(null);
-  const [notice, setNotice] = useState<{ kind: 'bad' | 'late' | 'ok'; text: string } | null>(null);
-
-  // keep the view inside the timeline
-  useEffect(() => {
-    if (view.end > sim.length) setView((v) => ({ start: Math.max(0, sim.length - (v.end - v.start)), end: sim.length }));
-  }, [sim.length, view.end]);
-
-  // playback
-  const raf = useRef(0);
-  useEffect(() => {
-    if (!playing) return;
-    let last = performance.now();
-    const tick = (now: number) => {
-      const dt = (now - last) / 100; // ms → ds
-      last = now;
-      setPlayhead((p) => {
-        const n = p + dt * speed;
-        if (n >= sim.length) {
-          setPlaying(false);
-          return sim.length;
-        }
-        return n;
-      });
-      raf.current = requestAnimationFrame(tick);
-    };
-    raf.current = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf.current);
-  }, [playing, speed, sim.length]);
-
-  // follow the playhead while playing
-  useEffect(() => {
-    if (playing && (playhead > view.end || playhead < view.start)) {
-      const s = view.end - view.start;
-      const start = Math.min(playhead, sim.length - s);
-      setView({ start, end: start + s });
-    }
-  }, [playhead, playing, view, sim.length]);
-
-  const report = (next: PlanItem[], uid: string) => {
-    const r = simulate(next, resolved);
-    const c = r.casts.find((x) => x.uid === uid);
-    const ab = c && resolved.abilities[c.abilityId];
-    setNotice(c && ab ? describe(c, ab.name, ab.cost) : null);
-  };
-
-  const onDrop = (p: DragPayload, requestedAt: number) => {
-    if (p.kind === 'new') {
-      const uid = newUid();
-      const next = [...plan, { uid, abilityId: p.abilityId, requestedAt }];
-      setPlan(() => next);
-      report(next, uid);
-      setSelected(uid);
-    } else {
-      const next = plan.map((x) => (x.uid === p.uid ? { ...x, requestedAt } : x));
-      setPlan(() => next);
-      report(next, p.uid);
-    }
-  };
-
-  const onAppend = (abilityId: string) => {
-    const last = sim.casts.filter((c) => !c.invalid).reduce((m, c) => Math.max(m, c.at + (resolved.abilities[c.abilityId]?.onGcd ? resolved.gcdDs : 0)), 0);
-    onDrop({ kind: 'new', abilityId }, plan.length ? last : 0);
-  };
-
-  const remove = (uid: string) => {
-    setPlan((p) => p.filter((x) => x.uid !== uid));
-    if (selected === uid) setSelected(null);
-    setNotice(null);
-  };
-
-  const nudge = (uid: string, d: number) => {
-    const c = sim.casts.find((x) => x.uid === uid);
-    if (!c) return;
-    const next = plan.map((x) => (x.uid === uid ? { ...x, requestedAt: Math.max(0, c.at + d) } : x));
-    setPlan(() => next);
-    report(next, uid);
-  };
-
-  const problems = sim.casts
-    .map((c) => {
-      const ab = resolved.abilities[c.abilityId];
-      return ab ? describe(c, ab.name, ab.cost) : null;
-    })
-    .filter((x): x is NonNullable<typeof x> => !!x);
-
-  const sel = sim.casts.find((c) => c.uid === selected);
-  const selAb = sel && resolved.abilities[sel.abilityId];
-
-  const stunCoverage = useMemo(() => {
-    const stuns = sim.auras.filter((a) => a.target === 'target' && (a.category === 'stun' || a.category === 'incapacitate'));
-    const covered = new Set<number>();
-    for (const a of stuns) for (let t = a.start; t < a.end; t++) covered.add(t);
-    return covered.size / 10;
-  }, [sim]);
-  const lastCast = sim.casts.filter((c) => !c.invalid).reduce((m, c) => Math.max(m, c.at), 0);
-
-  const [copied, setCopied] = useState(false);
+  const m = useTimeline(app, resolved);
+  const {
+    state, setState, plan, sim, drag, setDrag, view, setView, playhead, playing, speed, setSpeed, snap, setSnap,
+    selected, setSelected, notice, setNotice, onDrop, onAppend, remove, nudge, problems, sel, selAb, stunCoverage, lastCast,
+    copied, copyShare, togglePlay, restart, seek, clear,
+  } = m;
 
   return (
     <main className="timeline-page">
-      <AbilityTray resolved={resolved} setDrag={setDrag} onAppend={onAppend} />
+      <AbilityTray resolved={resolved} setDrag={setDrag} onAppend={(id) => onAppend(id)} />
       <div className="content">
         <div className="opener-bar">
           <label className="sr-only" htmlFor="opener-name">Opener name</label>
@@ -150,15 +31,11 @@ export function TimelinePage({ app, resolved }: { app: App; resolved: ResolvedCo
           <button
             type="button"
             className="btn"
-            onClick={async () => {
-              await navigator.clipboard?.writeText(shareUrl(state));
-              setCopied(true);
-              setTimeout(() => setCopied(false), 1500);
-            }}
+            onClick={copyShare}
           >
             {copied ? 'Link copied' : 'Share link'}
           </button>
-          <button type="button" className="btn ghost-btn" onClick={() => { setPlan(() => []); setNotice(null); }}>
+          <button type="button" className="btn ghost-btn" onClick={clear}>
             Clear
           </button>
         </div>
@@ -167,14 +44,14 @@ export function TimelinePage({ app, resolved }: { app: App; resolved: ResolvedCo
 
         <section className="panel timeline-panel">
           <div className="controls">
-            <button type="button" className="btn-icon primary" onClick={() => { if (playhead >= sim.length) setPlayhead(0); setPlaying((p) => !p); }} aria-label={playing ? 'Pause' : 'Play'}>
+            <button type="button" className="btn-icon primary" onClick={togglePlay} aria-label={playing ? 'Pause' : 'Play'}>
               {playing ? (
                 <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h3v12H4zM9 2h3v12H9z" fill="currentColor" /></svg>
               ) : (
                 <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z" fill="currentColor" /></svg>
               )}
             </button>
-            <button type="button" className="btn-icon" onClick={() => { setPlayhead(0); setPlaying(false); }} aria-label="Restart">
+            <button type="button" className="btn-icon" onClick={restart} aria-label="Restart">
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.5-3.5M3 2v3h3" /></svg>
             </button>
             <span className="muted">Speed</span>
@@ -209,7 +86,7 @@ export function TimelinePage({ app, resolved }: { app: App; resolved: ResolvedCo
             onSelect={setSelected}
             onDrop={onDrop}
             onRemove={remove}
-            onSeek={(t) => { setPlayhead(t); setPlaying(false); }}
+            onSeek={seek}
           />
 
           {notice && (

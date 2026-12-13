@@ -5,6 +5,16 @@ const EPS = 1e-9;
 /** Give up waiting for energy after this many deciseconds (60 s). */
 const MAX_WAIT_DS = 600;
 export const MAX_COMBO_POINTS = 5;
+/** You drop out of combat 5–6 s after your last action against the target; we use 6 s to be safe. */
+export const COMBAT_DROP_DS = 60;
+/** Poised: out of combat at max energy, your next ability costs this much less. */
+export const POISED_DISCOUNT = 10;
+/** Stealth's cooldown starts when stealth breaks. */
+const STEALTH_ID = 'stealth';
+
+/** Does casting this put you (and keep you) in combat? */
+export const entersCombat = (ab: Ability) =>
+  ab.entersCombat ?? (ab.tooltip.range !== 'Self' && ab.breaksStealth !== false && !ab.entersStealth);
 
 export interface SimOptions {
   /** Minimum timeline length in deciseconds. */
@@ -46,6 +56,14 @@ export function simulate(plan: PlanItem[], rc: ResolvedConfig, opts: SimOptions 
   let stealthed = rc.startStealthed;
   let gcdFreeAt = 0;
   const cdReady: Record<string, number> = {};
+  /** Times of every hostile action (casts happen in time order). */
+  const hostile: number[] = [];
+
+  /** In combat: within 6 s of your last hostile action, or of your last bleed tick on the target. */
+  const inCombatAt = (tick: number) => {
+    if (hostile.some((h) => tick >= h && tick < h + COMBAT_DROP_DS)) return true;
+    return auras.some((a) => a.target === 'target' && a.category === 'bleed' && tick >= a.start && tick < a.end + COMBAT_DROP_DS);
+  };
 
   const specOf = (a: AuraInstance) => rc.abilities[a.sourceAbility]?.auras?.find((s) => s.id === a.auraId);
   const regenMultAt = (tick: number) => {
@@ -79,8 +97,12 @@ export function simulate(plan: PlanItem[], rc: ResolvedConfig, opts: SimOptions 
       m *= spec.costMultiplier ?? 1;
       d += spec.costDelta ?? 0;
     }
-    return Math.max(0, (m === 1 ? ab.cost : Math.floor(ab.cost * m)) + d);
+    return Math.max(0, (m === 1 ? ab.cost : Math.floor(ab.cost * m)) + d - (poisedFor(ab, tick) ? POISED_DISCOUNT : 0));
   };
+  /** Poised applies to an ability that costs energy, cast out of combat at max energy. */
+  function poisedFor(ab: Ability, tick: number) {
+    return rc.poised !== false && ab.cost > 0 && e >= rc.maxEnergy - EPS && !inCombatAt(tick);
+  }
 
   /** Premeditation: points that vanish unless added to or spent in time. */
   let cpExpiry: { at: number; aura: AuraInstance } | null = null;
@@ -130,6 +152,12 @@ export function simulate(plan: PlanItem[], rc: ResolvedConfig, opts: SimOptions 
       continue;
     }
     if (ab.requiresStealth && !stealthed && !stealthBypass(ab, t)) { casts.push(invalid('Requires Stealth — you are not stealthed here', at)); continue; }
+    if (ab.requiresOutOfCombat && inCombatAt(t)) {
+      const left = (Math.max(...hostile.map((h) => h + COMBAT_DROP_DS), ...auras.filter((a) => a.target === 'target' && a.category === 'bleed').map((a) => a.end + COMBAT_DROP_DS)) - t) / 10;
+      casts.push(invalid(`Can't use ${ab.name} in combat — you leave combat about ${left.toFixed(1)}s later`, at));
+      continue;
+    }
+    if (ab.requiresOutOfCombat && ab.entersStealth && stealthed) { casts.push(invalid('Already stealthed', at)); continue; }
     if (ab.finisher && cp === 0) { casts.push(invalid('Finishing move needs at least 1 combo point', at)); continue; }
     if (ab.cost > rc.maxEnergy) { casts.push(invalid(`Costs ${ab.cost} energy but your maximum is ${rc.maxEnergy}`, at)); continue; }
 
@@ -153,6 +181,7 @@ export function simulate(plan: PlanItem[], rc: ResolvedConfig, opts: SimOptions 
     // ── Cast ──
     const energyBefore = e;
     const cpBefore = cp;
+    const poised = poisedFor(ab, t);
     e -= costAt(ab, t);
     // buffs like Boot Knife ("your next finisher") are used up by this cast
     for (const a of costAuras(ab, t)) if (specOf(a)!.consumedOnUse) a.end = t;
@@ -166,8 +195,11 @@ export function simulate(plan: PlanItem[], rc: ResolvedConfig, opts: SimOptions 
     const cpSpent = ab.finisher ? cp : 0;
     if (ab.finisher) cp = 0;
     cp = Math.min(MAX_COMBO_POINTS, cp + (ab.comboPoints ?? 0));
+    const wasStealthed = stealthed;
     if (ab.entersStealth) stealthed = true;
     else if (ab.breaksStealth !== false) stealthed = false;
+    if (wasStealthed && !stealthed) cdReady[STEALTH_ID] = Math.max(cdReady[STEALTH_ID] ?? 0, t + 100);
+    if (entersCombat(ab)) hostile.push(t);
 
     for (const spec of ab.auras ?? []) {
       const dur = Math.round(auraDuration(spec, cpSpent) * 10);
@@ -191,7 +223,7 @@ export function simulate(plan: PlanItem[], rc: ResolvedConfig, opts: SimOptions 
 
     if (ab.resetsCooldowns) for (const k of Object.keys(cdReady)) delete cdReady[k];
     if (ab.onGcd) gcdFreeAt = at + rc.gcdDs;
-    if (ab.cooldown > 0) cdReady[ab.id] = at + Math.round(ab.cooldown * 10);
+    if (ab.cooldown > 0 && ab.id !== STEALTH_ID) cdReady[ab.id] = at + Math.round(ab.cooldown * 10);
 
     energy[t] = e;
     comboPoints[t] = cp;
@@ -199,7 +231,7 @@ export function simulate(plan: PlanItem[], rc: ResolvedConfig, opts: SimOptions 
 
     casts.push({
       ...base, at, delay: at - item.requestedAt, delayReasons: reasons, readyAt, energyAtReady,
-      energyBefore, energyAfter: e, cpBefore, cpAfter: cp, cpSpent,
+      energyBefore, energyAfter: e, cpBefore, cpAfter: cp, cpSpent, ...(poised ? { poised } : {}),
     });
   }
 
@@ -207,7 +239,13 @@ export function simulate(plan: PlanItem[], rc: ResolvedConfig, opts: SimOptions 
   const length = Math.max(minLength, lastCast + tail);
   advanceTo(length);
 
-  return { casts, auras, energy, comboPoints, stealth, length, maxEnergy: rc.maxEnergy };
+  const combat: boolean[] = [];
+  const poisedUp: boolean[] = [];
+  for (let i = 0; i <= length; i++) {
+    combat[i] = inCombatAt(i);
+    poisedUp[i] = !combat[i] && energy[i] >= rc.maxEnergy - EPS;
+  }
+  return { casts, auras, energy, comboPoints, stealth, combat, poised: poisedUp, length, maxEnergy: rc.maxEnergy };
 }
 
 /** Where would this ability land if dropped at `requestedAt`? Used for the drag preview. */

@@ -3,7 +3,9 @@ import { simulate } from './simulate';
 import { DEFAULT_CONFIG, resolveConfig, type PlayerConfig } from './config';
 import type { PlanItem } from './types';
 
-const cfg = (over: Partial<PlayerConfig> = {}) => resolveConfig({ ...DEFAULT_CONFIG, ...over });
+/** Poised is off here so the other rules can be tested on their own; it has its own tests below. */
+const cfg = (over: Partial<PlayerConfig> = {}) => ({ ...resolveConfig({ ...DEFAULT_CONFIG, ...over }), poised: false });
+const real = (over: Partial<PlayerConfig> = {}) => resolveConfig({ ...DEFAULT_CONFIG, ...over });
 /** Same config with 10× regen, to take energy out of a test. */
 const fast = (over: Partial<PlayerConfig> = {}) => {
   const r = cfg(over);
@@ -277,5 +279,69 @@ describe('premeditation', () => {
     const r = simulate([p('premeditation', 0), p('cheap-shot', 5)], cfg(t), { minLength: 300 });
     expect(r.comboPoints[250]).toBe(4);
     expect(r.auras.find((a) => a.auraId === 'cp-expiry')!.end).toBe(50);
+  });
+});
+
+describe('combat, Stealth and Poised', () => {
+  it('Poised takes 10 energy off the first ability when out of combat at max energy', () => {
+    const r = simulate([p('cheap-shot', 0), p('sinister-strike', 1)], real());
+    expect(r.casts[0].poised).toBe(true);
+    expect(r.casts[0].energyAfter).toBe(50); // 100 - (60 - 10)
+    expect(r.casts[1].poised).toBeUndefined(); // in combat now
+  });
+
+  it('Poised needs max energy', () => {
+    const r = simulate([p('cheap-shot', 0)], real({ startingEnergy: 90 }));
+    expect(r.casts[0].poised).toBeUndefined();
+    expect(r.casts[0].energyAfter).toBe(30);
+  });
+
+  it('free abilities do not use up Poised', () => {
+    const r = simulate([p('vanish', 0), p('cheap-shot', 0)], real({ startStealthed: false }));
+    expect(r.casts[1].poised).toBe(true);
+  });
+
+  it('you leave combat 6 s after your last hostile action', () => {
+    const r = simulate([p('cheap-shot', 0), p('blind', 1)], real());
+    expect(r.combat[0]).toBe(true);
+    expect(r.combat[69]).toBe(true);
+    expect(r.combat[70]).toBe(false); // Blind at 1 s + 6 s
+  });
+
+  it('Stealth fails in combat and works once combat drops', () => {
+    // Blind at 5 s keeps you in combat until 11 s
+    const early = simulate([p('cheap-shot', 0), p('blind', 5), p('stealth', 10)], real());
+    expect(early.casts[2].invalid).toMatch(/in combat/);
+    // Blind at 1 s: out of combat at 7 s, Stealth off cooldown at 10 s
+    const r = simulate([p('cheap-shot', 0), p('blind', 1), p('stealth', 10), p('cheap-shot', 10)], real());
+    expect(r.casts[2].invalid).toBeUndefined();
+    expect(r.casts[3].invalid).toBeUndefined();
+    expect(r.casts[3].at).toBe(100);
+  });
+
+  it('Poised comes back after restealthing at full energy', () => {
+    // Blind at 1 s; out of combat at 7 s; energy is full by then
+    const r = simulate([p('cheap-shot', 0), p('blind', 1), p('stealth', 10), p('ambush', 10)], real());
+    expect(r.poised[85]).toBe(true);
+    expect(r.casts[3].poised).toBe(true);
+  });
+
+  it('bleeds keep you in combat until 6 s after they end', () => {
+    const r = simulate([p('garrote', 0)], real(), { minLength: 300 });
+    const garrote = r.auras.find((a) => a.auraId === 'garrote')!;
+    expect(r.combat[garrote.end + 59]).toBe(true);
+    expect(r.combat[garrote.end + 60]).toBe(false);
+  });
+
+  it("Stealth's 10 s cooldown starts when stealth breaks", () => {
+    const s = simulate([p('cheap-shot', 0), p('stealth', 7)], real({ startingEnergy: 100 }));
+    expect(s.casts[1].at).toBe(100); // broke stealth at 0, so not before 10 s
+    expect(s.casts[1].delayReasons).toContain('cooldown');
+  });
+
+  it('Sap, Distract and self buffs do not put you in combat', () => {
+    const r = simulate([p('sap', 0), p('distract', 1), p('sprint', 2), p('cheap-shot', 3)], real());
+    expect(r.combat[25]).toBe(false);
+    expect(r.casts[3].poised).toBeUndefined(); // spent energy on Sap/Distract, not at max
   });
 });

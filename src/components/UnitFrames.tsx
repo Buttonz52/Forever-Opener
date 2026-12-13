@@ -1,11 +1,14 @@
 import type { SimResult } from '../engine/types';
 import { RACE_BY_ID } from '../data/races';
 
+/** stealthed / in combat / out of combat, plus Poised when it is up. */
+export const combatStatus = (sim: SimResult, t: number) =>
+  (sim.stealth[t] ? 'stealthed' : sim.combat[t] ? 'in combat' : 'out of combat') + (sim.poised[t] ? ' · Poised' : '');
+
 export function UnitFrames({ sim, playhead, race }: { sim: SimResult; playhead: number; race: string }) {
   const t = Math.min(sim.length, Math.max(0, Math.floor(playhead)));
   const energy = Math.round(sim.energy[t] ?? 0);
   const cp = sim.comboPoints[t] ?? 0;
-  const stealthed = sim.stealth[t];
   const active = sim.auras.filter((a) => playhead >= a.start && playhead < a.end);
   const list = (target: 'self' | 'target') =>
     active
@@ -21,7 +24,7 @@ export function UnitFrames({ sim, playhead, race }: { sim: SimResult; playhead: 
           <div className="unit-head">
             <strong>You · Rogue</strong>
             <span>
-              {RACE_BY_ID[race]?.name} · {stealthed ? 'stealthed' : 'in combat'}
+              {RACE_BY_ID[race]?.name} · {combatStatus(sim, t)}
             </span>
           </div>
           <div className="bar hp"><div style={{ width: '100%' }} /></div>

@@ -326,6 +326,20 @@
     "duration": 10,
     "raw": "Vanish Rank 2 Instant 5 min cooldown Requires Rogue Requires level 42\nReagents:\nFlash Powder Allows the rogue to vanish from sight, entering an improved stealth mode for 10 sec. Also breaks movement impairing effects. More effective than Vanish (Rank 1)."
   },
+  "stealth": {
+    "spellId": 1787,
+    "name": "Stealth",
+    "icon": "ability_stealth",
+    "rank": 4,
+    "cost": 0,
+    "castTime": "Instant",
+    "cooldown": 10,
+    "description": "Allows the rogue to sneak around, but reduces your speed by 30%. Lasts until cancelled.",
+    "requiresStealth": false,
+    "keepsStealth": false,
+    "finisher": false,
+    "raw": "Stealth Rank 4 Instant 10 sec cooldown Requires Rogue Requires level 60\nAllows the rogue to sneak around, but reduces your speed by 30%. Lasts until cancelled."
+  },
   "mutilate": {
     "spellId": 1329,
     "name": "Mutilate",

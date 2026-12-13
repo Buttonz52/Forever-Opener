@@ -1,3 +1,4 @@
+import { combatStatus } from './components/UnitFrames';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { ResolvedConfig } from './engine/config';
 import type { Ability } from './engine/types';
@@ -137,7 +138,7 @@ function MobileTimeline({ app, resolved }: { app: App; resolved: ResolvedConfig 
       <div className="m-scroll m-timeline">
         <div className="m-units">
           <div className="m-unit">
-            <div className="m-label">You · {RACE_BY_ID[state.config.race]?.name} · {sim.stealth[t] ? 'stealthed' : 'in combat'}</div>
+            <div className="m-label">You · {RACE_BY_ID[state.config.race]?.name} · {combatStatus(sim, t)}</div>
             <span className="cps" aria-label={`${cp} combo points`}>
               {Array.from({ length: 5 }, (_, i) => <i key={i} className={i < cp ? 'on' : ''} />)}
             </span>
@@ -202,7 +203,7 @@ function MobileTimeline({ app, resolved }: { app: App; resolved: ResolvedConfig 
                 <Icon size={16}><path d="M6 6l12 12M18 6L6 18" /></Icon>
               </button>
             </div>
-            <div className="muted small">Energy {Math.round(sel.energyBefore)} → {Math.round(sel.energyAfter)} · Combo points {sel.cpBefore} → {sel.cpAfter}</div>
+            <div className="muted small">Energy {Math.round(sel.energyBefore)} → {Math.round(sel.energyAfter)} · Combo points {sel.cpBefore} → {sel.cpAfter}{sel.poised && ' · Poised −10 energy'}</div>
             {sel.invalid && <p className="bad-text small" style={{ margin: '6px 0 0' }}>{sel.invalid}</p>}
             <p className="m-tip-text">{selAb.tooltip.text}</p>
             <div className="m-nudge">

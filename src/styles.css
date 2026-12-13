@@ -181,6 +181,7 @@ dd { margin: 0; }
 .tip-row { display: flex; justify-content: space-between; gap: 12px; color: #fff; }
 .tip-desc { color: #ffd100; white-space: pre-line; margin-top: 4px; }
 .tip-red { color: #ff4040; }
+.tip-green { color: #1eff00; }
 .tip-mods { color: #1eff00; margin-top: 6px; font-size: 12px; }
 .tip-meta { color: var(--dim); font-size: 11px; margin-top: 6px; border-top: 1px solid #2a2e38; padding-top: 6px; }
 

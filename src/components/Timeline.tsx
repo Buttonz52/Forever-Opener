@@ -155,19 +155,26 @@ export function Timeline(props: Props) {
   const offCasts = pack(sim.casts.filter((c) => !onGcd(c)), (c) => c.at, (c) => c.at + 8);
   const offRows = Math.max(1, ...offCasts.map((x) => x.row + 1));
   // Stealth periods shown as a bar in the Buffs lane: from the start, and after Vanish or Shadowmeld-like casts.
+  // Combat and Poised (out of combat at max energy) are shown the same way.
   const stealthBars = useMemo(() => {
     const bars: AuraInstance[] = [];
-    let from: number | null = null;
-    for (let t = 0; t <= sim.length; t++) {
-      const on = t < sim.length && !!sim.stealth[t];
-      if (on && from === null) from = t;
-      if (!on && from !== null) {
-        const start = from;
-        const by = sim.casts.find((c) => !c.invalid && c.at === start && resolved.abilities[c.abilityId]?.entersStealth);
-        bars.push({ key: `stealth${start}`, auraId: 'stealth', name: by ? `Stealth (${resolved.abilities[by.abilityId].name})` : 'Stealth', target: 'self', category: 'stealth', start, end: t, sourceUid: by?.uid ?? '', sourceAbility: by?.abilityId ?? '' });
-        from = null;
+    const runs = (on: (t: number) => boolean, make: (start: number, end: number) => AuraInstance) => {
+      let from: number | null = null;
+      for (let t = 0; t <= sim.length; t++) {
+        const now = t < sim.length && on(t);
+        if (now && from === null) from = t;
+        if (!now && from !== null) {
+          bars.push(make(from, t));
+          from = null;
+        }
       }
-    }
+    };
+    runs((t) => !!sim.stealth[t], (start, end) => {
+      const by = sim.casts.find((c) => !c.invalid && c.at === start && resolved.abilities[c.abilityId]?.entersStealth);
+      return { key: `stealth${start}`, auraId: 'stealth', name: by ? `Stealth (${resolved.abilities[by.abilityId].name})` : 'Stealth', target: 'self', category: 'stealth', start, end, sourceUid: by?.uid ?? '', sourceAbility: by?.abilityId ?? '' };
+    });
+    runs((t) => !!sim.combat[t], (start, end) => ({ key: `combat${start}`, auraId: 'combat', name: 'In combat', target: 'self', category: 'other', start, end, sourceUid: '', sourceAbility: '' }));
+    runs((t) => !!sim.poised[t], (start, end) => ({ key: `poised${start}`, auraId: 'poised', name: 'Poised · next ability −10 energy', target: 'self', category: 'buff', start, end, sourceUid: '', sourceAbility: '' }));
     return bars;
   }, [sim, resolved]);
   const selfAuras = pack([...stealthBars, ...sim.auras.filter((a) => a.target === 'self')], (a) => a.start, (a) => a.end);

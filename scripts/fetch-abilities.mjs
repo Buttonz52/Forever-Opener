@@ -10,7 +10,7 @@ export const SPELLS = {
   'cheap-shot': 1833, ambush: 11269, garrote: 11290, sap: 11297, premeditation: 14183,
   'sinister-strike': 11294, backstab: 25300, hemorrhage: 16511, 'ghostly-strike': 14278, gouge: 11286,
   'kidney-shot': 8643, eviscerate: 31016, 'slice-and-dice': 6774, rupture: 11275, 'expose-armor': 11198,
-  kick: 1769, blind: 2094, sprint: 11305, evasion: 5277, vanish: 1857,
+  kick: 1769, blind: 2094, sprint: 11305, evasion: 5277, vanish: 1857, stealth: 1787,
   mutilate: 1329, shank: 1329549, 'death-mark': 1316709, shiv: 5938, feint: 1966, distract: 1725,
   'cold-blood': 14177, 'adrenaline-rush': 13750, 'blade-flurry': 13877, preparation: 14185,
   // racials (Forever rogue versions where they exist)

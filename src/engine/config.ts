@@ -37,6 +37,8 @@ export interface ResolvedConfig {
   startEnergy: number;
   startStealthed: boolean;
   modifiers: Modifier[];
+  /** The Poised passive (every rogue has it; tests switch it off to isolate other rules). */
+  poised?: boolean;
 }
 
 /** Settings saved on the Advanced page: everything except talents. */

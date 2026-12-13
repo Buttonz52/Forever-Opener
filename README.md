@@ -4,6 +4,7 @@ Plan rogue PvP opener combos for **World of Warcraft: Forever**.
 
 - **Timeline:** drag abilities from the tray onto a per-second timeline that shows energy, combo points, your buffs and the target's debuffs. Play it back at 1×, 2× or 4×, and zoom with the overview bar.
 - **Error checking:** an ability you can't afford yet is moved to the first moment you can, with a note explaining why. Impossible casts are flagged in red: no stealth, no combo points, or a missing talent.
+- **Combat and Poised:** you leave combat 6 s after your last attack (bleeds keep you in until 6 s after they end); Sap, Distract and self buffs don't count. Out of combat you can use Stealth again (its 10 s cooldown starts when stealth breaks). Poised: out of combat at max energy, your next ability costs 10 less. The Buffs lane shows In combat and Poised bars.
 - **Talents:** import a talent-calculator link or set ranks by hand. Talents that change costs, cooldowns or durations update the timeline straight away.
 - **Phone layout:** used automatically on narrow or touch screens (switch in the footer or the Saved tab). Swipe the timeline to scroll, pinch to zoom, hold a cast to move it, and add abilities from the + sheet. Same engine, saves and share links as desktop.
 - **Racials:** Blood Fury (Orc), Berserking (Troll), Eureka! (Gnome) and Elune's Light (Night Elf). Only your race's racial can be placed; Eureka! lowers energy costs on the timeline.

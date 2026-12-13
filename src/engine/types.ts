@@ -57,6 +57,10 @@ export interface Ability {
   /** Defaults to true for anything that is not explicitly false. */
   breaksStealth?: boolean;
   entersStealth?: boolean;
+  /** Can only be used out of combat (Stealth). */
+  requiresOutOfCombat?: boolean;
+  /** Override whether casting this puts you in combat. Default: anything not Self-range that breaks stealth. */
+  entersCombat?: boolean;
   /** Finishes the cooldown of every other ability (Preparation). */
   resetsCooldowns?: boolean;
   /** Racial: only available to this race id. */
@@ -109,6 +113,8 @@ export interface CastResult {
   cpBefore: number;
   cpAfter: number;
   cpSpent: number;
+  /** Poised took 10 energy off this cast (out of combat at max energy). */
+  poised?: boolean;
   /** Set when the cast is impossible (not stealthed, no combo points, never enough energy…). Invalid casts are skipped. */
   invalid?: string;
 }
@@ -134,6 +140,10 @@ export interface SimResult {
   comboPoints: number[];
   /** stealthed at each decisecond. */
   stealth: boolean[];
+  /** in combat at each decisecond. */
+  combat: boolean[];
+  /** Poised is up (out of combat, max energy) at each decisecond. */
+  poised: boolean[];
   length: number;
   maxEnergy: number;
 }

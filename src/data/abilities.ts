@@ -117,7 +117,7 @@ const BASE: Ability[] = [
   },
   {
     id: 'slice-and-dice', name: 'Slice and Dice', icon: 'ability_rogue_slicedice', category: 'finisher',
-    cost: 25, cooldown: 0, onGcd: true, finisher: true,
+    cost: 25, cooldown: 0, onGcd: true, finisher: true, entersCombat: false,
     auras: [{ id: 'slice-and-dice', name: 'Slice and Dice', target: 'self', category: 'buff', duration: 9, perComboPoint: 3 }],
     tooltip: { range: 'Self', castTime: 'Instant', text: 'Finishing move that increases melee attack speed by 20%. Lasts longer per combo point:\n1 point: 9 sec\n2 points: 12 sec\n3 points: 15 sec\n4 points: 18 sec\n5 points: 21 sec' },
     verified: false,
@@ -169,6 +169,12 @@ const BASE: Ability[] = [
     cost: 0, cooldown: 300, onGcd: true, breaksStealth: false,
     auras: [{ id: 'evasion', name: 'Evasion', target: 'self', category: 'buff', duration: 15 }],
     tooltip: { range: 'Self', castTime: 'Instant', text: 'The rogue\'s dodge chance will increase by 50% for 15 sec.' },
+    verified: false,
+  },
+  {
+    id: 'stealth', name: 'Stealth', icon: 'ability_stealth', category: 'utility',
+    cost: 0, cooldown: 10, onGcd: false, breaksStealth: false, entersStealth: true, requiresOutOfCombat: true,
+    tooltip: { range: 'Self', castTime: 'Instant', text: 'Allows the rogue to sneak around, but reduces your speed by 30%. Lasts until cancelled.' },
     verified: false,
   },
   {

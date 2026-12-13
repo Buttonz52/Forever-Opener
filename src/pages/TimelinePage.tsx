@@ -110,7 +110,7 @@ export function TimelinePage({ app, resolved }: { app: App; resolved: ResolvedCo
                 <dl>
                   <dt>Placed at</dt><dd>{fmt(sel.requestedAt)}</dd>
                   <dt>Casts at</dt><dd>{fmt(sel.at)}{!sel.invalid && sel.delay > 0 && ` (waited ${fmt(sel.delay)}: ${sel.delayReasons.join(', ')})`}</dd>
-                  <dt>Energy</dt><dd>{Math.round(sel.energyBefore)} → {Math.round(sel.energyAfter)}</dd>
+                  <dt>Energy</dt><dd>{Math.round(sel.energyBefore)} → {Math.round(sel.energyAfter)}{sel.poised && ' (Poised −10)'}</dd>
                   <dt>Combo points</dt><dd>{sel.cpBefore} → {sel.cpAfter}{sel.cpSpent > 0 && ` (spent ${sel.cpSpent})`}</dd>
                 </dl>
                 {sel.invalid && <p className="bad-text">{sel.invalid}</p>}

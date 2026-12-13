@@ -122,7 +122,15 @@ export function useTimeline(app: App, resolved: ResolvedConfig) {
       sim.auras
         .filter((a) => a.brokenBy)
         .map((a) => ({ kind: 'late' as const, text: `${a.name} from ${fmt(a.start)} is broken by ${a.brokenBy} at ${fmt(a.end)}.` })),
-    );
+      sim.auras
+        .filter((a) => a.dr)
+        .map((a) =>
+          a.dr === 3
+            ? { kind: 'bad' as const, text: `${a.name} at ${fmt(a.start)}: the target is immune (diminishing returns). Wait 20 s after the last one ends.` }
+            : { kind: 'late' as const, text: `${a.name} at ${fmt(a.start)} is diminished to ${a.dr === 1 ? 'half' : 'a quarter'} duration (${((a.end - a.start) / 10).toFixed(1)}s) — within 20 s of the last one ending.` },
+        ),
+    )
+    .sort((x, y) => (x.kind === y.kind ? 0 : x.kind === 'bad' ? -1 : 1));
 
   const sel = sim.casts.find((c) => c.uid === selected);
   const selAb = sel && resolved.abilities[sel.abilityId];

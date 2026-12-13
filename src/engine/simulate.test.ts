@@ -387,3 +387,57 @@ describe('bleed ticks and breakable crowd control', () => {
     expect(aura(r, 'blind').end).toBe(110);
   });
 });
+
+describe('diminishing returns', () => {
+  const list = (r: ReturnType<typeof simulate>, id: string) => r.auras.filter((a) => a.auraId === id);
+  const len = (a: { start: number; end: number }) => (a.end - a.start) / 10;
+
+  it('Cheap Shot: 4 s, then 2 s, then 1 s, then immune', () => {
+    // Stealth taken out so Cheap Shot can be repeated freely
+    const rc = fast();
+    rc.abilities = { ...rc.abilities, 'cheap-shot': { ...rc.abilities['cheap-shot'], requiresStealth: false } };
+    const r = simulate([p('cheap-shot', 0), p('cheap-shot', 5), p('cheap-shot', 8), p('cheap-shot', 10)], rc);
+    const cs = list(r, 'cheap-shot');
+    expect(cs.map(len)).toEqual([4, 2, 1, 0]);
+    expect(cs.map((a) => a.dr ?? 0)).toEqual([0, 1, 2, 3]);
+  });
+
+  it('the DR resets 20 s after the last one ends', () => {
+    const rc = fast({ talents: { preparation: 1 } });
+    // Cheap Shot 0–4 s; second at 23.9 s is still diminished, at 24 s it is full again
+    const early = simulate([p('cheap-shot', 0), p('vanish', 23.9), p('cheap-shot', 23.9)], rc);
+    expect(len(list(early, 'cheap-shot')[1])).toBe(2);
+    const later = simulate([p('cheap-shot', 0), p('preparation', 1), p('vanish', 24), p('cheap-shot', 24)], rc);
+    expect(len(list(later, 'cheap-shot')[1])).toBe(4);
+  });
+
+  it('Cheap Shot and Kidney Shot do not share DR; Kidney Shot does with itself', () => {
+    const r = simulate([p('cheap-shot', 0), p('kidney-shot', 1), p('sinister-strike', 2), p('preparation', 3), p('kidney-shot', 4)],
+      fast({ talents: { preparation: 1 } }));
+    const ks = list(r, 'kidney-shot');
+    expect(ks[0].dr).toBeUndefined(); // full, despite Cheap Shot
+    expect(ks[1].dr).toBe(1);
+  });
+
+  it('Gouge and Sap share the incapacitate DR', () => {
+    const r = simulate([p('sap', 0), p('cheap-shot', 1), p('gouge', 6)], fast());
+    const g = list(r, 'gouge')[0];
+    expect(g.dr).toBe(1);
+    expect(len(g)).toBe(2);
+  });
+
+  it('Blind only diminishes Blind', () => {
+    const r = simulate([p('cheap-shot', 0), p('gouge', 1), p('blind', 6), p('preparation', 7), p('blind', 8)], fast({ talents: { preparation: 1 } }));
+    const b = list(r, 'blind');
+    expect(b[0].dr).toBeUndefined(); // Gouge does not diminish Blind
+    expect(b[1].dr).toBe(1);
+  });
+
+  it('a broken effect starts its 20 s reset when it breaks', () => {
+    // Gouge at 1 s broken by Sinister Strike at 2 s; Gouge again at 22 s is full
+    const r = simulate([p('cheap-shot', 0), p('gouge', 1), p('sinister-strike', 2), p('preparation', 3), p('gouge', 22)], fast({ talents: { preparation: 1 } }));
+    const g = list(r, 'gouge');
+    expect(g[0].end).toBe(20);
+    expect(g[1].dr).toBeUndefined();
+  });
+});

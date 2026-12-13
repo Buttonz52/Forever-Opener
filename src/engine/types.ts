@@ -33,6 +33,8 @@ export interface AuraSpec {
   tickEvery?: number;
   /** Sap, Gouge, Blind: any damage ends it. */
   breaksOnDamage?: boolean;
+  /** Diminishing-returns category: repeats within 20 s of the last one ending last ½, then ¼, then not at all. */
+  drCategory?: string;
 }
 
 export type AbilityCategory = 'opener' | 'builder' | 'finisher' | 'utility' | 'cooldown' | 'racial';
@@ -141,6 +143,8 @@ export interface AuraInstance {
   ticks?: number[];
   /** What ended a breaks-on-damage effect early. */
   brokenBy?: string;
+  /** Diminishing returns step when applied: 0 full, 1 half, 2 quarter, 3 immune. */
+  dr?: number;
 }
 
 export interface SimResult {

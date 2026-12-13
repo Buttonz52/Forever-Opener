@@ -34,6 +34,9 @@ interface Props {
 const MIN_SPAN = 30;
 const LONG_PRESS_MS = 350;
 
+/** Diminishing-returns steps as shown on bars. */
+export const DR_LABEL = ['', '½ DR', '¼ DR', 'immune'];
+
 const AURA_COLOR: Record<AuraInstance['category'], [string, string]> = {
   stun: ['#4a2420', '#e0624f'],
   incapacitate: ['#3a2350', '#b79cff'],
@@ -178,7 +181,7 @@ export function Timeline(props: Props) {
     return bars;
   }, [sim, resolved]);
   const selfAuras = pack([...stealthBars, ...sim.auras.filter((a) => a.target === 'self')], (a) => a.start, (a) => a.end);
-  const targetAuras = pack(sim.auras.filter((a) => a.target === 'target'), (a) => a.start, (a) => a.end);
+  const targetAuras = pack(sim.auras.filter((a) => a.target === 'target' && a.end > a.start), (a) => a.start, (a) => a.end);
   const selfRows = Math.max(1, ...selfAuras.map((x) => x.row + 1));
   const targetRows = Math.max(1, ...targetAuras.map((x) => x.row + 1));
 
@@ -416,7 +419,7 @@ function AuraLane({ packed, rows, pct, w, playhead }: { packed: { item: AuraInst
         return (
           <div key={a.key} className={`aura ${active ? 'active' : ''}`} style={{ left: pct(a.start), width: w(a.end - a.start), top: 3 + row * 24, background: bg, borderColor: border }} title={`${a.name}: ${(a.start / 10).toFixed(1)}s → ${(a.end / 10).toFixed(1)}s${a.brokenBy ? ` (broken by ${a.brokenBy})` : ''}${a.ticks?.length ? ` · ticks at ${a.ticks.map((k) => (k / 10).toFixed(0) + 's').join(', ')}` : ''}`}>
             {a.ticks?.map((k) => <i key={k} className="tick" style={{ left: `${((k - a.start) / Math.max(1, a.end - a.start)) * 100}%` }} />)}
-            {a.name} · {((a.end - a.start) / 10).toFixed(1)}s{a.brokenBy && ` · broken by ${a.brokenBy}`}
+            {a.name} · {((a.end - a.start) / 10).toFixed(1)}s{a.dr ? ` · ${DR_LABEL[a.dr]}` : ''}{a.brokenBy && ` · broken by ${a.brokenBy}`}
           </div>
         );
       })}

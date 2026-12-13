@@ -1,3 +1,4 @@
+import { DR_LABEL } from './Timeline';
 import type { SimResult } from '../engine/types';
 import { RACE_BY_ID } from '../data/races';
 
@@ -13,7 +14,7 @@ export function UnitFrames({ sim, playhead, race }: { sim: SimResult; playhead: 
   const list = (target: 'self' | 'target') =>
     active
       .filter((a) => a.target === target)
-      .map((a) => `${a.name} ${((a.end - playhead) / 10).toFixed(1)}s`)
+      .map((a) => `${a.name}${a.dr ? ` (${DR_LABEL[a.dr]})` : ""} ${((a.end - playhead) / 10).toFixed(1)}s`)
       .join(' · ') || '—';
 
   return (

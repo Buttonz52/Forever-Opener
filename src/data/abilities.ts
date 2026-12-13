@@ -12,7 +12,7 @@ const BASE: Ability[] = [
   {
     id: 'cheap-shot', name: 'Cheap Shot', icon: 'ability_cheapshot', category: 'opener',
     cost: 60, cooldown: 0, onGcd: true, comboPoints: 2, requiresStealth: true,
-    auras: [{ id: 'cheap-shot', name: 'Cheap Shot', target: 'target', category: 'stun', duration: 4 }],
+    auras: [{ id: 'cheap-shot', name: 'Cheap Shot', target: 'target', category: 'stun', duration: 4, drCategory: 'stun' }],
     tooltip: { range: 'Melee Range', castTime: 'Instant', text: 'Requires Stealth. Stuns the target for 4 sec. Awards 2 combo points.' },
     verified: false,
   },
@@ -32,7 +32,7 @@ const BASE: Ability[] = [
   {
     id: 'sap', name: 'Sap', icon: 'ability_sap', category: 'opener',
     cost: 65, cooldown: 0, onGcd: true, requiresStealth: true, breaksStealth: false,
-    auras: [{ id: 'sap', name: 'Sap', target: 'target', category: 'incapacitate', duration: 45, breaksOnDamage: true, note: 'Breaks on damage' }],
+    auras: [{ id: 'sap', name: 'Sap', target: 'target', category: 'incapacitate', duration: 45, breaksOnDamage: true, drCategory: 'incapacitate', note: 'Breaks on damage' }],
     tooltip: { range: '10 yd range', castTime: 'Instant', text: 'Requires Stealth. Incapacitates the target for up to 45 sec. Must be out of combat. Any damage caused will revive the target.' },
     verified: false,
   },
@@ -82,7 +82,7 @@ const BASE: Ability[] = [
   {
     id: 'gouge', name: 'Gouge', icon: 'ability_gouge', category: 'builder',
     cost: 45, cooldown: 10, onGcd: true, comboPoints: 1,
-    auras: [{ id: 'gouge', name: 'Gouge', target: 'target', category: 'incapacitate', duration: 4, breaksOnDamage: true, note: 'Breaks on damage' }],
+    auras: [{ id: 'gouge', name: 'Gouge', target: 'target', category: 'incapacitate', duration: 4, breaksOnDamage: true, drCategory: 'incapacitate', note: 'Breaks on damage' }],
     tooltip: { range: 'Melee Range', castTime: 'Instant', text: 'Causes damage, incapacitating the opponent for 4 sec. Any damage caused will revive the target. Awards 1 combo point.' },
     verified: false,
   },
@@ -98,7 +98,7 @@ const BASE: Ability[] = [
   {
     id: 'kidney-shot', name: 'Kidney Shot', icon: 'ability_rogue_kidneyshot', category: 'finisher',
     cost: 25, cooldown: 20, onGcd: true, finisher: true,
-    auras: [{ id: 'kidney-shot', name: 'Kidney Shot', target: 'target', category: 'stun', duration: 2, perComboPoint: 1 }],
+    auras: [{ id: 'kidney-shot', name: 'Kidney Shot', target: 'target', category: 'stun', duration: 2, perComboPoint: 1, drCategory: 'kidney-shot' }],
     tooltip: { range: 'Melee Range', castTime: 'Instant', text: 'Finishing move that stuns the target. Lasts longer per combo point:\n1 point: 2 sec\n2 points: 3 sec\n3 points: 4 sec\n4 points: 5 sec\n5 points: 6 sec' },
     verified: false,
   },
@@ -147,7 +147,7 @@ const BASE: Ability[] = [
   {
     id: 'blind', name: 'Blind', icon: 'spell_shadow_mindsteal', category: 'utility',
     cost: 30, cooldown: 300, onGcd: true,
-    auras: [{ id: 'blind', name: 'Blind', target: 'target', category: 'incapacitate', duration: 10, breaksOnDamage: true, note: 'Breaks on damage' }],
+    auras: [{ id: 'blind', name: 'Blind', target: 'target', category: 'incapacitate', duration: 10, breaksOnDamage: true, drCategory: 'blind', note: 'Breaks on damage' }],
     tooltip: { range: '10 yd range', castTime: 'Instant', text: 'Blinds the target, causing it to wander disoriented for up to 10 sec. Any damage caused will remove the effect.' },
     verified: false,
   },

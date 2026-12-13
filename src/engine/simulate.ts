@@ -9,6 +9,10 @@ export const MAX_COMBO_POINTS = 5;
 export const COMBAT_DROP_DS = 60;
 /** Poised: out of combat at max energy, your next ability costs this much less. */
 export const POISED_DISCOUNT = 10;
+/** Diminishing returns reset this long after the last effect in the category ends. */
+export const DR_RESET_DS = 200;
+/** Duration multiplier per DR step: full, half, quarter, immune. */
+export const DR_MULT = [1, 0.5, 0.25, 0];
 /** Stealth's cooldown starts when stealth breaks. */
 const STEALTH_ID = 'stealth';
 
@@ -67,6 +71,44 @@ export function simulate(plan: PlanItem[], rc: ResolvedConfig, opts: SimOptions 
    * In combat: within 6 s of a hostile action, unless you Vanished since.
    * Ticking bleeds do not keep you in combat.
    */
+  /**
+   * Bleed ticks (first one a full interval after it lands), then damage breaks Sap, Gouge and Blind.
+   * Safe to run again as more casts happen: it only ever shortens effects.
+   */
+  const applyBreaks = () => {
+    const all = [...hits];
+    for (const a of auras) {
+      const every = specOf(a)?.tickEvery;
+      if (!every) continue;
+      const step = Math.round(every * 10);
+      a.ticks = [];
+      for (let k = a.start + step; k <= a.end; k += step) a.ticks.push(k);
+      for (const k of a.ticks) all.push({ at: k, order: Infinity, by: `${a.name} tick` });
+    }
+    all.sort((x, y) => x.at - y.at || x.order - y.order);
+    for (const a of auras) {
+      if (!specOf(a)?.breaksOnDamage) continue;
+      const mine = auraOrder.get(a) ?? 0;
+      const hit = all.find((h) => h.at < a.end && (h.at > a.start || (h.at === a.start && h.order > mine)));
+      if (hit) {
+        a.end = hit.at;
+        a.brokenBy = hit.by;
+      }
+    }
+  };
+  /** DR step for an effect in this category landing at `tick`, from the earlier ones. */
+  const drStep = (cat: string, tick: number) => {
+    applyBreaks(); // earlier effects may have been cut short by damage, which starts their reset sooner
+    let step = -1;
+    let lastEnd = -Infinity;
+    for (const a of auras) {
+      if (a.target !== 'target' || specOf(a)?.drCategory !== cat) continue;
+      step = a.start >= lastEnd + DR_RESET_DS ? 0 : Math.min(3, step + 1);
+      lastEnd = Math.max(lastEnd, a.end);
+    }
+    return tick >= lastEnd + DR_RESET_DS ? 0 : Math.min(3, step + 1);
+  };
+
   const inCombatAt = (tick: number) =>
     hostile.some((h) => tick >= h && tick < h + COMBAT_DROP_DS && !dropped.some((v) => v >= h && v <= tick));
 
@@ -209,13 +251,14 @@ export function simulate(plan: PlanItem[], rc: ResolvedConfig, opts: SimOptions 
     if (ab.dealsDamage) hits.push({ at: t, order: casts.length, by: ab.name });
 
     for (const spec of ab.auras ?? []) {
-      const dur = Math.round(auraDuration(spec, cpSpent) * 10);
+      const dr = spec.target === 'target' && spec.drCategory ? drStep(spec.drCategory, at) : undefined;
+      const dur = Math.round(auraDuration(spec, cpSpent) * 10 * DR_MULT[dr ?? 0]);
       for (const a of auras) {
         if (a.auraId === spec.id && a.target === spec.target && a.end > at) a.end = at; // refresh
       }
       const inst: AuraInstance = {
         key: `${item.uid}:${spec.id}`, auraId: spec.id, name: spec.name, target: spec.target, category: spec.category,
-        start: at, end: at + dur, sourceUid: item.uid, sourceAbility: ab.id,
+        start: at, end: at + dur, sourceUid: item.uid, sourceAbility: ab.id, ...(dr ? { dr } : {}),
       };
       auras.push(inst);
       auraOrder.set(inst, casts.length);
@@ -248,25 +291,7 @@ export function simulate(plan: PlanItem[], rc: ResolvedConfig, opts: SimOptions 
   const length = Math.max(minLength, lastCast + tail);
   advanceTo(length);
 
-  // Bleed ticks (first one a full interval after it lands), then damage breaks Sap, Gouge and Blind.
-  for (const a of auras) {
-    const every = specOf(a)?.tickEvery;
-    if (!every) continue;
-    const step = Math.round(every * 10);
-    a.ticks = [];
-    for (let k = a.start + step; k <= a.end; k += step) a.ticks.push(k);
-    for (const k of a.ticks) hits.push({ at: k, order: Infinity, by: `${a.name} tick` });
-  }
-  hits.sort((x, y) => x.at - y.at || x.order - y.order);
-  for (const a of auras) {
-    if (!specOf(a)?.breaksOnDamage) continue;
-    const mine = auraOrder.get(a) ?? 0;
-    const hit = hits.find((h) => h.at < a.end && (h.at > a.start || (h.at === a.start && h.order > mine)));
-    if (hit) {
-      a.end = hit.at;
-      a.brokenBy = hit.by;
-    }
-  }
+  applyBreaks();
 
   const combat: boolean[] = [];
   const poisedUp: boolean[] = [];

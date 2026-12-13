@@ -20,16 +20,25 @@ export function parseTalentImport(input: string): ImportResult {
   const trimmed = input.trim();
   if (!trimmed) throw new Error('Paste a talent calculator link or code.');
 
-  const re = /^([a-z]*)([0-9]+(?:-[0-9]*){0,2}|-[0-9-]*)((?:_[a-z0-9]+)*)(?:\/([A-Za-z0-9]+))?\/?$/i;
+  const re = /^()([0-9]+(?:-[0-9]*){0,2}|-[0-9-]*)((?:_[a-z0-9]+)*)(?:\/([A-Za-z0-9]+))?\/?$/i;
   let rest = trimmed;
   const link = trimmed.match(/talent-calc\/rogue\/(.+?)(?:[?#].*)?$/i);
   if (link) rest = link[1];
   else if (/^https?:/i.test(trimmed)) throw new Error('That link is not a rogue talent calculator link (expected …/talent-calc/rogue/<code>).');
 
+  // Wowhead puts a version tag in front ("vgakgd"). All its letters belong to it, and if there are fewer
+  // letters than the current tag is long, the tag carries on through digits so a future tag like "vgakg2"
+  // isn't read as talent ranks.
+  let prefix: string | undefined;
+  const letters = rest.match(/^[a-z]+/i)?.[0] ?? '';
+  if (letters) {
+    prefix = letters.length >= HASH_VERSION.length ? letters : rest.match(new RegExp(`^[a-z0-9]{1,${HASH_VERSION.length}}`, 'i'))![0];
+    rest = rest.slice(prefix.length);
+  }
   const m = rest.match(re);
   if (!m) throw new Error(`Unrecognised talent code "${rest}". Expected digits separated by "-".`);
   const code = m[2];
-  const meta = { prefix: m[1] || undefined, options: m[3] || undefined, extra: m[4] || undefined };
+  const meta = { prefix, options: m[3] || undefined, extra: m[4] || undefined };
 
   const parts = code.split('-');
   const talents: Record<string, number> = {};

@@ -166,9 +166,11 @@ export function Timeline(props: Props) {
     return previewDrop(props.plan, resolved, drag.abilityId, hoverT, drag.kind === 'move' ? drag.uid : undefined);
   }, [drag, hoverT, props.plan, resolved]);
 
-  const onGcd = (c: CastResult) => resolved.abilities[c.abilityId]?.onGcd !== false;
-  const gcdCasts = sim.casts.filter((c) => onGcd(c));
-  const offCasts = pack(sim.casts.filter((c) => !onGcd(c)), (c) => c.at, (c) => c.at + 8);
+  const gcdCasts = useMemo(() => sim.casts.filter((c) => resolved.abilities[c.abilityId]?.onGcd !== false), [sim, resolved]);
+  const offCasts = useMemo(
+    () => pack(sim.casts.filter((c) => resolved.abilities[c.abilityId]?.onGcd === false), (c) => c.at, (c) => c.at + 8),
+    [sim, resolved],
+  );
   const offRows = Math.max(1, ...offCasts.map((x) => x.row + 1));
   // Stealth periods shown as a bar in the Buffs lane: from the start, and after Vanish or Shadowmeld-like casts.
   // Combat and Poised (out of combat at max energy) are shown the same way.
@@ -193,8 +195,8 @@ export function Timeline(props: Props) {
     runs((t) => !!sim.poised[t], (start, end) => ({ key: `poised${start}`, auraId: 'poised', name: `Poised · next ability −${resolved.poisedDiscount} energy`, target: 'self', category: 'buff', start, end, sourceUid: '', sourceAbility: '' }));
     return bars;
   }, [sim, resolved]);
-  const selfAuras = pack([...stealthBars, ...sim.auras.filter((a) => a.target === 'self')], (a) => a.start, (a) => a.end);
-  const targetAuras = pack(sim.auras.filter((a) => a.target === 'target' && a.end > a.start), (a) => a.start, (a) => a.end);
+  const selfAuras = useMemo(() => pack([...stealthBars, ...sim.auras.filter((a) => a.target === 'self')], (a) => a.start, (a) => a.end), [stealthBars, sim]);
+  const targetAuras = useMemo(() => pack(sim.auras.filter((a) => a.target === 'target' && a.end > a.start), (a) => a.start, (a) => a.end), [sim]);
   const selfRows = Math.max(1, ...selfAuras.map((x) => x.row + 1));
   const targetRows = Math.max(1, ...targetAuras.map((x) => x.row + 1));
 
@@ -413,6 +415,11 @@ function CastBlock({ c, style, off, resolved, selected, onSelect, setDrag, onRem
         else onSelect(c.uid);
       }}
       onDoubleClick={() => onRemove(c.uid)}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!touch) onRemove(c.uid);
+      }}
       onKeyDown={(e) => {
         if (e.key === 'Delete' || e.key === 'Backspace') onRemove(c.uid);
       }}

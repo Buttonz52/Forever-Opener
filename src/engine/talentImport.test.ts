@@ -20,6 +20,13 @@ describe('talent import', () => {
     expect(r.warnings.join(' ')).toMatch(/different version/);
   });
 
+  it('reads a version tag that contains digits as a tag, not as ranks', () => {
+    const r = parseTalentImport('https://www.wowhead.com/forever/talent-calc/rogue/vgakg20053');
+    expect(r.meta.prefix).toBe('vgakg2');
+    expect(r.warnings.join(' ')).toMatch(/different version/);
+    expect(r.points[0]).toBe(8);
+  });
+
   it('accepts a bare code with trailing trees omitted', () => {
     const r = parseTalentImport('0000000000001');
     expect(r.points).toEqual([1, 0, 0]);

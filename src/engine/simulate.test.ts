@@ -508,3 +508,19 @@ describe('Cold Blood', () => {
     expect(cb.end).toBe(30); // Kidney Shot doesn't use it; Sinister Strike at 3 s does
   });
 });
+
+describe('combat and Vanish in the same instant', () => {
+  it('an attack placed right after a Vanish still puts you in combat', () => {
+    const r = simulate([p('sinister-strike', 0), p('vanish', 2), p('cheap-shot', 2)], fast());
+    expect(r.casts[2].at).toBe(20);
+    expect(r.combat[20]).toBe(true);
+    expect(r.combat[25]).toBe(true);
+    expect(r.combat[80]).toBe(false); // 6 s after the Cheap Shot
+  });
+
+  it('Vanish alone takes you out of combat', () => {
+    const r = simulate([p('sinister-strike', 0), p('vanish', 2)], fast());
+    expect(r.combat[19]).toBe(true);
+    expect(r.combat[20]).toBe(false);
+  });
+});

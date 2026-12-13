@@ -55,20 +55,21 @@ export function useTimeline(app: App, resolved: ResolvedConfig) {
 
   // playback
   const raf = useRef(0);
+  const playheadRef = useRef(playhead);
+  playheadRef.current = playhead;
   useEffect(() => {
     if (!playing) return;
     let last = performance.now();
+    let pos = playheadRef.current;
     const tick = (now: number) => {
-      const dt = (now - last) / 100; // ms → ds
+      pos += ((now - last) / 100) * speed; // ms → ds
       last = now;
-      setPlayhead((p) => {
-        const n = p + dt * speed;
-        if (n >= sim.length) {
-          setPlaying(false);
-          return sim.length;
-        }
-        return n;
-      });
+      if (pos >= sim.length) {
+        setPlayhead(sim.length);
+        setPlaying(false);
+        return;
+      }
+      setPlayhead(pos);
       raf.current = requestAnimationFrame(tick);
     };
     raf.current = requestAnimationFrame(tick);
@@ -79,7 +80,7 @@ export function useTimeline(app: App, resolved: ResolvedConfig) {
   useEffect(() => {
     if (playing && (playhead > view.end || playhead < view.start)) {
       const s = view.end - view.start;
-      const start = Math.min(playhead, sim.length - s);
+      const start = Math.max(0, Math.min(playhead, sim.length - s));
       setView({ start, end: start + s });
     }
   }, [playhead, playing, view, sim.length]);
@@ -125,7 +126,7 @@ export function useTimeline(app: App, resolved: ResolvedConfig) {
     report(next, uid);
   };
 
-  const problems = sim.casts
+  const problems = useMemo(() => sim.casts
     .map((c) => {
       const ab = resolved.abilities[c.abilityId];
       return ab ? describe(c, ab.name, ab.cost) : null;
@@ -143,7 +144,7 @@ export function useTimeline(app: App, resolved: ResolvedConfig) {
             : { kind: 'late' as const, text: `${a.name} at ${fmt(a.start)} is diminished to ${a.dr === 1 ? 'half' : 'a quarter'} duration (${((a.end - a.start) / 10).toFixed(1)}s) — within 20 s of the last one ending.` },
         ),
     )
-    .sort((x, y) => (x.kind === y.kind ? 0 : x.kind === 'bad' ? -1 : 1));
+    .sort((x, y) => (x.kind === y.kind ? 0 : x.kind === 'bad' ? -1 : 1)), [sim, resolved]);
 
   const sel = sim.casts.find((c) => c.uid === selected);
   const selAb = sel && resolved.abilities[sel.abilityId];

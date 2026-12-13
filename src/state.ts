@@ -44,6 +44,9 @@ const initial: AppState = { opener: EXAMPLE, config: DEFAULT_CONFIG, saved: [], 
 function fromHash(): Partial<AppState> | null {
   const m = location.hash.match(/[#&]share=([^&]+)/);
   if (!m) return null;
+  // Use a share link once: take it out of the address so a reload keeps your own edits.
+  const rest = location.hash.replace(/[#&]share=[^&]*/, '').replace(/^#?&/, '#');
+  history.replaceState(history.state, '', `${location.pathname}${location.search}${rest === '#' ? '' : rest}`);
   try {
     const data = JSON.parse(decodeURIComponent(escape(atob(m[1])))) as { o: Opener; c: PlayerConfig };
     return { opener: data.o, config: cleanConfig(data.c) };
@@ -56,6 +59,9 @@ export function shareUrl(state: AppState): string {
   const payload = btoa(unescape(encodeURIComponent(JSON.stringify({ o: state.opener, c: state.config }))));
   return `${location.origin}${location.pathname}#/timeline&share=${payload}`;
 }
+
+/** Read once when the app loads (not per render, and safe under StrictMode's double calls). */
+const SHARED = typeof location === 'undefined' ? null : fromHash();
 
 function load(): AppState {
   let stored: AppState = initial;
@@ -73,8 +79,7 @@ function load(): AppState {
   } catch {
     /* ignore corrupt storage */
   }
-  const shared = fromHash();
-  return shared ? { ...stored, ...shared } : stored;
+  return SHARED ? { ...stored, ...SHARED } : stored;
 }
 
 export function useAppState() {

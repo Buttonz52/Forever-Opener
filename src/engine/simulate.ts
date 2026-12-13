@@ -58,9 +58,15 @@ export function simulate(plan: PlanItem[], rc: ResolvedConfig, opts: SimOptions 
   let stealthed = rc.startStealthed;
   let gcdFreeAt = 0;
   const cdReady: Record<string, number> = {};
-  /** Times of every hostile action, and of every Vanish (casts happen in time order). */
-  const hostile: number[] = [];
-  const dropped: number[] = [];
+  /** Every hostile action and every Vanish, with its place in the cast sequence (casts happen in time order). */
+  const hostile: { at: number; order: number }[] = [];
+  const dropped: { at: number; order: number }[] = [];
+  /** Each aura's spec, looked up once when the aura is created. */
+  const specs = new Map<AuraInstance, AuraSpec | undefined>();
+  /** Self auras that change energy regen (Adrenaline Rush). */
+  const regenAuras: AuraInstance[] = [];
+  /** Set when anything that applyBreaks reads has changed since it last ran. */
+  let breaksDirty = false;
   /** Damage on the target: casts that hit, by cast order (bleed ticks are added at the end). */
   const hits: { at: number; order: number; by: string }[] = [];
   const auraOrder = new Map<AuraInstance, number>();
@@ -96,7 +102,11 @@ export function simulate(plan: PlanItem[], rc: ResolvedConfig, opts: SimOptions 
   };
   /** DR step for an effect in this category landing at `tick`, from the earlier ones. */
   const drStep = (cat: string, tick: number) => {
-    applyBreaks(); // earlier effects may have been cut short by damage, which starts their reset sooner
+    // earlier effects may have been cut short by damage, which starts their reset sooner
+    if (breaksDirty) {
+      applyBreaks();
+      breaksDirty = false;
+    }
     let step = -1;
     let lastEnd = -Infinity;
     for (const a of auras) {
@@ -107,17 +117,15 @@ export function simulate(plan: PlanItem[], rc: ResolvedConfig, opts: SimOptions 
     return tick >= lastEnd + DR_RESET_DS ? 0 : Math.min(3, step + 1);
   };
 
-  const inCombatAt = (tick: number) =>
-    hostile.some((h) => tick >= h && tick < h + COMBAT_DROP_DS && !dropped.some((v) => v >= h && v <= tick));
+  /** Hostile actions still keeping you in combat at `tick`: not yet expired, and no Vanish cast after them. */
+  const combatSources = (tick: number) =>
+    hostile.filter((h) => tick >= h.at && tick < h.at + COMBAT_DROP_DS && !dropped.some((v) => v.order > h.order && v.at <= tick));
+  const inCombatAt = (tick: number) => combatSources(tick).length > 0;
 
-  const specOf = (a: AuraInstance) => rc.abilities[a.sourceAbility]?.auras?.find((s) => s.id === a.auraId);
+  const specOf = (a: AuraInstance) => specs.get(a);
   const regenMultAt = (tick: number) => {
     let m = 1;
-    for (const a of auras) {
-      if (a.target !== 'self' || tick < a.start || tick >= a.end) continue;
-      const spec = specOf(a);
-      if (spec?.regenMultiplier) m *= spec.regenMultiplier;
-    }
+    for (const a of regenAuras) if (tick >= a.start && tick < a.end) m *= specOf(a)!.regenMultiplier!;
     return m;
   };
 
@@ -198,7 +206,7 @@ export function simulate(plan: PlanItem[], rc: ResolvedConfig, opts: SimOptions 
     }
     if (ab.requiresStealth && !stealthed && !stealthBypass(ab, t)) { casts.push(invalid('Requires Stealth — you are not stealthed here', at)); continue; }
     if (ab.requiresOutOfCombat && inCombatAt(t)) {
-      const left = (Math.max(...hostile.map((h) => h + COMBAT_DROP_DS)) - t) / 10;
+      const left = (Math.max(...combatSources(t).map((h) => h.at + COMBAT_DROP_DS)) - t) / 10;
       casts.push(invalid(`Can't use ${ab.name} in combat — you leave combat about ${left.toFixed(1)}s later`, at));
       continue;
     }
@@ -224,6 +232,7 @@ export function simulate(plan: PlanItem[], rc: ResolvedConfig, opts: SimOptions 
     }
 
     // ── Cast ──
+    breaksDirty = true; // this cast can add damage or change when effects end
     const energyBefore = e;
     const cpBefore = cp;
     const poised = poisedFor(ab, t);
@@ -247,8 +256,8 @@ export function simulate(plan: PlanItem[], rc: ResolvedConfig, opts: SimOptions 
     if (ab.entersStealth) stealthed = true;
     else if (ab.breaksStealth !== false) stealthed = false;
     if (wasStealthed && !stealthed) cdReady[STEALTH_ID] = Math.max(cdReady[STEALTH_ID] ?? 0, t + Math.round((rc.abilities[STEALTH_ID]?.cooldown ?? 10) * 10));
-    if (entersCombat(ab)) hostile.push(t);
-    if (ab.leavesCombat) dropped.push(t);
+    if (entersCombat(ab)) hostile.push({ at: t, order: casts.length });
+    if (ab.leavesCombat) dropped.push({ at: t, order: casts.length });
     if (ab.dealsDamage) hits.push({ at: t, order: casts.length, by: ab.name });
 
     for (const spec of ab.auras ?? []) {
@@ -262,7 +271,10 @@ export function simulate(plan: PlanItem[], rc: ResolvedConfig, opts: SimOptions 
         start: at, end: at + dur, sourceUid: item.uid, sourceAbility: ab.id, ...(dr ? { dr } : {}),
       };
       auras.push(inst);
+      specs.set(inst, spec);
+      if (spec.target === 'self' && spec.regenMultiplier) regenAuras.push(inst);
       auraOrder.set(inst, casts.length);
+      breaksDirty = true;
     }
 
     if (ab.comboPointsExpire) {

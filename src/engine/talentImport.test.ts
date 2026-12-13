@@ -2,22 +2,31 @@ import { describe, expect, it } from 'vitest';
 import { exportTalentCode, parseTalentImport } from './talentImport';
 
 describe('talent import', () => {
-  it('parses a full wowhead-style link', () => {
-    const r = parseTalentImport('https://www.wowhead.com/classic/talent-calc/rogue/3053011-0230500-50220201001010101');
-    expect(r.talents['improved-eviscerate']).toBe(3);
-    expect(r.talents['improved-slice-and-dice']).toBe(1);
-    expect(r.talents['improved-sinister-strike']).toBe(2);
-    expect(r.talents['hemorrhage']).toBe(1);
-    expect(r.talents['premeditation']).toBe(1);
+  it('maps a WoW Forever link onto the Forever trees', () => {
+    const r = parseTalentImport('https://www.wowhead.com/forever/talent-calc/rogue/vgakgd00532021201-32-00523303132100115_t0_r95/2CDFejKhhnMrseheT0CDEGJhm1BA');
+    expect(r.points).toEqual([16, 5, 30]);
+    expect(r.warnings).toEqual([]);
+    expect(r.talents).toMatchObject({
+      malice: 5, ruthlessness: 3, 'improved-expose-armor': 2, vigor: 2, 'blood-splatter': 1, lethality: 2, 'cold-blood': 1,
+      'coup-de-grace': 3, 'efficient-strikes': 2,
+      opportunity: 5, 'dirty-deeds': 2, camouflage: 3, 'improved-ambush': 3, initiative: 3, premeditation: 1, 'serrated-blades': 3,
+      elusiveness: 2, 'ghostly-strike': 1, preparation: 1, hemorrhage: 1, 'boot-knife': 5,
+    });
+    expect(r.talents['death-mark']).toBeUndefined();
+  });
+
+  it('warns about a link from another tree version', () => {
+    const r = parseTalentImport('https://www.wowhead.com/forever/talent-calc/rogue/vabcdef0053');
+    expect(r.warnings.join(' ')).toMatch(/different version/);
   });
 
   it('accepts a bare code with trailing trees omitted', () => {
-    const r = parseTalentImport('00000000000001');
+    const r = parseTalentImport('0000000000001');
     expect(r.points).toEqual([1, 0, 0]);
   });
 
   it('round-trips', () => {
-    const code = '3053011-0230500-50220201001010101';
+    const code = '00532021201-32-00523303132100115';
     expect(exportTalentCode(parseTalentImport(code).talents)).toBe(code.replace(/0+(?=-|$)/g, ''));
   });
 

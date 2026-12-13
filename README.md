@@ -13,7 +13,7 @@ Plan rogue PvP opener combos for **World of Warcraft: Forever**.
 - **Advanced:** race, starting energy and whether you start in stealth, plus a breakdown of your max energy. Base max energy (100), regen (10/s) and the global cooldown (1 s) are fixed. Max energy changes only with Gnome (+5) and the Vigor talent (+5 per point), added flat: Gnome with 2 points in Vigor is 115. Checkboxes for non-standard extras (gear, set bonuses…) are planned.
 - **Saving:** name and save openers, talent builds and Advanced settings, then load or delete them later. Saves stay in your browser. A share link carries one opener plus its talents and settings.
 
-> Ability data (costs, cooldowns, combo points, durations, tooltip text, icons) comes from Wowhead's **WoW Forever** tooltip API. To refresh it, run `NODE_USE_ENV_PROXY=1 node scripts/fetch-abilities.mjs`. Talent trees and effects are still **placeholders** (WoW Classic). See [`scripts/README.md`](scripts/README.md).
+> Ability data (costs, cooldowns, combo points, durations, tooltip text, icons) comes from Wowhead's **WoW Forever** tooltip API. To refresh it, run `NODE_USE_ENV_PROXY=1 node scripts/fetch-abilities.mjs`. Talent trees, ranks and text come from the data behind Wowhead's Forever talent calculator (`scripts/fetch-talents.mjs`). See [`scripts/README.md`](scripts/README.md).
 
 ## Develop
 

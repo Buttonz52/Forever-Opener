@@ -64,7 +64,7 @@ export default function App() {
         {page === 'talents' && <TalentsPage app={app} />}
         {page === 'advanced' && <AdvancedPage app={app} resolved={resolved} />}
         <footer className="footer">
-          Ability costs, cooldowns, durations and tooltips come from Wowhead's WoW Forever data. Talent effects are still <strong>placeholders</strong> (WoW Classic) until the Forever talent trees are imported.
+          Ability and talent data (costs, cooldowns, durations, talent trees and tooltips) come from Wowhead's WoW Forever data.
           <div style={{ marginTop: 6 }}>
             <button type="button" className="link-btn" style={{ margin: 0 }} onClick={() => view.setMode('mobile')}>Switch to phone layout</button>
             {view.mode !== 'auto' && (

@@ -1,4 +1,6 @@
 import type { Ability, AuraSpec, Modifier } from './types';
+/** Poised: out of combat at max energy, your next ability costs this much less. */
+export const POISED_BASE = 10;
 import { ABILITIES } from '../data/abilities';
 import { TALENT_BY_ID } from '../data/talents';
 import { RACE_BY_ID } from '../data/races';
@@ -39,6 +41,8 @@ export interface ResolvedConfig {
   modifiers: Modifier[];
   /** The Poised passive (every rogue has it; tests switch it off to isolate other rules). */
   poised?: boolean;
+  /** Energy Poised takes off (10, more with Composure). */
+  poisedDiscount: number;
 }
 
 /** Settings saved on the Advanced page: everything except talents. */
@@ -94,6 +98,9 @@ export function resolveConfig(cfg: PlayerConfig, base: Ability[] = ABILITIES): R
     let cooldown = a.cooldown;
     let cp = a.comboPoints ?? 0;
     let gain = a.energyGain ?? 0;
+    let costMult = 1;
+    let cdMult = 1;
+    let refund = a.refundAtFive ?? 0;
     const extraAuras: AuraSpec[] = [];
     for (const m of mods) {
       if (m.type === 'energyGain' && m.ability === a.id) gain += m.delta;
@@ -101,13 +108,20 @@ export function resolveConfig(cfg: PlayerConfig, base: Ability[] = ABILITIES): R
       if (m.type === 'cost' && m.ability === a.id) cost += m.delta;
       if (m.type === 'cooldown' && m.ability === a.id) cooldown += m.delta;
       if (m.type === 'comboPoints' && m.ability === a.id) cp += m.delta;
+      if (m.type === 'costMultiplier' && m.ability === a.id) costMult *= m.value;
+      if (m.type === 'cooldownMultiplier' && m.ability === a.id) cdMult *= m.value;
+      if (m.type === 'refundAtFive' && m.ability === a.id) refund += m.delta;
     }
+    // percentages round down, after flat changes
+    cost = Math.floor(cost * costMult);
+    cooldown = Math.round(cooldown * cdMult * 10) / 10;
     abilities[a.id] = {
       ...a,
       cost: Math.max(0, cost),
       cooldown: Math.max(0, cooldown),
       comboPoints: cp || undefined,
       energyGain: gain || undefined,
+      refundAtFive: refund || undefined,
       auras: a.auras || extraAuras.length ? [...(a.auras ?? []), ...extraAuras].map((x) => applyAura(x, mods)) : undefined,
     };
   }
@@ -135,6 +149,7 @@ export function resolveConfig(cfg: PlayerConfig, base: Ability[] = ABILITIES): R
     startEnergy: cfg.startingEnergy === 'max' ? maxEnergy : Math.min(maxEnergy, cfg.startingEnergy),
     startStealthed: cfg.startStealthed,
     modifiers: mods,
+    poisedDiscount: POISED_BASE + mods.reduce((n, m) => n + (m.type === 'poisedDiscount' ? m.delta : 0), 0),
   };
 }
 

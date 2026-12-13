@@ -1,0 +1,891 @@
+{
+ "source": "https://nether.wowhead.com/data/talents-classic?dataEnv=16&locale=0",
+ "hashVersion": "vgakgd",
+ "trees": {
+  "assassination": [
+   {
+    "id": "improved-gouge",
+    "name": "Improved Gouge",
+    "maxRank": 3,
+    "row": 0,
+    "col": 0,
+    "icon": "ability_gouge",
+    "spellId": 13741,
+    "requiredPoints": 0,
+    "requires": [],
+    "descriptions": [
+     "Increases the duration of your Gouge ability by 0.5 sec.",
+     "Increases the duration of your Gouge ability by 1 sec.",
+     "Increases the duration of your Gouge ability by 1.5 sec."
+    ]
+   },
+   {
+    "id": "remorseless-attacks",
+    "name": "Remorseless Attacks",
+    "maxRank": 2,
+    "row": 0,
+    "col": 1,
+    "icon": "ability_fiegndead",
+    "spellId": 14144,
+    "requiredPoints": 0,
+    "requires": [],
+    "descriptions": [
+     "After killing a non-trivial enemy, gives you a 20% increased critical strike chance on your next Sinister Strike, Backstab, Ambush, Mutilate, or Ghostly Strike. Lasts 20 sec.",
+     "After killing a non-trivial enemy, gives you a 40% increased critical strike chance on your next Sinister Strike, Backstab, Ambush, Mutilate, or Ghostly Strike. Lasts 20 sec."
+    ]
+   },
+   {
+    "id": "malice",
+    "name": "Malice",
+    "maxRank": 5,
+    "row": 0,
+    "col": 2,
+    "icon": "ability_racial_bloodrage",
+    "spellId": 14138,
+    "requiredPoints": 0,
+    "requires": [],
+    "descriptions": [
+     "Increases your critical strike chance with all attacks and Poisons by 1%.",
+     "Increases your critical strike chance with all attacks and Poisons by 2%.",
+     "Increases your critical strike chance with all attacks and Poisons by 3%.",
+     "Increases your critical strike chance with all attacks and Poisons by 4%.",
+     "Increases your critical strike chance with all attacks and Poisons by 5%."
+    ]
+   },
+   {
+    "id": "ruthlessness",
+    "name": "Ruthlessness",
+    "maxRank": 3,
+    "row": 1,
+    "col": 0,
+    "icon": "ability_druid_disembowel",
+    "spellId": 14156,
+    "requiredPoints": 5,
+    "requires": [],
+    "descriptions": [
+     "Gives your finishing moves a 20% chance to add a Combo Point to your target.",
+     "Gives your finishing moves a 40% chance to add a Combo Point to your target.",
+     "Gives your finishing moves a 60% chance to add a Combo Point to your target."
+    ]
+   },
+   {
+    "id": "improved-expose-armor",
+    "name": "Improved Expose Armor",
+    "maxRank": 2,
+    "row": 1,
+    "col": 1,
+    "icon": "ability_warrior_riposte",
+    "spellId": 14168,
+    "requiredPoints": 5,
+    "requires": [],
+    "descriptions": [
+     "Reduces the Energy cost of your Expose Armor ability by 5, and refunds 1 Combo Point when cast with 5 Combo Points.",
+     "Reduces the Energy cost of your Expose Armor ability by 10, and refunds 2 Combo Points when cast with 5 Combo Points."
+    ]
+   },
+   {
+    "id": "improved-slice-and-dice",
+    "name": "Improved Slice and Dice",
+    "maxRank": 3,
+    "row": 1,
+    "col": 3,
+    "icon": "ability_rogue_slicedice",
+    "spellId": 14165,
+    "requiredPoints": 5,
+    "requires": [],
+    "descriptions": [
+     "Increases the duration of your Slice and Dice ability by 15%.",
+     "Increases the duration of your Slice and Dice ability by 30%.",
+     "Increases the duration of your Slice and Dice ability by 45%."
+    ]
+   },
+   {
+    "id": "vigor",
+    "name": "Vigor",
+    "maxRank": 2,
+    "row": 2,
+    "col": 0,
+    "icon": "spell_nature_earthbindtotem",
+    "spellId": 14983,
+    "requiredPoints": 10,
+    "requires": [],
+    "descriptions": [
+     "Increases your maximum Energy by 5.",
+     "Increases your maximum Energy by 10."
+    ]
+   },
+   {
+    "id": "blood-splatter",
+    "name": "Blood Splatter",
+    "maxRank": 1,
+    "row": 2,
+    "col": 1,
+    "icon": "ability_rogue_rupture",
+    "spellId": 1329256,
+    "requiredPoints": 10,
+    "requires": [],
+    "descriptions": [
+     "Increases the duration of your Rupture ability by 6 sec and your Garrote ability by 9 sec."
+    ]
+   },
+   {
+    "id": "lethality",
+    "name": "Lethality",
+    "maxRank": 2,
+    "row": 2,
+    "col": 2,
+    "icon": "ability_criticalstrike",
+    "spellId": 14128,
+    "requiredPoints": 10,
+    "requires": [
+     {
+      "id": "malice",
+      "rank": 5
+     }
+    ],
+    "descriptions": [
+     "Increases the critical strike damage bonus of your Sinister Strike, Gouge, Backstab, Mutilate, Ghostly Strike, and Hemorrhage abilities by 10%.",
+     "Increases the critical strike damage bonus of your Sinister Strike, Gouge, Backstab, Mutilate, Ghostly Strike, and Hemorrhage abilities by 20%."
+    ]
+   },
+   {
+    "id": "vile-poisons",
+    "name": "Vile Poisons",
+    "maxRank": 5,
+    "row": 3,
+    "col": 0,
+    "icon": "ability_rogue_feigndeath",
+    "spellId": 16513,
+    "requiredPoints": 15,
+    "requires": [],
+    "descriptions": [
+     "Increases the damage dealt by your poisons by 4% and gives your poisons an additional 8% chance to resist dispel effects.",
+     "Increases the damage dealt by your poisons by 8% and gives your poisons an additional 16% chance to resist dispel effects.",
+     "Increases the damage dealt by your poisons by 12% and gives your poisons an additional 24% chance to resist dispel effects.",
+     "Increases the damage dealt by your poisons by 16% and gives your poisons an additional 32% chance to resist dispel effects.",
+     "Increases the damage dealt by your poisons by 20% and gives your poisons an additional 40% chance to resist dispel effects."
+    ]
+   },
+   {
+    "id": "cold-blood",
+    "name": "Cold Blood",
+    "maxRank": 1,
+    "row": 3,
+    "col": 1,
+    "icon": "spell_ice_lament",
+    "spellId": 14177,
+    "requiredPoints": 15,
+    "requires": [],
+    "descriptions": [
+     "When activated, increases the critical strike chance of your next Sinister Strike, Backstab, Ambush, Eviscerate, or Mutilate by 100%."
+    ]
+   },
+   {
+    "id": "improved-poisons",
+    "name": "Improved Poisons",
+    "maxRank": 5,
+    "row": 3,
+    "col": 2,
+    "icon": "ability_poisons",
+    "spellId": 14113,
+    "requiredPoints": 15,
+    "requires": [],
+    "descriptions": [
+     "Increases the chance to apply Poisons to your target by 2%, and gives Poison applications a 10% chance to not consume a charge.",
+     "Increases the chance to apply Poisons to your target by 4%, and gives Poison applications a 20% chance to not consume a charge.",
+     "Increases the chance to apply Poisons to your target by 6%, and gives Poison applications a 30% chance to not consume a charge.",
+     "Increases the chance to apply Poisons to your target by 8%, and gives Poison applications a 40% chance to not consume a charge.",
+     "Increases the chance to apply Poisons to your target by 10%, and gives Poison applications a 50% chance to not consume a charge."
+    ]
+   },
+   {
+    "id": "relentless-strikes",
+    "name": "Relentless Strikes",
+    "maxRank": 5,
+    "row": 4,
+    "col": 0,
+    "icon": "ability_warrior_decisivestrike",
+    "spellId": 14179,
+    "requiredPoints": 20,
+    "requires": [],
+    "descriptions": [
+     "Your finishing moves have a 4% chance per Combo Point to restore 25 Energy.",
+     "Your finishing moves have a 8% chance per Combo Point to restore 25 Energy.",
+     "Your finishing moves have a 12% chance per Combo Point to restore 25 Energy.",
+     "Your finishing moves have a 16% chance per Combo Point to restore 25 Energy.",
+     "Your finishing moves have a 20% chance per Combo Point to restore 25 Energy."
+    ]
+   },
+   {
+    "id": "venom",
+    "name": "Venom",
+    "maxRank": 1,
+    "row": 4,
+    "col": 1,
+    "icon": "inv_sword_31",
+    "spellId": 1329328,
+    "requiredPoints": 20,
+    "requires": [],
+    "descriptions": [
+     "Causes your Shank ability to increase your Poison damage by 30% and your chance to apply Poisons by 20% for 6 sec."
+    ]
+   },
+   {
+    "id": "improved-kidney-shot",
+    "name": "Improved Kidney Shot",
+    "maxRank": 2,
+    "row": 4,
+    "col": 2,
+    "icon": "ability_rogue_kidneyshot",
+    "spellId": 14174,
+    "requiredPoints": 20,
+    "requires": [],
+    "descriptions": [
+     "Enemies Stunned by your Kidney Shot ability take 5% increased damage from your poisons and attacks.",
+     "Enemies Stunned by your Kidney Shot ability take 10% increased damage from your poisons and attacks."
+    ]
+   },
+   {
+    "id": "seal-fate",
+    "name": "Seal Fate",
+    "maxRank": 3,
+    "row": 5,
+    "col": 2,
+    "icon": "spell_shadow_chilltouch",
+    "spellId": 14186,
+    "requiredPoints": 25,
+    "requires": [],
+    "descriptions": [
+     "Your critical strikes from abilities that add Combo Points have a 33% chance to add an additional Combo Point.",
+     "Your critical strikes from abilities that add Combo Points have a 66% chance to add an additional Combo Point.",
+     "Your critical strikes from abilities that add Combo Points have a 100% chance to add an additional Combo Point."
+    ]
+   },
+   {
+    "id": "mutilate",
+    "name": "Mutilate",
+    "maxRank": 1,
+    "row": 6,
+    "col": 1,
+    "icon": "ability_rogue_deadlybrew",
+    "spellId": 399956,
+    "requiredPoints": 30,
+    "requires": [
+     {
+      "id": "venom",
+      "rank": 1
+     }
+    ],
+    "descriptions": [
+     "Instantly attacks with both weapons for 100% weapon damage plus an additional 44 with each weapon. Damage increased by 50% against Poisoned targets. Awards 2 Combo Points."
+    ]
+   }
+  ],
+  "combat": [
+   {
+    "id": "coup-de-grace",
+    "name": "Coup de Grace",
+    "maxRank": 3,
+    "row": 0,
+    "col": 0,
+    "icon": "ability_rogue_eviscerate",
+    "spellId": 14162,
+    "requiredPoints": 0,
+    "requires": [],
+    "descriptions": [
+     "Increases the damage done by your Eviscerate ability by 7%, and the damage and storage rate of your Death Mark ability by 7%.",
+     "Increases the damage done by your Eviscerate ability by 13%, and the damage and storage rate of your Death Mark ability by 13%.",
+     "Increases the damage done by your Eviscerate ability by 20%, and the damage and storage rate of your Death Mark ability by 20%."
+    ]
+   },
+   {
+    "id": "efficient-strikes",
+    "name": "Efficient Strikes",
+    "maxRank": 2,
+    "row": 0,
+    "col": 1,
+    "icon": "spell_shadow_ritualofsacrifice",
+    "spellId": 13732,
+    "requiredPoints": 0,
+    "requires": [],
+    "descriptions": [
+     "Reduces the Energy cost of your Sinister Strike and Hemorrhage abilities by 3.",
+     "Reduces the Energy cost of your Sinister Strike and Hemorrhage abilities by 5."
+    ]
+   },
+   {
+    "id": "lightning-reflexes",
+    "name": "Lightning Reflexes",
+    "maxRank": 5,
+    "row": 0,
+    "col": 2,
+    "icon": "spell_nature_invisibilty",
+    "spellId": 13712,
+    "requiredPoints": 0,
+    "requires": [],
+    "descriptions": [
+     "Increases your Dodge chance by 1%.",
+     "Increases your Dodge chance by 2%.",
+     "Increases your Dodge chance by 3%.",
+     "Increases your Dodge chance by 4%.",
+     "Increases your Dodge chance by 5%."
+    ]
+   },
+   {
+    "id": "puncturing-wounds",
+    "name": "Puncturing Wounds",
+    "maxRank": 3,
+    "row": 1,
+    "col": 0,
+    "icon": "ability_backstab",
+    "spellId": 1224716,
+    "requiredPoints": 5,
+    "requires": [],
+    "descriptions": [
+     "Increases the critical strike chance of your Backstab by 10% and your Mutilate by 5%, and gives Backstab a 15% chance to add an additional Combo Point.",
+     "Increases the critical strike chance of your Backstab by 20% and your Mutilate by 10%, and gives Backstab a 30% chance to add an additional Combo Point.",
+     "Increases the critical strike chance of your Backstab by 30% and your Mutilate by 15%, and gives Backstab a 45% chance to add an additional Combo Point."
+    ]
+   },
+   {
+    "id": "deflection",
+    "name": "Deflection",
+    "maxRank": 3,
+    "row": 1,
+    "col": 1,
+    "icon": "ability_parry",
+    "spellId": 13713,
+    "requiredPoints": 5,
+    "requires": [],
+    "descriptions": [
+     "Increases your Parry chance by 2%.",
+     "Increases your Parry chance by 4%.",
+     "Increases your Parry chance by 6%."
+    ]
+   },
+   {
+    "id": "precision",
+    "name": "Precision",
+    "maxRank": 3,
+    "row": 1,
+    "col": 2,
+    "icon": "ability_marksmanship",
+    "spellId": 13705,
+    "requiredPoints": 5,
+    "requires": [],
+    "descriptions": [
+     "Improves your chance to hit by 1%.",
+     "Improves your chance to hit by 2%.",
+     "Improves your chance to hit by 3%."
+    ]
+   },
+   {
+    "id": "improved-sprint",
+    "name": "Improved Sprint",
+    "maxRank": 2,
+    "row": 1,
+    "col": 3,
+    "icon": "ability_rogue_sprint",
+    "spellId": 13743,
+    "requiredPoints": 5,
+    "requires": [],
+    "descriptions": [
+     "Gives a 50% chance to remove all movement impairing effects when you activate your Sprint ability.",
+     "Gives a 100% chance to remove all movement impairing effects when you activate your Sprint ability."
+    ]
+   },
+   {
+    "id": "endurance",
+    "name": "Endurance",
+    "maxRank": 2,
+    "row": 2,
+    "col": 0,
+    "icon": "spell_shadow_shadowward",
+    "spellId": 13742,
+    "requiredPoints": 10,
+    "requires": [],
+    "descriptions": [
+     "Reduces the cooldown of your Sprint and Evasion abilities by 30%.",
+     "Reduces the cooldown of your Sprint and Evasion abilities by 60%."
+    ]
+   },
+   {
+    "id": "riposte",
+    "name": "Riposte",
+    "maxRank": 1,
+    "row": 2,
+    "col": 1,
+    "icon": "ability_warrior_challange",
+    "spellId": 14251,
+    "requiredPoints": 10,
+    "requires": [
+     {
+      "id": "deflection",
+      "rank": 3
+     }
+    ],
+    "descriptions": [
+     "A strike that becomes active after parrying an opponent's attack. This attack deals 150% weapon damage and disarms the target for 6 sec."
+    ]
+   },
+   {
+    "id": "composure",
+    "name": "Composure",
+    "maxRank": 2,
+    "row": 2,
+    "col": 3,
+    "icon": "ability_rogue_fleetfooted",
+    "spellId": 1329265,
+    "requiredPoints": 10,
+    "requires": [],
+    "descriptions": [
+     "Increases the Energy cost reduction of your Poised ability by 5.",
+     "Increases the Energy cost reduction of your Poised ability by 10."
+    ]
+   },
+   {
+    "id": "improved-kick",
+    "name": "Improved Kick",
+    "maxRank": 2,
+    "row": 3,
+    "col": 0,
+    "icon": "ability_kick",
+    "spellId": 13754,
+    "requiredPoints": 15,
+    "requires": [],
+    "descriptions": [
+     "Gives your Kick ability a 50% chance to Silence the target for 2 sec.",
+     "Gives your Kick ability a 100% chance to Silence the target for 2 sec."
+    ]
+   },
+   {
+    "id": "flawless-execution",
+    "name": "Flawless Execution",
+    "maxRank": 1,
+    "row": 3,
+    "col": 1,
+    "icon": "inv_sword_35",
+    "spellId": 1310711,
+    "requiredPoints": 15,
+    "requires": [],
+    "descriptions": [
+     "Reduces the Energy cost of your Eviscerate ability by 15."
+    ]
+   },
+   {
+    "id": "weapon-expertise",
+    "name": "Weapon Expertise",
+    "maxRank": 2,
+    "row": 3,
+    "col": 2,
+    "icon": "spell_holy_blessingofstrength",
+    "spellId": 30919,
+    "requiredPoints": 15,
+    "requires": [
+     {
+      "id": "precision",
+      "rank": 3
+     }
+    ],
+    "descriptions": [
+     "Reduces the chance for your attacks to be Dodged or Parried by 1%.",
+     "Reduces the chance for your attacks to be Dodged or Parried by 2%."
+    ]
+   },
+   {
+    "id": "aggression",
+    "name": "Aggression",
+    "maxRank": 3,
+    "row": 3,
+    "col": 3,
+    "icon": "ability_racial_avatar",
+    "spellId": 18427,
+    "requiredPoints": 15,
+    "requires": [],
+    "descriptions": [
+     "Increases the damage of your Sinister Strike and Eviscerate abilities by 10%.",
+     "Increases the damage of your Sinister Strike and Eviscerate abilities by 20%.",
+     "Increases the damage of your Sinister Strike and Eviscerate abilities by 30%."
+    ]
+   },
+   {
+    "id": "dual-wield-specialization",
+    "name": "Dual Wield Specialization",
+    "maxRank": 2,
+    "row": 4,
+    "col": 0,
+    "icon": "ability_dualwield",
+    "spellId": 13715,
+    "requiredPoints": 20,
+    "requires": [],
+    "descriptions": [
+     "Increases the damage done by your off-hand weapon by 50%.",
+     "Increases the damage done by your off-hand weapon by 100%."
+    ]
+   },
+   {
+    "id": "blade-flurry",
+    "name": "Blade Flurry",
+    "maxRank": 1,
+    "row": 4,
+    "col": 1,
+    "icon": "ability_warrior_punishingblow",
+    "spellId": 13877,
+    "requiredPoints": 20,
+    "requires": [],
+    "descriptions": [
+     "Increases your melee attack speed by 20% and your melee attacks strike an additional nearby opponent. Lasts 15 sec."
+    ]
+   },
+   {
+    "id": "hack-and-slash",
+    "name": "Hack and Slash",
+    "maxRank": 5,
+    "row": 4,
+    "col": 2,
+    "icon": "inv_sword_27",
+    "spellId": 13960,
+    "requiredPoints": 20,
+    "requires": [],
+    "descriptions": [
+     "Gives your melee weapon attacks a benefit depending on the weapon.\n\nAxe/Sword: Your successful\nmelee attacks have a 1% chance\nto trigger an extra attack on the\ntarget.\n\nDagger/Fist: Increases your\ncritical strike chance by 1%.\n\nMace: Your attacks ignore 3% of\nyour target's armor.",
+     "Gives your melee weapon attacks a benefit depending on the weapon.\n\nAxe/Sword: Your successful\nmelee attacks have a 2% chance\nto trigger an extra attack on the\ntarget.\n\nDagger/Fist: Increases your\ncritical strike chance by 2%.\n\nMace: Your attacks ignore 6% of\nyour target's armor.",
+     "Gives your melee weapon attacks a benefit depending on the weapon.\n\nAxe/Sword: Your successful\nmelee attacks have a 3% chance\nto trigger an extra attack on the\ntarget.\n\nDagger/Fist: Increases your\ncritical strike chance by 3%.\n\nMace: Your attacks ignore 9% of\nyour target's armor.",
+     "Gives your melee weapon attacks a benefit depending on the weapon.\n\nAxe/Sword: Your successful\nmelee attacks have a 4% chance\nto trigger an extra attack on the\ntarget.\n\nDagger/Fist: Increases your\ncritical strike chance by 4%.\n\nMace: Your attacks ignore 12% of\nyour target's armor.",
+     "Gives your melee weapon attacks a benefit depending on the weapon.\n\nAxe/Sword: Your successful\nmelee attacks have a 5% chance\nto trigger an extra attack on the\ntarget.\n\nDagger/Fist: Increases your\ncritical strike chance by 5%.\n\nMace: Your attacks ignore 15% of\nyour target's armor."
+    ]
+   },
+   {
+    "id": "flash-of-steel",
+    "name": "Flash of Steel",
+    "maxRank": 5,
+    "row": 5,
+    "col": 2,
+    "icon": "ability_rogue_restlessblades",
+    "spellId": 1329284,
+    "requiredPoints": 25,
+    "requires": [],
+    "descriptions": [
+     "Increases the Energy generated by your Shank ability by 3 and reduces its cooldown by 0.4 sec.",
+     "Increases the Energy generated by your Shank ability by 6 and reduces its cooldown by 0.8 sec.",
+     "Increases the Energy generated by your Shank ability by 9 and reduces its cooldown by 1.2 sec.",
+     "Increases the Energy generated by your Shank ability by 12 and reduces its cooldown by 1.6 sec.",
+     "Increases the Energy generated by your Shank ability by 15 and reduces its cooldown by 2.0 sec."
+    ]
+   },
+   {
+    "id": "adrenaline-rush",
+    "name": "Adrenaline Rush",
+    "maxRank": 1,
+    "row": 6,
+    "col": 1,
+    "icon": "spell_shadow_shadowworddominate",
+    "spellId": 13750,
+    "requiredPoints": 30,
+    "requires": [
+     {
+      "id": "blade-flurry",
+      "rank": 1
+     }
+    ],
+    "descriptions": [
+     "Increases your Energy regeneration rate by 100% for 15 sec."
+    ]
+   }
+  ],
+  "subtlety": [
+   {
+    "id": "setup",
+    "name": "Setup",
+    "maxRank": 3,
+    "row": 0,
+    "col": 0,
+    "icon": "spell_nature_mirrorimage",
+    "spellId": 13983,
+    "requiredPoints": 0,
+    "requires": [],
+    "descriptions": [
+     "Gives you a 15% chance to add a Combo Point to your target after Dodging their attack or fully resisting one of their spells.",
+     "Gives you a 30% chance to add a Combo Point to your target after Dodging their attack or fully resisting one of their spells.",
+     "Gives you a 45% chance to add a Combo Point to your target after Dodging their attack or fully resisting one of their spells."
+    ]
+   },
+   {
+    "id": "master-of-deception",
+    "name": "Master of Deception",
+    "maxRank": 3,
+    "row": 0,
+    "col": 1,
+    "icon": "spell_shadow_charm",
+    "spellId": 13958,
+    "requiredPoints": 0,
+    "requires": [],
+    "descriptions": [
+     "Reduces the chance enemies have to detect you while in Stealth mode as if you were 1 levels higher.",
+     "Reduces the chance enemies have to detect you while in Stealth mode as if you were 2 levels higher.",
+     "Reduces the chance enemies have to detect you while in Stealth mode as if you were 3 levels higher."
+    ]
+   },
+   {
+    "id": "opportunity",
+    "name": "Opportunity",
+    "maxRank": 5,
+    "row": 0,
+    "col": 2,
+    "icon": "ability_warrior_warcry",
+    "spellId": 14057,
+    "requiredPoints": 0,
+    "requires": [],
+    "descriptions": [
+     "Increases the damage dealt by your Backstab, Garrote, Ambush, and Mutilate abilities by 4%.",
+     "Increases the damage dealt by your Backstab, Garrote, Ambush, and Mutilate abilities by 8%.",
+     "Increases the damage dealt by your Backstab, Garrote, Ambush, and Mutilate abilities by 12%.",
+     "Increases the damage dealt by your Backstab, Garrote, Ambush, and Mutilate abilities by 16%.",
+     "Increases the damage dealt by your Backstab, Garrote, Ambush, and Mutilate abilities by 20%."
+    ]
+   },
+   {
+    "id": "dirty-deeds",
+    "name": "Dirty Deeds",
+    "maxRank": 2,
+    "row": 1,
+    "col": 0,
+    "icon": "spell_shadow_summonsuccubus",
+    "spellId": 14082,
+    "requiredPoints": 5,
+    "requires": [],
+    "descriptions": [
+     "Reduces the Energy cost of your Cheap Shot and Garrote abilities by 10, and your Garrote ability no longer requires you to be behind your target.",
+     "Reduces the Energy cost of your Cheap Shot and Garrote abilities by 20, and your Garrote ability no longer requires you to be behind your target."
+    ]
+   },
+   {
+    "id": "camouflage",
+    "name": "Camouflage",
+    "maxRank": 3,
+    "row": 1,
+    "col": 1,
+    "icon": "ability_stealth",
+    "spellId": 13975,
+    "requiredPoints": 5,
+    "requires": [],
+    "descriptions": [
+     "Reduces your speed penalty from your Stealth ability by 5% and reduces its cooldown by 2 sec.",
+     "Reduces your speed penalty from your Stealth ability by 10% and reduces its cooldown by 4 sec.",
+     "Reduces your speed penalty from your Stealth ability by 15% and reduces its cooldown by 6 sec."
+    ]
+   },
+   {
+    "id": "improved-ambush",
+    "name": "Improved Ambush",
+    "maxRank": 3,
+    "row": 1,
+    "col": 2,
+    "icon": "ability_rogue_ambush",
+    "spellId": 14079,
+    "requiredPoints": 5,
+    "requires": [],
+    "descriptions": [
+     "Increases the critical strike chance of your Ambush ability by 15%.",
+     "Increases the critical strike chance of your Ambush ability by 30%.",
+     "Increases the critical strike chance of your Ambush ability by 45%."
+    ]
+   },
+   {
+    "id": "dirty-tricks",
+    "name": "Dirty Tricks",
+    "maxRank": 2,
+    "row": 1,
+    "col": 3,
+    "icon": "ability_sap",
+    "spellId": 1224782,
+    "requiredPoints": 5,
+    "requires": [],
+    "descriptions": [
+     "Reduces the Energy cost of your Sap and Blind abilities by 25%.",
+     "Reduces the Energy cost of your Sap and Blind abilities by 50%."
+    ]
+   },
+   {
+    "id": "initiative",
+    "name": "Initiative",
+    "maxRank": 3,
+    "row": 2,
+    "col": 0,
+    "icon": "spell_shadow_fumble",
+    "spellId": 13976,
+    "requiredPoints": 10,
+    "requires": [],
+    "descriptions": [
+     "Gives you a 33% chance to add an additional combo point to your target when using your Ambush, Garrote, or Cheap Shot ability.",
+     "Gives you a 67% chance to add an additional combo point to your target when using your Ambush, Garrote, or Cheap Shot ability.",
+     "Gives you a 100% chance to add an additional combo point to your target when using your Ambush, Garrote, or Cheap Shot ability."
+    ]
+   },
+   {
+    "id": "premeditation",
+    "name": "Premeditation",
+    "maxRank": 1,
+    "row": 2,
+    "col": 1,
+    "icon": "spell_shadow_possession",
+    "spellId": 14183,
+    "requiredPoints": 10,
+    "requires": [],
+    "descriptions": [
+     "Adds 2 Combo Points to your target. You must add to or use those combo points within 20 sec or the combo points are lost."
+    ]
+   },
+   {
+    "id": "serrated-blades",
+    "name": "Serrated Blades",
+    "maxRank": 3,
+    "row": 2,
+    "col": 2,
+    "icon": "inv_sword_17",
+    "spellId": 14171,
+    "requiredPoints": 10,
+    "requires": [],
+    "descriptions": [
+     "Causes your attacks to ignore 3% of your target's Armor and increases the damage dealt by your Rupture ability by 10%.",
+     "Causes your attacks to ignore 6% of your target's Armor and increases the damage dealt by your Rupture ability by 20%.",
+     "Causes your attacks to ignore 9% of your target's Armor and increases the damage dealt by your Rupture ability by 30%."
+    ]
+   },
+   {
+    "id": "elusiveness",
+    "name": "Elusiveness",
+    "maxRank": 2,
+    "row": 3,
+    "col": 0,
+    "icon": "spell_magic_lesserinvisibilty",
+    "spellId": 13981,
+    "requiredPoints": 15,
+    "requires": [],
+    "descriptions": [
+     "Reduces the cooldown of your Vanish and Blind abilities by 45 sec.",
+     "Reduces the cooldown of your Vanish and Blind abilities by 90 sec."
+    ]
+   },
+   {
+    "id": "ghostly-strike",
+    "name": "Ghostly Strike",
+    "maxRank": 1,
+    "row": 3,
+    "col": 1,
+    "icon": "spell_shadow_curse",
+    "spellId": 14278,
+    "requiredPoints": 15,
+    "requires": [],
+    "descriptions": [
+     "A strike that deals 125% (180% if a Dagger is equipped in your Main Hand) weapon damage, increases your chance to dodge by 15% for 7 sec, and causes your next Ambush or Garrote cast within 7 sec to not require Stealth. Awards 1 combo point."
+    ]
+   },
+   {
+    "id": "quick-getaway",
+    "name": "Quick Getaway",
+    "maxRank": 2,
+    "row": 3,
+    "col": 3,
+    "icon": "ability_rogue_blackjack",
+    "spellId": 1310728,
+    "requiredPoints": 15,
+    "requires": [
+     {
+      "id": "dirty-tricks",
+      "rank": 2
+     }
+    ],
+    "descriptions": [
+     "Increases the maximum number of targets you may have Sapped by 1, and increases your movement speed by 15% for 3 sec after Sapping a target.",
+     "Increases the maximum number of targets you may have Sapped by 1, and increases your movement speed by 30% for 3 sec after Sapping a target."
+    ]
+   },
+   {
+    "id": "heightened-senses",
+    "name": "Heightened Senses",
+    "maxRank": 2,
+    "row": 4,
+    "col": 0,
+    "icon": "ability_ambush",
+    "spellId": 30894,
+    "requiredPoints": 20,
+    "requires": [],
+    "descriptions": [
+     "Increases your Stealth detection as if you were 1 levels higher and reduces your chance to be hit by spells and ranged attacks by 2%.",
+     "Increases your Stealth detection as if you were 3 levels higher and reduces your chance to be hit by spells and ranged attacks by 4%."
+    ]
+   },
+   {
+    "id": "preparation",
+    "name": "Preparation",
+    "maxRank": 1,
+    "row": 4,
+    "col": 1,
+    "icon": "spell_shadow_antishadow",
+    "spellId": 14185,
+    "requiredPoints": 20,
+    "requires": [],
+    "descriptions": [
+     "When activated, this ability immediately finishes the cooldown on your other Rogue abilities."
+    ]
+   },
+   {
+    "id": "hemorrhage",
+    "name": "Hemorrhage",
+    "maxRank": 1,
+    "row": 4,
+    "col": 2,
+    "icon": "spell_shadow_lifedrain",
+    "spellId": 16511,
+    "requiredPoints": 20,
+    "requires": [
+     {
+      "id": "serrated-blades",
+      "rank": 3
+     }
+    ],
+    "descriptions": [
+     "An instant strike that deals 145% weapon damage (210% if a Dagger is equipped) and causes the target to take 40% increased Rupture and Garrote damage from the Rogue. Lasts 15 sec. Awards 1 Combo Point."
+    ]
+   },
+   {
+    "id": "boot-knife",
+    "name": "Boot Knife",
+    "maxRank": 5,
+    "row": 5,
+    "col": 2,
+    "icon": "inv_sword_32",
+    "spellId": 1329286,
+    "requiredPoints": 25,
+    "requires": [],
+    "descriptions": [
+     "Grants your Shank ability a 20% chance to add 2 Combo Points to the target and cause your next Finishing Move to cost 10 less Energy.",
+     "Grants your Shank ability a 40% chance to add 2 Combo Points to the target and cause your next Finishing Move to cost 10 less Energy.",
+     "Grants your Shank ability a 60% chance to add 2 Combo Points to the target and cause your next Finishing Move to cost 10 less Energy.",
+     "Grants your Shank ability a 80% chance to add 2 Combo Points to the target and cause your next Finishing Move to cost 10 less Energy.",
+     "Grants your Shank ability a 100% chance to add 2 Combo Points to the target and cause your next Finishing Move to cost 10 less Energy."
+    ]
+   },
+   {
+    "id": "death-mark",
+    "name": "Death Mark",
+    "maxRank": 1,
+    "row": 6,
+    "col": 1,
+    "icon": "ability_creature_cursed_02",
+    "spellId": 1316709,
+    "requiredPoints": 30,
+    "requires": [
+     {
+      "id": "preparation",
+      "rank": 1
+     }
+    ],
+    "descriptions": [
+     "Finishing move that marks the target, storing a portion of the damage dealt by your attacks per Combo Point. Garrote and Rupture damage is stored at twice the rate. After 6 sec, the stored damage is dealt, up to a maximum increased by Attack Power and Critical Strike chance:\n1 point : 12% stored, (((63 + 102 + 0.04 * Attack Power) * ($mcrit / 100 + 1)) * 1.5) damage cap\n2 points: 24% stored, (((63 + (204) + 2 * 0.04 * Attack Power) * ($mcrit / 100 + 1)) * 1.5) damage cap\n3 points: 36% stored, (((63 + (306) + 3 * 0.04 * Attack Power) * ($mcrit / 100 + 1)) * 1.5) damage cap\n4 points: 48% stored, (((63 + (408) + 4 * 0.04 * Attack Power) * ($mcrit / 100 + 1)) * 1.5) damage cap\n5 points: 60% stored, (((63 + (510) + 5 * 0.04 * Attack Power) * ($mcrit / 100 + 1)) * 1.5) damage cap"
+    ]
+   }
+  ]
+ }
+}

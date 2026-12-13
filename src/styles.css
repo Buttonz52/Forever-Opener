@@ -189,6 +189,20 @@ dd { margin: 0; }
 /* ── Talents / Advanced ────────────────────────── */
 .page { display: flex; flex-direction: column; gap: 16px; }
 .trees { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.tgrid { display: grid; grid-template-columns: repeat(4, 52px); gap: 10px 14px; justify-content: center; padding: 8px 0 4px; }
+.tcell { position: relative; width: 52px; height: 52px; padding: 0; border-radius: 8px; border: 2px solid #3a3f4b; background: #0b0d12; cursor: pointer; }
+.tcell img { width: 100%; height: 100%; border-radius: 6px; display: block; filter: grayscale(1) brightness(.55); }
+.tcell.on { border-color: #4fbf7f; }
+.tcell.on img, .tcell:not(.locked) img { filter: none; }
+.tcell.max { border-color: var(--rogue); }
+.tcell.locked img { filter: grayscale(1) brightness(.4); }
+.tcell.sel { outline: 2px solid #fff; outline-offset: 2px; }
+.trank { position: absolute; right: -6px; bottom: -8px; font-size: 10px; font-weight: 700; padding: 0 4px; border-radius: 4px; background: #0b0d12; border: 1px solid #3a3f4b; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tcell.on .trank { color: #4fbf7f; border-color: #4fbf7f; }
+.tcell.max .trank { color: var(--rogue); border-color: var(--rogue); }
+.tdot { position: absolute; left: -4px; top: -4px; width: 9px; height: 9px; border-radius: 50%; background: #4fbf7f; border: 2px solid #0b0d12; }
+.tdetail { border-top: 1px solid #1d2028; margin-top: 10px; padding-top: 10px; display: grid; gap: 6px; }
+.tdetail .stepper { justify-content: flex-end; }
 .talent { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid #1d2028; }
 .talent.on .talent-name { color: var(--rogue); }
 .talent-main { flex: 1; min-width: 0; }

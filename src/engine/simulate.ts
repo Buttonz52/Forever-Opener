@@ -7,8 +7,6 @@ const MAX_WAIT_DS = 600;
 export const MAX_COMBO_POINTS = 5;
 /** You drop out of combat 5–6 s after your last action against the target; we use 6 s to be safe. */
 export const COMBAT_DROP_DS = 60;
-/** Poised: out of combat at max energy, your next ability costs this much less. */
-export const POISED_DISCOUNT = 10;
 /** Diminishing returns reset this long after the last effect in the category ends. */
 export const DR_RESET_DS = 200;
 /** Duration multiplier per DR step: full, half, quarter, immune. */
@@ -144,7 +142,7 @@ export function simulate(plan: PlanItem[], rc: ResolvedConfig, opts: SimOptions 
       m *= spec.costMultiplier ?? 1;
       d += spec.costDelta ?? 0;
     }
-    return Math.max(0, (m === 1 ? ab.cost : Math.floor(ab.cost * m)) + d - (poisedFor(ab, tick) ? POISED_DISCOUNT : 0));
+    return Math.max(0, (m === 1 ? ab.cost : Math.floor(ab.cost * m)) + d - (poisedFor(ab, tick) ? rc.poisedDiscount : 0));
   };
   /** Poised applies to an ability that costs energy, cast out of combat at max energy. */
   function poisedFor(ab: Ability, tick: number) {
@@ -242,10 +240,11 @@ export function simulate(plan: PlanItem[], rc: ResolvedConfig, opts: SimOptions 
     const cpSpent = ab.finisher ? cp : 0;
     if (ab.finisher) cp = 0;
     cp = Math.min(MAX_COMBO_POINTS, cp + (ab.comboPoints ?? 0));
+    if (ab.refundAtFive && cpSpent === MAX_COMBO_POINTS) cp = Math.min(MAX_COMBO_POINTS, cp + ab.refundAtFive);
     const wasStealthed = stealthed;
     if (ab.entersStealth) stealthed = true;
     else if (ab.breaksStealth !== false) stealthed = false;
-    if (wasStealthed && !stealthed) cdReady[STEALTH_ID] = Math.max(cdReady[STEALTH_ID] ?? 0, t + 100);
+    if (wasStealthed && !stealthed) cdReady[STEALTH_ID] = Math.max(cdReady[STEALTH_ID] ?? 0, t + Math.round((rc.abilities[STEALTH_ID]?.cooldown ?? 10) * 10));
     if (entersCombat(ab)) hostile.push(t);
     if (ab.leavesCombat) dropped.push(t);
     if (ab.dealsDamage) hits.push({ at: t, order: casts.length, by: ab.name });

@@ -203,7 +203,7 @@ function MobileTimeline({ app, resolved }: { app: App; resolved: ResolvedConfig 
                 <Icon size={16}><path d="M6 6l12 12M18 6L6 18" /></Icon>
               </button>
             </div>
-            <div className="muted small">Energy {Math.round(sel.energyBefore)} → {Math.round(sel.energyAfter)} · Combo points {sel.cpBefore} → {sel.cpAfter}{sel.poised && ' · Poised −10 energy'}</div>
+            <div className="muted small">Energy {Math.round(sel.energyBefore)} → {Math.round(sel.energyAfter)} · Combo points {sel.cpBefore} → {sel.cpAfter}{sel.poised && ` · Poised −${resolved.poisedDiscount} energy`}</div>
             {sel.invalid && <p className="bad-text small" style={{ margin: '6px 0 0' }}>{sel.invalid}</p>}
             <p className="m-tip-text">{selAb.tooltip.text}</p>
             <div className="m-nudge">

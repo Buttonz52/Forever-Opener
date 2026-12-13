@@ -40,8 +40,9 @@ describe('energy', () => {
   });
 
   it('applies talent cost reductions', () => {
-    const rc = cfg({ talents: { 'improved-sinister-strike': 2 } });
+    const rc = cfg({ talents: { 'efficient-strikes': 2 } });
     expect(rc.abilities['sinister-strike'].cost).toBe(40);
+    expect(rc.abilities.hemorrhage.cost).toBe(30);
   });
 
   it('doubles regen during Adrenaline Rush', () => {
@@ -154,14 +155,15 @@ describe('shank', () => {
     expect(r.casts[2].delayReasons).toContain('cooldown');
   });
 
-  it('Flash of Steel: +15 energy and 7.5 s cooldown', () => {
-    const r = simulate([p('cheap-shot', 0), p('shank', 1), p('shank', 2)], cfg({ talents: { 'flash-of-steel': 1 } }));
+  it('Flash of Steel 5/5: +15 energy and 8 s cooldown', () => {
+    const r = simulate([p('cheap-shot', 0), p('shank', 1), p('shank', 2)], cfg({ talents: { 'flash-of-steel': 5 } }));
     expect(r.casts[1].energyAfter).toBe(85);
-    expect(at(r, 2)).toBe(8.5);
+    expect(at(r, 2)).toBe(9);
+    expect(cfg({ talents: { 'flash-of-steel': 2 } }).abilities.shank.energyGain).toBe(31);
   });
 
   it('Boot Knife: 2 combo points and the next finisher costs 10 less, once', () => {
-    const r = simulate([p('cheap-shot', 0), p('shank', 1), p('eviscerate', 2), p('sinister-strike', 3), p('eviscerate', 4)], fast({ talents: { 'boot-knife': 1 } }));
+    const r = simulate([p('cheap-shot', 0), p('shank', 1), p('eviscerate', 2), p('sinister-strike', 3), p('eviscerate', 4)], fast({ talents: { 'boot-knife': 5 } }));
     expect(r.casts[1].cpAfter).toBe(4); // 2 from Cheap Shot + 2
     const cost = (i: number) => r.casts[i].energyBefore - r.casts[i].energyAfter;
     expect(cost(2)).toBe(25); // 35 - 10
@@ -439,5 +441,54 @@ describe('diminishing returns', () => {
     const g = list(r, 'gouge');
     expect(g[0].end).toBe(20);
     expect(g[1].dr).toBeUndefined();
+  });
+});
+
+describe('Forever talents', () => {
+  it('Boot Knife only counts at 5/5', () => {
+    expect(cfg({ talents: { 'boot-knife': 4 } }).abilities.shank.comboPoints).toBeUndefined();
+    expect(cfg({ talents: { 'boot-knife': 5 } }).abilities.shank.comboPoints).toBe(2);
+  });
+
+  it('Composure adds 5 per point to Poised', () => {
+    const r = simulate([p('cheap-shot', 0)], real({ talents: { composure: 2 } }));
+    expect(r.casts[0].energyAfter).toBe(60); // 100 - (60 - 20)
+  });
+
+  it('Dirty Deeds and Dirty Tricks cut opener costs', () => {
+    const rc = cfg({ talents: { 'dirty-deeds': 2, 'dirty-tricks': 2 } });
+    expect(rc.abilities['cheap-shot'].cost).toBe(40);
+    expect(rc.abilities.garrote.cost).toBe(30);
+    expect(rc.abilities.sap.cost).toBe(32); // 65 × 50%, rounded down
+    expect(rc.abilities.blind.cost).toBe(15);
+  });
+
+  it('cooldown talents: Endurance, Elusiveness, Camouflage', () => {
+    const rc = cfg({ talents: { endurance: 2, elusiveness: 2, camouflage: 3 } });
+    expect(rc.abilities.sprint.cooldown).toBe(Math.round(cfg().abilities.sprint.cooldown * 0.4 * 10) / 10);
+    expect(rc.abilities.vanish.cooldown).toBe(cfg().abilities.vanish.cooldown - 90);
+    expect(rc.abilities.stealth.cooldown).toBe(4);
+  });
+
+  it("Camouflage shortens Stealth's cooldown after it breaks", () => {
+    const r = simulate([p('cheap-shot', 0), p('stealth', 6)], real({ talents: { camouflage: 3 } }));
+    expect(r.casts[1].at).toBe(60); // out of combat at 6 s, cooldown over at 4 s
+  });
+
+  it('Initiative 3/3 adds a combo point to Cheap Shot', () => {
+    expect(simulate([p('cheap-shot', 0)], cfg({ talents: { initiative: 3 } })).casts[0].cpAfter).toBe(3);
+    expect(simulate([p('cheap-shot', 0)], cfg({ talents: { initiative: 2 } })).casts[0].cpAfter).toBe(2);
+  });
+
+  it('Improved Expose Armor refunds combo points at 5', () => {
+    const r = simulate([p('premeditation', 0), p('cheap-shot', 0), p('sinister-strike', 1), p('expose-armor', 2)],
+      fast({ talents: { premeditation: 1, 'improved-expose-armor': 2 } }));
+    expect(r.casts[3].cpSpent).toBe(5);
+    expect(r.casts[3].cpAfter).toBe(2);
+  });
+
+  it('Blood Splatter lengthens Garrote and Rupture', () => {
+    const rc = cfg({ talents: { 'blood-splatter': 1 } });
+    expect(rc.abilities.garrote.auras![0].duration).toBe(cfg().abilities.garrote.auras![0].duration + 9);
   });
 });

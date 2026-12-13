@@ -177,7 +177,7 @@ export function Timeline(props: Props) {
       return { key: `stealth${start}`, auraId: 'stealth', name: by ? `Stealth (${resolved.abilities[by.abilityId].name})` : 'Stealth', target: 'self', category: 'stealth', start, end, sourceUid: by?.uid ?? '', sourceAbility: by?.abilityId ?? '' };
     });
     runs((t) => !!sim.combat[t], (start, end) => ({ key: `combat${start}`, auraId: 'combat', name: 'In combat', target: 'self', category: 'other', start, end, sourceUid: '', sourceAbility: '' }));
-    runs((t) => !!sim.poised[t], (start, end) => ({ key: `poised${start}`, auraId: 'poised', name: 'Poised · next ability −10 energy', target: 'self', category: 'buff', start, end, sourceUid: '', sourceAbility: '' }));
+    runs((t) => !!sim.poised[t], (start, end) => ({ key: `poised${start}`, auraId: 'poised', name: `Poised · next ability −${resolved.poisedDiscount} energy`, target: 'self', category: 'buff', start, end, sourceUid: '', sourceAbility: '' }));
     return bars;
   }, [sim, resolved]);
   const selfAuras = pack([...stealthBars, ...sim.auras.filter((a) => a.target === 'self')], (a) => a.start, (a) => a.end);

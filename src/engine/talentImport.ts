@@ -1,4 +1,4 @@
-import { TREE_ORDER, TREES } from '../data/talentTrees';
+import { HASH_VERSION, TREE_ORDER, TREES } from '../data/talentTrees';
 
 export interface ImportResult {
   talents: Record<string, number>;
@@ -35,11 +35,13 @@ export function parseTalentImport(input: string): ImportResult {
   const talents: Record<string, number> = {};
   const points: [number, number, number] = [0, 0, 0];
   const warnings: string[] = [];
+  if (meta.prefix && meta.prefix !== HASH_VERSION)
+    warnings.push(`This link is from a different version of the talent calculator ("${meta.prefix}", current "${HASH_VERSION}"), so some talents may land in the wrong place. Re-open it on Wowhead and export again.`);
 
   TREES.forEach((tree, ti) => {
     const digits = parts[ti] ?? '';
     const order = TREE_ORDER[tree];
-    if (digits.length > order.length) warnings.push(`${tree}: code has ${digits.length} talents but the tree has ${order.length} — the tree data may be out of date.`);
+    if (digits.length > order.length) warnings.push(`${tree}: code has ${digits.length} talents but the tree has ${order.length}. Run scripts/fetch-talents.mjs to update the tree data.`);
     order.forEach((slot, i) => {
       const rank = Number(digits[i] ?? 0);
       if (rank > slot.maxRank) warnings.push(`${slot.name}: rank ${rank} exceeds max ${slot.maxRank}, capped.`);

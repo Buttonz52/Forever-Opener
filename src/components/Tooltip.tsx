@@ -93,7 +93,7 @@ export function TooltipProvider({ resolved, children }: { resolved: ResolvedConf
                 <>
                   Cast at {(tip.cast.at / 10).toFixed(1)}s · energy {Math.round(tip.cast.energyBefore)} → {Math.round(tip.cast.energyAfter)}
                   {tip.cast.cpSpent > 0 && ` · spends ${tip.cast.cpSpent} CP`}
-                  {tip.cast.poised && <span className="tip-green"> · Poised −10 energy</span>}
+                  {tip.cast.poised && <span className="tip-green"> · Poised −{resolved.poisedDiscount} energy</span>}
                   {tip.cast.delay > 0 && ` · waited ${(tip.cast.delay / 10).toFixed(1)}s (${tip.cast.delayReasons.join(', ')})`}
                 </>
               )}

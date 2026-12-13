@@ -31,15 +31,23 @@ Notes:
 NODE_USE_ENV_PROXY=1 node scripts/fetch-icons.mjs
 ```
 
-## Talents: not imported yet ⚠️
+## Talents
 
-Talent tooltips work through the same API (for example, 13732 is "Efficient Strikes" in Forever). The **tree layout** (which digit in the export code is which talent) is only on the talent calculator page, and Wowhead's CDN refuses that page to cloud servers (HTTP 403).
+`fetch-talents.mjs` reads the data file behind Wowhead's WoW Forever talent calculator
+(`nether.wowhead.com/data/talents-classic?dataEnv=16`, Wowhead's internal name for Forever is "classicplus")
+and writes `src/data/talentTrees.generated.json`: each tree's talents in link order (row by row, left to right),
+with max ranks, tier and prerequisite rules, icons and the text at every rank. `fetch-icons.mjs` then downloads the talent icons too.
 
-The Forever export link looks like:
+```
+NODE_USE_ENV_PROXY=1 node scripts/fetch-talents.mjs && NODE_USE_ENV_PROXY=1 node scripts/fetch-icons.mjs
+```
+
+A Forever export link looks like:
 
 ```
 /forever/talent-calc/rogue/vgakgd00532021201-32-00523303132100115_t0_r95/2CDFejKhhnMrseheT0CDEGJhm1BA
-                           └prefix┘└─ one digit per talent ──────────┘└opts┘ └extra┘
+                           └version┘└─ one digit per talent ─────────┘└opts┘ └extra┘
 ```
 
-`src/engine/talentImport.ts` parses it. The digits are mapped with `src/data/talentTrees.ts`, which still uses the **Classic** order and needs replacing.
+Trees are Assassination, Combat, Subtlety. The version (`hashVersion` in the data) changes when Wowhead changes the trees;
+the importer warns when a link's version differs. What each talent does to the timeline is in `src/data/talents.ts`.

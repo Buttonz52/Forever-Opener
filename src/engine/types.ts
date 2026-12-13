@@ -63,6 +63,8 @@ export interface Ability {
   /** Defaults to true for anything that is not explicitly false. */
   breaksStealth?: boolean;
   entersStealth?: boolean;
+  /** Combo points given back when used with 5 (Improved Expose Armor). */
+  refundAtFive?: number;
   /** Takes you out of combat (Vanish). */
   leavesCombat?: boolean;
   /** Hits the target when cast, which breaks Sap, Gouge and Blind. */
@@ -88,6 +90,12 @@ export interface Ability {
 export type Modifier =
   | { type: 'cost'; ability: string; delta: number }
   | { type: 'cooldown'; ability: string; delta: number }
+  | { type: 'costMultiplier'; ability: string; value: number }
+  | { type: 'cooldownMultiplier'; ability: string; value: number }
+  /** Combo points given back when this finisher is used with 5 (Improved Expose Armor). */
+  | { type: 'refundAtFive'; ability: string; delta: number }
+  /** Extra energy off Poised (Composure). */
+  | { type: 'poisedDiscount'; delta: number }
   | { type: 'comboPoints'; ability: string; delta: number }
   | { type: 'auraDuration'; aura: string; delta?: number; multiplier?: number }
   | { type: 'maxEnergy'; delta: number }

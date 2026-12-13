@@ -409,7 +409,8 @@ function CastBlock({ c, style, off, resolved, selected, onSelect, setDrag, onRem
       onDragEnd={() => setDrag(null)}
       onClick={(e) => {
         e.stopPropagation();
-        onSelect(c.uid);
+        if (e.shiftKey) onRemove(c.uid);
+        else onSelect(c.uid);
       }}
       onDoubleClick={() => onRemove(c.uid)}
       onKeyDown={(e) => {

@@ -122,7 +122,7 @@ export function TimelinePage({ app, resolved }: { app: App; resolved: ResolvedCo
                 </div>
               </>
             ) : (
-              <p className="muted">Select a cast to inspect it. Drag casts to move them; double-click or press Delete to remove.</p>
+              <p className="muted">Select a cast to inspect it. Drag casts to move them; shift-click, double-click or press Delete to remove.</p>
             )}
           </section>
           <section className="panel summary">

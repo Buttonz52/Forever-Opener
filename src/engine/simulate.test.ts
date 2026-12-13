@@ -326,11 +326,19 @@ describe('combat, Stealth and Poised', () => {
     expect(r.casts[3].poised).toBe(true);
   });
 
-  it('bleeds keep you in combat until 6 s after they end', () => {
+  it('ticking bleeds do not keep you in combat', () => {
     const r = simulate([p('garrote', 0)], real(), { minLength: 300 });
-    const garrote = r.auras.find((a) => a.auraId === 'garrote')!;
-    expect(r.combat[garrote.end + 59]).toBe(true);
-    expect(r.combat[garrote.end + 60]).toBe(false);
+    expect(r.combat[59]).toBe(true);
+    expect(r.combat[60]).toBe(false); // Garrote still ticking until 18 s
+  });
+
+  it('Vanish takes you out of combat, so Poised can come back', () => {
+    const r = simulate([p('cheap-shot', 0), p('vanish', 1)], real());
+    expect(r.combat[9]).toBe(true);
+    expect(r.combat[10]).toBe(false);
+    expect(r.poised[60]).toBe(true); // full again at 6 s
+    const s2 = simulate([p('cheap-shot', 0), p('vanish', 1), p('cheap-shot', 7)], real());
+    expect(s2.casts[2].poised).toBe(true);
   });
 
   it("Stealth's 10 s cooldown starts when stealth breaks", () => {
@@ -343,5 +351,39 @@ describe('combat, Stealth and Poised', () => {
     const r = simulate([p('sap', 0), p('distract', 1), p('sprint', 2), p('cheap-shot', 3)], real());
     expect(r.combat[25]).toBe(false);
     expect(r.casts[3].poised).toBeUndefined(); // spent energy on Sap/Distract, not at max
+  });
+});
+
+describe('bleed ticks and breakable crowd control', () => {
+  const aura = (r: ReturnType<typeof simulate>, id: string) => r.auras.find((a) => a.auraId === id)!;
+
+  it('Garrote ticks every 3 s and Rupture every 2 s, not on application', () => {
+    const r = simulate([p('garrote', 0)], fast(), { minLength: 300 });
+    expect(aura(r, 'garrote').ticks).toEqual([30, 60, 90, 120, 150, 180]);
+    const ru = simulate([p('premeditation', 0), p('cheap-shot', 0), p('rupture', 1)], fast({ talents: { premeditation: 1 } }), { minLength: 300 });
+    const rup = aura(ru, 'rupture');
+    expect(rup.ticks![0]).toBe(rup.start + 20);
+    expect(rup.ticks!.every((k, i, a) => i === 0 || k - a[i - 1] === 20)).toBe(true);
+  });
+
+  it('a Garrote tick breaks Blind', () => {
+    const r = simulate([p('garrote', 0), p('blind', 1)], fast(), { minLength: 300 });
+    const b = aura(r, 'blind');
+    expect(b.end).toBe(30);
+    expect(b.brokenBy).toBe('Garrote tick');
+  });
+
+  it('a damaging strike breaks Gouge and Blind; Gouge does not break itself', () => {
+    const r = simulate([p('cheap-shot', 0), p('gouge', 1), p('sinister-strike', 3)], fast());
+    expect(aura(r, 'gouge').end).toBe(30);
+    expect(aura(r, 'gouge').brokenBy).toBe('Sinister Strike');
+    const g = simulate([p('cheap-shot', 0), p('gouge', 1)], fast());
+    expect(aura(g, 'gouge').end).toBe(50);
+  });
+
+  it('Kidney Shot and Cheap Shot do not break Blind', () => {
+    const r = simulate([p('cheap-shot', 0), p('blind', 1), p('kidney-shot', 2)], fast());
+    expect(aura(r, 'blind').brokenBy).toBeUndefined();
+    expect(aura(r, 'blind').end).toBe(110);
   });
 });

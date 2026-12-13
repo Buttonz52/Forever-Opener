@@ -414,8 +414,9 @@ function AuraLane({ packed, rows, pct, w, playhead }: { packed: { item: AuraInst
         const [bg, border] = AURA_COLOR[a.category];
         const active = playhead >= a.start && playhead < a.end;
         return (
-          <div key={a.key} className={`aura ${active ? 'active' : ''}`} style={{ left: pct(a.start), width: w(a.end - a.start), top: 3 + row * 24, background: bg, borderColor: border }} title={`${a.name}: ${(a.start / 10).toFixed(1)}s → ${(a.end / 10).toFixed(1)}s`}>
-            {a.name} · {((a.end - a.start) / 10).toFixed(1)}s
+          <div key={a.key} className={`aura ${active ? 'active' : ''}`} style={{ left: pct(a.start), width: w(a.end - a.start), top: 3 + row * 24, background: bg, borderColor: border }} title={`${a.name}: ${(a.start / 10).toFixed(1)}s → ${(a.end / 10).toFixed(1)}s${a.brokenBy ? ` (broken by ${a.brokenBy})` : ''}${a.ticks?.length ? ` · ticks at ${a.ticks.map((k) => (k / 10).toFixed(0) + 's').join(', ')}` : ''}`}>
+            {a.ticks?.map((k) => <i key={k} className="tick" style={{ left: `${((k - a.start) / Math.max(1, a.end - a.start)) * 100}%` }} />)}
+            {a.name} · {((a.end - a.start) / 10).toFixed(1)}s{a.brokenBy && ` · broken by ${a.brokenBy}`}
           </div>
         );
       })}

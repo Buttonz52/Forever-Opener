@@ -29,6 +29,10 @@ export interface AuraSpec {
   consumedOnUse?: boolean;
   /** Ends early when the player leaves stealth etc. Purely informational for now. */
   note?: string;
+  /** Bleeds: seconds between damage ticks, first tick one interval after it is applied. */
+  tickEvery?: number;
+  /** Sap, Gouge, Blind: any damage ends it. */
+  breaksOnDamage?: boolean;
 }
 
 export type AbilityCategory = 'opener' | 'builder' | 'finisher' | 'utility' | 'cooldown' | 'racial';
@@ -57,6 +61,10 @@ export interface Ability {
   /** Defaults to true for anything that is not explicitly false. */
   breaksStealth?: boolean;
   entersStealth?: boolean;
+  /** Takes you out of combat (Vanish). */
+  leavesCombat?: boolean;
+  /** Hits the target when cast, which breaks Sap, Gouge and Blind. */
+  dealsDamage?: boolean;
   /** Can only be used out of combat (Stealth). */
   requiresOutOfCombat?: boolean;
   /** Override whether casting this puts you in combat. Default: anything not Self-range that breaks stealth. */
@@ -129,6 +137,10 @@ export interface AuraInstance {
   end: number;
   sourceUid: string;
   sourceAbility: string;
+  /** Bleed tick times (deciseconds). */
+  ticks?: number[];
+  /** What ended a breaks-on-damage effect early. */
+  brokenBy?: string;
 }
 
 export interface SimResult {

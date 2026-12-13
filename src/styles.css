@@ -144,6 +144,7 @@ h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: v
 .req-marker.ghost { border-color: var(--rogue); }
 .aura-lane { height: auto; }
 .aura { position: absolute; height: 20px; border: 1px solid; border-radius: 4px; font-size: 11px; padding: 1px 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.aura .tick { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #ffd27a; opacity: .8; pointer-events: none; }
 .aura.active { box-shadow: inset 0 0 0 1px #ffffff55; }
 .playhead { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--orange); pointer-events: none; box-shadow: 0 0 6px var(--orange); }
 

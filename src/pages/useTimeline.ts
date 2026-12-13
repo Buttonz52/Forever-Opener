@@ -117,7 +117,12 @@ export function useTimeline(app: App, resolved: ResolvedConfig) {
       const ab = resolved.abilities[c.abilityId];
       return ab ? describe(c, ab.name, ab.cost) : null;
     })
-    .filter((x): x is NonNullable<typeof x> => !!x);
+    .filter((x): x is NonNullable<typeof x> => !!x)
+    .concat(
+      sim.auras
+        .filter((a) => a.brokenBy)
+        .map((a) => ({ kind: 'late' as const, text: `${a.name} from ${fmt(a.start)} is broken by ${a.brokenBy} at ${fmt(a.end)}.` })),
+    );
 
   const sel = sim.casts.find((c) => c.uid === selected);
   const selAb = sel && resolved.abilities[sel.abilityId];

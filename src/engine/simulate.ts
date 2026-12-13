@@ -56,14 +56,19 @@ export function simulate(plan: PlanItem[], rc: ResolvedConfig, opts: SimOptions 
   let stealthed = rc.startStealthed;
   let gcdFreeAt = 0;
   const cdReady: Record<string, number> = {};
-  /** Times of every hostile action (casts happen in time order). */
+  /** Times of every hostile action, and of every Vanish (casts happen in time order). */
   const hostile: number[] = [];
+  const dropped: number[] = [];
+  /** Damage on the target: casts that hit, by cast order (bleed ticks are added at the end). */
+  const hits: { at: number; order: number; by: string }[] = [];
+  const auraOrder = new Map<AuraInstance, number>();
 
-  /** In combat: within 6 s of your last hostile action, or of your last bleed tick on the target. */
-  const inCombatAt = (tick: number) => {
-    if (hostile.some((h) => tick >= h && tick < h + COMBAT_DROP_DS)) return true;
-    return auras.some((a) => a.target === 'target' && a.category === 'bleed' && tick >= a.start && tick < a.end + COMBAT_DROP_DS);
-  };
+  /**
+   * In combat: within 6 s of a hostile action, unless you Vanished since.
+   * Ticking bleeds do not keep you in combat.
+   */
+  const inCombatAt = (tick: number) =>
+    hostile.some((h) => tick >= h && tick < h + COMBAT_DROP_DS && !dropped.some((v) => v >= h && v <= tick));
 
   const specOf = (a: AuraInstance) => rc.abilities[a.sourceAbility]?.auras?.find((s) => s.id === a.auraId);
   const regenMultAt = (tick: number) => {
@@ -153,7 +158,7 @@ export function simulate(plan: PlanItem[], rc: ResolvedConfig, opts: SimOptions 
     }
     if (ab.requiresStealth && !stealthed && !stealthBypass(ab, t)) { casts.push(invalid('Requires Stealth — you are not stealthed here', at)); continue; }
     if (ab.requiresOutOfCombat && inCombatAt(t)) {
-      const left = (Math.max(...hostile.map((h) => h + COMBAT_DROP_DS), ...auras.filter((a) => a.target === 'target' && a.category === 'bleed').map((a) => a.end + COMBAT_DROP_DS)) - t) / 10;
+      const left = (Math.max(...hostile.map((h) => h + COMBAT_DROP_DS)) - t) / 10;
       casts.push(invalid(`Can't use ${ab.name} in combat — you leave combat about ${left.toFixed(1)}s later`, at));
       continue;
     }
@@ -200,16 +205,20 @@ export function simulate(plan: PlanItem[], rc: ResolvedConfig, opts: SimOptions 
     else if (ab.breaksStealth !== false) stealthed = false;
     if (wasStealthed && !stealthed) cdReady[STEALTH_ID] = Math.max(cdReady[STEALTH_ID] ?? 0, t + 100);
     if (entersCombat(ab)) hostile.push(t);
+    if (ab.leavesCombat) dropped.push(t);
+    if (ab.dealsDamage) hits.push({ at: t, order: casts.length, by: ab.name });
 
     for (const spec of ab.auras ?? []) {
       const dur = Math.round(auraDuration(spec, cpSpent) * 10);
       for (const a of auras) {
         if (a.auraId === spec.id && a.target === spec.target && a.end > at) a.end = at; // refresh
       }
-      auras.push({
+      const inst: AuraInstance = {
         key: `${item.uid}:${spec.id}`, auraId: spec.id, name: spec.name, target: spec.target, category: spec.category,
         start: at, end: at + dur, sourceUid: item.uid, sourceAbility: ab.id,
-      });
+      };
+      auras.push(inst);
+      auraOrder.set(inst, casts.length);
     }
 
     if (ab.comboPointsExpire) {
@@ -238,6 +247,26 @@ export function simulate(plan: PlanItem[], rc: ResolvedConfig, opts: SimOptions 
   const lastCast = casts.reduce((m, c) => Math.max(m, c.at), 0);
   const length = Math.max(minLength, lastCast + tail);
   advanceTo(length);
+
+  // Bleed ticks (first one a full interval after it lands), then damage breaks Sap, Gouge and Blind.
+  for (const a of auras) {
+    const every = specOf(a)?.tickEvery;
+    if (!every) continue;
+    const step = Math.round(every * 10);
+    a.ticks = [];
+    for (let k = a.start + step; k <= a.end; k += step) a.ticks.push(k);
+    for (const k of a.ticks) hits.push({ at: k, order: Infinity, by: `${a.name} tick` });
+  }
+  hits.sort((x, y) => x.at - y.at || x.order - y.order);
+  for (const a of auras) {
+    if (!specOf(a)?.breaksOnDamage) continue;
+    const mine = auraOrder.get(a) ?? 0;
+    const hit = hits.find((h) => h.at < a.end && (h.at > a.start || (h.at === a.start && h.order > mine)));
+    if (hit) {
+      a.end = hit.at;
+      a.brokenBy = hit.by;
+    }
+  }
 
   const combat: boolean[] = [];
   const poisedUp: boolean[] = [];

@@ -492,3 +492,11 @@ describe('Forever talents', () => {
     expect(rc.abilities.garrote.auras![0].duration).toBe(cfg().abilities.garrote.auras![0].duration + 9);
   });
 });
+
+describe('Premeditation', () => {
+  it('does not need stealth in Forever', () => {
+    const r = simulate([p('sinister-strike', 0), p('premeditation', 1)], fast({ talents: { premeditation: 1 } }));
+    expect(r.casts[1].invalid).toBeUndefined();
+    expect(r.casts[1].cpAfter).toBe(3);
+  });
+});

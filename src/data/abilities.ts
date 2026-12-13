@@ -38,7 +38,7 @@ const BASE: Ability[] = [
   },
   {
     id: 'premeditation', name: 'Premeditation', icon: 'spell_shadow_possession', category: 'opener',
-    cost: 0, cooldown: 60, onGcd: false, comboPoints: 2, comboPointsExpire: 20, requiresStealth: true, breaksStealth: false, requiresTalent: 'premeditation',
+    cost: 0, cooldown: 60, onGcd: false, comboPoints: 2, comboPointsExpire: 20, requiresStealth: false, breaksStealth: false, requiresTalent: 'premeditation',
     tooltip: { range: '30 yd range', castTime: 'Instant', text: 'Requires Stealth. When used, adds 2 combo points to your target. You must add to or use those combo points within 10 sec or the combo points are lost.' },
     verified: false,
   },
@@ -278,7 +278,7 @@ function withGenerated(a: Ability, g: Generated | undefined): Ability {
     cost: g.cost,
     cooldown: g.cooldown,
     comboPoints: a.finisher ? undefined : (g.comboPoints ?? a.comboPoints),
-    requiresStealth: g.requiresStealth || a.requiresStealth,
+    requiresStealth: a.requiresStealth ?? g.requiresStealth,
     auras,
     spellId: g.spellId,
     tooltip: { range: g.range ?? a.tooltip.range, castTime: g.castTime ?? a.tooltip.castTime, text: g.description },

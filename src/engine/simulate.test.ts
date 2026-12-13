@@ -500,3 +500,11 @@ describe('Premeditation', () => {
     expect(r.casts[1].cpAfter).toBe(3);
   });
 });
+
+describe('Cold Blood', () => {
+  it('ends when the next ability it affects is used', () => {
+    const r = simulate([p('cheap-shot', 0), p('cold-blood', 1), p('kidney-shot', 1), p('sinister-strike', 3)], fast({ talents: { 'cold-blood': 1 } }));
+    const cb = r.auras.find((a) => a.auraId === 'cold-blood')!;
+    expect(cb.end).toBe(30); // Kidney Shot doesn't use it; Sinister Strike at 3 s does
+  });
+});

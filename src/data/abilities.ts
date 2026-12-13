@@ -188,7 +188,7 @@ const BASE: Ability[] = [
   {
     id: 'cold-blood', name: 'Cold Blood', icon: 'spell_ice_lament', category: 'cooldown',
     cost: 0, cooldown: 180, onGcd: false, breaksStealth: false, requiresTalent: 'cold-blood',
-    auras: [{ id: 'cold-blood', name: 'Cold Blood', target: 'self', category: 'buff', duration: 30, note: 'Consumed by next offensive ability' }],
+    auras: [{ id: 'cold-blood', name: 'Cold Blood', target: 'self', category: 'buff', duration: 30, consumedBy: ['sinister-strike', 'backstab', 'ambush', 'eviscerate', 'mutilate'], note: 'Used up by your next Sinister Strike, Backstab, Ambush, Eviscerate or Mutilate' }],
     tooltip: { castTime: 'Instant', text: 'When activated, increases the critical strike chance of your next offensive ability by 100%.' },
     verified: false,
   },

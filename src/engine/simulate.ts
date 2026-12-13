@@ -230,6 +230,8 @@ export function simulate(plan: PlanItem[], rc: ResolvedConfig, opts: SimOptions 
     e -= costAt(ab, t);
     // buffs like Boot Knife ("your next finisher") are used up by this cast
     for (const a of costAuras(ab, t)) if (specOf(a)!.consumedOnUse) a.end = t;
+    // buffs like Cold Blood are used up by the next ability they affect
+    for (const a of auras) if (a.target === 'self' && t >= a.start && t < a.end && specOf(a)?.consumedBy?.includes(ab.id)) a.end = t;
     if (bypass) bypass.end = t;
     if (ab.energyGain) e = Math.min(rc.maxEnergy, e + ab.energyGain);
     // adding to or spending the points keeps them

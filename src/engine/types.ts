@@ -27,6 +27,8 @@ export interface AuraSpec {
   allowsWithoutStealth?: string[];
   /** The aura ends as soon as an affected ability is cast (e.g. "your next finisher"). */
   consumedOnUse?: boolean;
+  /** Self buff that ends when one of these abilities is cast (Cold Blood). */
+  consumedBy?: string[];
   /** Ends early when the player leaves stealth etc. Purely informational for now. */
   note?: string;
   /** Bleeds: seconds between damage ticks, first tick one interval after it is applied. */

@@ -189,7 +189,7 @@ function TreePanel({ tree, talents, total, setRank, selected, setSelected, reset
               <button
                 key={slot.id}
                 type="button"
-                className={`tnode ${state} ${selected === slot.id && touch ? 'sel' : ''}`}
+                className={`tnode ${state} ${rank === 0 ? 'unlearned' : ''} ${selected === slot.id && touch ? 'sel' : ''}`}
                 style={{ left: cellX(slot.col), top: cellY(slot.row) }}
                 aria-label={`${slot.name}, ${rank} of ${slot.maxRank}`}
                 onClick={() => {

@@ -294,11 +294,11 @@ dd { margin: 0; }
 .m-seek { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
 
 /* ── Talent calculator (Wowhead-style) ─────────────────────── */
-.calc { display: grid; gap: 10px; }
+.calc { display: grid; gap: 10px; max-width: 1130px; width: 100%; margin: 0 auto; }
 .calc-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .calc-left { font-size: 15px; } .calc-left strong { color: var(--rogue); }
-.calc-trees { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; }
-.tpanel { background: #1a1a1a; border: 1px solid #2b2b2b; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; }
+.calc-trees { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.tpanel { width: 370px; max-width: 100%; background: #1a1a1a; border: 1px solid #2b2b2b; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; }
 .tpanel-head { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #222; border-bottom: 1px solid #000; }
 .tpanel-head img { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #c9a227; }
 .tpanel-head h2 { margin: 0; font: 600 15px/1 var(--font, system-ui), sans-serif; letter-spacing: 0; text-transform: none; flex: 1; color: #eee; }
@@ -313,6 +313,7 @@ dd { margin: 0; }
 .tnode:hover img { box-shadow: 0 0 0 1px #000, 0 0 10px #ffffff55; }
 .tnode.sel img { outline: 2px solid #fff; outline-offset: 1px; }
 .tnode-rank { position: absolute; right: -8px; bottom: -8px; min-width: 26px; text-align: center; font: 700 11px/15px system-ui, sans-serif; padding: 0 3px; border-radius: 3px; background: #000d; border: 1px solid #3a3a3a; color: #aaa; font-variant-numeric: tabular-nums; }
+.tnode.unlearned .tnode-rank { display: none; }
 .tnode.open .tnode-rank { color: #1eff00; }
 .tnode.max .tnode-rank { color: #f8c33c; }
 .tnode .tdot { left: -5px; top: -5px; }

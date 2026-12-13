@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, useEffect } from 'react';
 import type { ResolvedConfig } from '../engine/config';
 import type { AuraInstance, CastResult, PlanItem, SimResult } from '../engine/types';
 import { previewDrop } from '../engine/simulate';
@@ -12,7 +12,12 @@ export interface View {
   end: number; // ds
 }
 
+/** Width of an ability icon on the GCD row; the default zoom makes one second this wide. */
+export const ICON_PX = 44;
+
 interface Props {
+  /** Told the track's width whenever it changes. */
+  onTrackWidth?: (px: number) => void;
   sim: SimResult;
   resolved: ResolvedConfig;
   plan: PlanItem[];
@@ -64,12 +69,20 @@ export function Timeline(props: Props) {
   const { sim, resolved, view, playhead, drag } = props;
   const trackRef = useRef<HTMLDivElement>(null);
   const [hoverT, setHoverT] = useState<number | null>(null);
+  const { onTrackWidth } = props;
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el || !onTrackWidth) return;
+    const ro = new ResizeObserver(() => onTrackWidth(el.clientWidth));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [onTrackWidth]);
   const span = view.end - view.start;
   const pct = (t: number) => `${((t - view.start) / span) * 100}%`;
   const w = (d: number) => `${(d / span) * 100}%`;
 
   /** Casts are just their icon: as wide as the icon, or the GCD slot if that's narrower (zoomed out). */
-  const slim = (gcd: boolean) => `min(${gcd ? 44 : 30}px, ${w(resolved.gcdDs)})`;
+  const slim = (gcd: boolean) => `min(${gcd ? ICON_PX : 30}px, ${w(resolved.gcdDs)})`;
 
   const timeAt = (clientX: number, snap = props.snap) => {
     const r = trackRef.current!.getBoundingClientRect();

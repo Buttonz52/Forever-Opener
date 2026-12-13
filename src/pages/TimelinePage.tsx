@@ -82,6 +82,7 @@ export function TimelinePage({ app, resolved }: { app: App; resolved: ResolvedCo
             view={view}
             playhead={playhead}
             snap={snap}
+            onTrackWidth={m.setTrackWidth}
             drag={drag}
             setDrag={setDrag}
             selected={selected}
@@ -99,7 +100,7 @@ export function TimelinePage({ app, resolved }: { app: App; resolved: ResolvedCo
             </div>
           )}
 
-          <Overview sim={sim} view={view} setView={setView} playhead={playhead} />
+          <Overview sim={sim} view={view} setView={setView} playhead={playhead} oneSecond={m.oneSecondZoom} />
         </section>
 
         <div className="below">

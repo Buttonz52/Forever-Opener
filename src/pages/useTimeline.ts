@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ResolvedConfig } from '../engine/config';
 import { simulate } from '../engine/simulate';
 import type { CastResult, PlanItem } from '../engine/types';
 import { newUid, shareUrl, type useAppState } from '../state';
-import type { DragPayload, View } from '../components/Timeline';
+import { ICON_PX, type DragPayload, type View } from '../components/Timeline';
 
 export type App = ReturnType<typeof useAppState>;
 export const SPEEDS = [1, 2, 4] as const;
@@ -24,14 +24,27 @@ export function describe(c: CastResult, name: string, cost: number): { kind: 'ba
 export function useTimeline(app: App, resolved: ResolvedConfig) {
   const { state, setPlan, setState } = app;
   const plan = state.opener.plan;
-  const sim = useMemo(() => simulate(plan, resolved), [plan, resolved]);
+  /** Seconds that fit on screen when each second is one icon wide (set once the track is measured). */
+  const [oneSecondSpan, setOneSecondSpan] = useState(120);
+  const sim = useMemo(() => simulate(plan, resolved, { minLength: oneSecondSpan }), [plan, resolved, oneSecondSpan]);
 
   const [drag, setDrag] = useState<DragPayload | null>(null);
   const [view, setView] = useState<View>({ start: 0, end: 120 });
+  /** The track's width in px: the default zoom makes one second as wide as an ability icon. */
+  const scaled = useRef(false);
+  const setTrackWidth = useCallback((px: number) => {
+    const span = Math.max(30, Math.round((px / ICON_PX) * 10));
+    setOneSecondSpan(span);
+    if (!scaled.current && px > 0) {
+      scaled.current = true;
+      setView({ start: 0, end: span });
+    }
+  }, []);
+  const oneSecondZoom = () => setView((v) => ({ start: v.start, end: v.start + oneSecondSpan }));
   const [playhead, setPlayhead] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(1);
-  const [snap, setSnap] = useState(5);
+  const [snap, setSnap] = useState(10);
   const [selected, setSelected] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ kind: 'bad' | 'late' | 'ok'; text: string } | null>(null);
 
@@ -178,7 +191,7 @@ export function useTimeline(app: App, resolved: ResolvedConfig) {
   return {
     state, setState, plan, sim, drag, setDrag, view, setView, playhead, playing, speed, setSpeed, snap, setSnap,
     selected, setSelected, appendAt, notice, setNotice, onDrop, onAppend, remove, nudge, problems, sel, selAb, stunCoverage, lastCast,
-    copied, copyShare, togglePlay, restart, seek, clear,
+    copied, copyShare, togglePlay, restart, seek, clear, setTrackWidth, oneSecondZoom,
   };
 }
 

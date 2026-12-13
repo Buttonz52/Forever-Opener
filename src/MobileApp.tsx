@@ -125,13 +125,6 @@ function MobileTimeline({ app, resolved }: { app: App; resolved: ResolvedConfig 
       <span key={a.key} className={`m-aura ${a.category}`}>{a.name} {((a.end - playhead) / 10).toFixed(1)}s</span>
     ));
 
-  // start zoomed to ~6 s so icons are readable on a phone
-  const zoomed = useRef(false);
-  useEffect(() => {
-    if (zoomed.current) return;
-    zoomed.current = true;
-    setView({ start: 0, end: Math.min(sim.length, 60) });
-  }, [setView, sim.length]);
 
   return (
     <>
@@ -160,6 +153,7 @@ function MobileTimeline({ app, resolved }: { app: App; resolved: ResolvedConfig 
             view={view}
             playhead={playhead}
             snap={m.snap}
+            onTrackWidth={m.setTrackWidth}
             drag={m.drag}
             setDrag={m.setDrag}
             selected={m.selected}

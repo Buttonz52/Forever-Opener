@@ -5,7 +5,7 @@ import type { View } from './Timeline';
 const MIN_SPAN = 30; // 3 s
 
 /** Mini-map of the whole opener. Drag the window to pan, drag its edges to zoom. */
-export function Overview({ sim, view, setView, playhead }: { sim: SimResult; view: View; setView: (v: View) => void; playhead: number }) {
+export function Overview({ sim, view, setView, playhead, oneSecond }: { sim: SimResult; view: View; setView: (v: View) => void; playhead: number; oneSecond?: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const total = sim.length;
   const pct = (t: number) => `${(t / total) * 100}%`;
@@ -75,6 +75,7 @@ export function Overview({ sim, view, setView, playhead }: { sim: SimResult; vie
       <div className="zoom-btns">
         <button type="button" onClick={() => zoom(0.7)} aria-label="Zoom in">+</button>
         <button type="button" onClick={() => zoom(1 / 0.7)} aria-label="Zoom out">−</button>
+        {oneSecond && <button type="button" onClick={oneSecond} title="Each second as wide as an ability icon">1 s</button>}
         <button type="button" onClick={() => setView({ start: 0, end: total })}>Fit</button>
       </div>
     </div>

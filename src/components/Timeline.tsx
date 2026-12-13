@@ -220,37 +220,6 @@ export function Timeline(props: Props) {
     return { line: pts.join(' '), fill: `${a},${sim.maxEnergy} ${pts.join(' ')} ${b},${sim.maxEnergy}` };
   }, [sim, view]);
 
-  // Energy shown as its own row, or drawn behind the GCD abilities. Remembered per browser.
-  const [energyBehind, setEnergyBehind] = useState(() => localStorage.getItem('of-energy-behind') !== '0');
-  const toggleEnergy = () =>
-    setEnergyBehind((v) => {
-      localStorage.setItem('of-energy-behind', v ? '0' : '1');
-      return !v;
-    });
-  const energyLevels = useMemo(() => {
-    const lv: number[] = [];
-    const step = energyBehind ? 25 : 50; // the separate row is shorter
-    for (let v = 0; v < sim.maxEnergy - step / 3; v += step) lv.push(v);
-    return [...lv, sim.maxEnergy];
-  }, [sim.maxEnergy, energyBehind]);
-  const gcdHeight = energyBehind ? 110 : 64;
-  const energyGraph = (
-    <svg className="energy-graph" viewBox={`${view.start} 0 ${span} ${sim.maxEnergy}`} preserveAspectRatio="none" aria-hidden="true">
-      {energyLevels.slice(1, -1).map((v) => (
-        <line key={v} x1={view.start} x2={view.end} y1={sim.maxEnergy - v} y2={sim.maxEnergy - v} className="egrid" vectorEffect="non-scaling-stroke" />
-      ))}
-      <polygon points={energyPts.fill} className="efill" />
-      <polyline points={energyPts.line} fill="none" stroke="#fff569" strokeWidth="2" vectorEffect="non-scaling-stroke" />
-    </svg>
-  );
-  const energyAxis = (
-    <span className="eaxis">
-      {energyLevels.map((v) => (
-        <i key={v} style={{ top: `${(1 - v / sim.maxEnergy) * 100}%` }}>{v}</i>
-      ))}
-    </span>
-  );
-
   const handleDragOver = (e: React.DragEvent) => {
     if (!drag) return;
     e.preventDefault();
@@ -302,12 +271,9 @@ export function Timeline(props: Props) {
       <div className="lane-labels" aria-hidden="true">
         <span className="lbl ruler-lbl" />
         <span className="lbl" style={{ height: offRows * 34 + 6 }}>Off-GCD</span>
-        <span className="lbl rogue" style={{ height: gcdHeight }}>
-          {energyBehind ? <span className="gcd-name">Rogue · GCD<br /><small className="elbl">+ energy</small></span> : 'Rogue · GCD'}
-          {energyBehind && energyAxis}
-        </span>
+        <span className="lbl rogue">Rogue · GCD</span>
         <span className="lbl cp-lbl">Combo pts</span>
-        {!energyBehind && <span className="lbl" style={{ height: 70 }}><span className="gcd-name">Energy</span>{energyAxis}</span>}
+        <span className="lbl" style={{ height: 70 }}>Energy</span>
         <span className="lbl buff" style={{ height: selfRows * 24 + 6 }}>Buffs</span>
         <span className="lbl target" style={{ height: targetRows * 24 + 6 }}>Target</span>
       </div>
@@ -358,13 +324,7 @@ export function Timeline(props: Props) {
           {!previewOnGcd && ghost}
         </div>
 
-        <div className={`lane gcd-lane ${energyBehind ? 'with-energy' : ''}`} style={{ height: gcdHeight, backgroundSize: `${(10 / span) * 100}% 100%`, backgroundPositionX: pct(0) }}>
-          {energyBehind && energyGraph}
-          {energyBehind && (
-            <button type="button" className="lane-note energy-toggle" onClick={toggleEnergy} onPointerDown={(e) => e.stopPropagation()}>
-              Energy as own row
-            </button>
-          )}
+        <div className="lane gcd-lane" style={{ backgroundSize: `${(10 / span) * 100}% 100%`, backgroundPositionX: pct(0) }}>
           {previewOnGcd && cdShade}
           {gcdCasts.map((c) =>
             c.delay > 0 && !c.invalid ? <div key={`r${c.uid}`} className="req-marker" style={{ left: pct(c.requestedAt), width: w(c.at - c.requestedAt) }} /> : null,
@@ -386,14 +346,13 @@ export function Timeline(props: Props) {
             ))}
         </div>
 
-        {!energyBehind && (
-          <div className="lane energy-lane" style={{ height: 70 }}>
-            {energyGraph}
-            <button type="button" className="lane-note energy-toggle" onClick={toggleEnergy} onPointerDown={(e) => e.stopPropagation()}>
-              Energy behind abilities
-            </button>
-          </div>
-        )}
+        <div className="lane energy-lane" style={{ height: 70 }}>
+          <svg viewBox={`${view.start} 0 ${span} ${sim.maxEnergy}`} preserveAspectRatio="none" aria-hidden="true">
+            <polygon points={energyPts.fill} className="efill" />
+            <polyline points={energyPts.line} fill="none" stroke="#fff569" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+          </svg>
+          <span className="lane-note">max {sim.maxEnergy} · +{Math.round(resolved.regenPerDs * 100) / 10}/s</span>
+        </div>
 
         <AuraLane packed={selfAuras} rows={selfRows} pct={pct} w={w} playhead={playhead} />
         <AuraLane packed={targetAuras} rows={targetRows} pct={pct} w={w} playhead={playhead} />

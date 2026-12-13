@@ -119,20 +119,8 @@ h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: v
 .lane { position: relative; height: 64px; overflow: hidden; }
 .gcd-lane { background-image: linear-gradient(90deg, #20232b 1px, transparent 1px); background-repeat: repeat-x; border-radius: 6px; background-color: #101216; }
 .energy-lane { background: var(--bg); border: 1px solid #22252e; border-radius: 6px; }
-.energy-graph { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.energy-graph .efill { fill: #fff569; fill-opacity: .1; }
-.energy-graph .egrid { stroke: #ffffff; stroke-opacity: .06; stroke-width: 1; }
-.gcd-lane.with-energy .cast { top: 8px; z-index: 1; }
-.lbl { position: relative; }
-.eaxis { position: absolute; right: -6px; top: 0; bottom: 0; width: 28px; pointer-events: none; }
-.eaxis i { position: absolute; right: 0; transform: translateY(-50%); font: 500 10px/1 ui-monospace, monospace; font-style: normal; color: #b8b06a; }
-.eaxis i:first-child { transform: translateY(-100%); }
-.eaxis i:last-child { transform: none; }
-.elbl { color: #b8b06a; font-size: 10px; }
-.gcd-lane .energy-toggle { top: auto; bottom: 4px; }
-.m-app .gcd-name { display: none; }
-.energy-toggle { color: var(--dim); font-size: 10px; border: 0; background: #0009; border-radius: 3px; padding: 1px 5px; cursor: pointer; z-index: 2; }
-.energy-toggle:hover { color: var(--rogue); }
+.energy-lane svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.energy-lane .efill { fill: #fff569; fill-opacity: .1; }
 .lane-note { position: absolute; right: 6px; top: 4px; font-size: 10px; color: var(--dim); }
 .cp-lane { height: 22px; }
 .cp { position: absolute; text-align: center; font-size: 11px; color: var(--orange); letter-spacing: 1px; white-space: nowrap; }

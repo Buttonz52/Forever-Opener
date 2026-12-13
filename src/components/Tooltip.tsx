@@ -1,5 +1,5 @@
 import { RACE_BY_ID } from '../data/races';
-import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useId, useState, type ReactNode } from 'react';
 import type { ResolvedConfig } from '../engine/config';
 import { auraDuration } from '../engine/config';
 import { ABILITY_BY_ID } from '../data/abilities';
@@ -10,18 +10,23 @@ interface TipState {
   x: number;
   y: number;
   cast?: CastResult;
+  /** The element showing it; the tooltip goes when that element is removed. */
+  owner?: string;
 }
 
-const Ctx = createContext<{ show: (t: TipState) => void; hide: () => void }>({ show: () => {}, hide: () => {} });
+const Ctx = createContext<{ show: (t: TipState) => void; hide: () => void; hideOwner: (owner: string) => void }>({ show: () => {}, hide: () => {}, hideOwner: () => {} });
 
 export const useTooltip = () => useContext(Ctx);
 
 /** Handlers to spread on any element that should show an ability tooltip on hover/focus. */
 export function useAbilityTip(abilityId: string, cast?: CastResult) {
-  const { show, hide } = useTooltip();
+  const { show, hide, hideOwner } = useTooltip();
+  const owner = useId();
+  // a removed cast takes its tooltip with it
+  useEffect(() => () => hideOwner(owner), [hideOwner, owner]);
   const at = (el: Element) => {
     const r = el.getBoundingClientRect();
-    show({ abilityId, x: r.right + 10, y: r.top, cast });
+    show({ abilityId, x: r.right + 10, y: r.top, cast, owner });
   };
   return {
     onMouseEnter: (e: React.MouseEvent) => at(e.currentTarget),
@@ -38,6 +43,7 @@ export function TooltipProvider({ resolved, children }: { resolved: ResolvedConf
   const [tip, setTip] = useState<TipState | null>(null);
   const show = useCallback((t: TipState) => setTip(t), []);
   const hide = useCallback(() => setTip(null), []);
+  const hideOwner = useCallback((owner: string) => setTip((t) => (t?.owner === owner ? null : t)), []);
 
   const ab = tip ? resolved.abilities[tip.abilityId] : undefined;
   const base = tip ? ABILITY_BY_ID[tip.abilityId] : undefined;
@@ -61,7 +67,7 @@ export function TooltipProvider({ resolved, children }: { resolved: ResolvedConf
   const top = tip ? Math.min(Math.max(8, tip.y), window.innerHeight - 260) : 0;
 
   return (
-    <Ctx.Provider value={{ show, hide }}>
+    <Ctx.Provider value={{ show, hide, hideOwner }}>
       {children}
       {tip && ab && (
         <div className="wow-tip" style={{ left, top }} role="tooltip">

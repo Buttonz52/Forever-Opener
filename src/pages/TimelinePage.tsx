@@ -68,7 +68,9 @@ export function TimelinePage({ app, resolved }: { app: App; resolved: ResolvedCo
               <option value={5}>0.5 s</option>
               <option value={10}>1 s</option>
             </select>
-            <span className="clock">
+            <label className="sr-only" htmlFor="seek">Seek</label>
+            <input id="seek" className="seek" type="range" min={0} max={sim.length} step={1} value={Math.round(playhead)} onChange={(e) => seek(Number(e.target.value))} />
+            <span className="clock" style={{ marginLeft: 0 }}>
               {fmt(playhead)} / {fmt(sim.length)}
             </span>
           </div>

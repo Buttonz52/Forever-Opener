@@ -68,10 +68,10 @@ export function Timeline(props: Props) {
   /** Casts are just their icon: as wide as the icon, or the GCD slot if that's narrower (zoomed out). */
   const slim = (gcd: boolean) => `min(${gcd ? 44 : 30}px, ${w(resolved.gcdDs)})`;
 
-  const timeAt = (clientX: number) => {
+  const timeAt = (clientX: number, snap = props.snap) => {
     const r = trackRef.current!.getBoundingClientRect();
     const raw = view.start + ((clientX - r.left) / r.width) * span;
-    return Math.max(0, Math.round(raw / props.snap) * props.snap);
+    return Math.min(sim.length, Math.max(0, Math.round(raw / snap) * snap));
   };
 
   // ── Touch: long-press drag of casts (HTML drag and drop doesn't work on phones) ──
@@ -247,8 +247,8 @@ export function Timeline(props: Props) {
         <span className="lbl ruler-lbl" />
         <span className="lbl" style={{ height: offRows * 34 + 6 }}>Off-GCD</span>
         <span className="lbl rogue">Rogue · GCD</span>
+        <span className="lbl cp-lbl">Combo pts</span>
         <span className="lbl" style={{ height: 70 }}>Energy</span>
-        <span className="lbl">Combo pts</span>
         <span className="lbl buff" style={{ height: selfRows * 24 + 6 }}>Buffs</span>
         <span className="lbl target" style={{ height: targetRows * 24 + 6 }}>Target</span>
       </div>
@@ -271,7 +271,19 @@ export function Timeline(props: Props) {
           if (e.target === e.currentTarget) props.onSelect(null);
         }}
       >
-        <div className="ruler" onClick={(e) => props.onSeek(timeAt(e.clientX))} title="Click to move the playhead">
+        <div
+          className="ruler"
+          title="Click or drag to move the playhead"
+          onPointerDown={(e) => {
+            e.stopPropagation(); // not a scroll gesture
+            e.currentTarget.setPointerCapture(e.pointerId);
+            props.onSeek(timeAt(e.clientX, 1));
+          }}
+          onPointerMove={(e) => {
+            if (e.currentTarget.hasPointerCapture(e.pointerId)) props.onSeek(timeAt(e.clientX, 1));
+          }}
+        >
+          <span className="ruler-knob" style={{ left: pct(playhead) }} aria-hidden="true" />
           {ticks.map((s) => (
             <span key={s} className={`tick ${s % labelEvery === 0 ? 'major' : ''}`} style={{ left: pct(s * 10) }}>
               {s % labelEvery === 0 && <em>{s}s</em>}
@@ -298,13 +310,6 @@ export function Timeline(props: Props) {
           {previewOnGcd && ghost}
         </div>
 
-        <div className="lane energy-lane" style={{ height: 70 }}>
-          <svg viewBox={`${view.start} 0 ${span} ${sim.maxEnergy}`} preserveAspectRatio="none" aria-hidden="true">
-            <polyline points={energyPts} fill="none" stroke="#fff569" strokeWidth="2" vectorEffect="non-scaling-stroke" />
-          </svg>
-          <span className="lane-note">max {sim.maxEnergy} · +{Math.round(resolved.regenPerDs * 100) / 10}/s</span>
-        </div>
-
         <div className="lane cp-lane">
           {sim.casts
             .filter((c) => !c.invalid && (c.cpAfter > 0 || c.cpSpent > 0))
@@ -314,6 +319,13 @@ export function Timeline(props: Props) {
                 {'●'.repeat(c.cpAfter)}
               </span>
             ))}
+        </div>
+
+        <div className="lane energy-lane" style={{ height: 70 }}>
+          <svg viewBox={`${view.start} 0 ${span} ${sim.maxEnergy}`} preserveAspectRatio="none" aria-hidden="true">
+            <polyline points={energyPts} fill="none" stroke="#fff569" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+          </svg>
+          <span className="lane-note">max {sim.maxEnergy} · +{Math.round(resolved.regenPerDs * 100) / 10}/s</span>
         </div>
 
         <AuraLane packed={selfAuras} rows={selfRows} pct={pct} w={w} playhead={playhead} />

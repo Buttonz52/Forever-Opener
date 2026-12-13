@@ -138,13 +138,11 @@ function MobileTimeline({ app, resolved }: { app: App; resolved: ResolvedConfig 
         <div className="m-units">
           <div className="m-unit">
             <div className="m-label">You · {RACE_BY_ID[state.config.race]?.name} · {sim.stealth[t] ? 'stealthed' : 'in combat'}</div>
+            <span className="cps" aria-label={`${cp} combo points`}>
+              {Array.from({ length: 5 }, (_, i) => <i key={i} className={i < cp ? 'on' : ''} />)}
+            </span>
             <div className="m-energy"><div style={{ width: `${(energy / sim.maxEnergy) * 100}%` }} /></div>
-            <div className="m-unit-row">
-              <span>{energy} / {sim.maxEnergy}</span>
-              <span className="cps" aria-label={`${cp} combo points`}>
-                {Array.from({ length: 5 }, (_, i) => <i key={i} className={i < cp ? 'on' : ''} />)}
-              </span>
-            </div>
+            <div className="m-unit-row"><span>{energy} / {sim.maxEnergy} energy</span></div>
             <div className="m-auras">{list('self')}</div>
           </div>
           <div className="m-unit">
@@ -171,8 +169,12 @@ function MobileTimeline({ app, resolved }: { app: App; resolved: ResolvedConfig 
             touch
             onView={setView}
           />
+          <div className="m-seek">
+            <label className="m-label" htmlFor="m-seek" style={{ margin: 0 }}>Seek</label>
+            <input id="m-seek" className="seek" type="range" min={0} max={sim.length} step={1} value={Math.round(playhead)} onChange={(e) => m.seek(Number(e.target.value))} />
+          </div>
           <div className="m-zoom">
-            <span className="muted small">Swipe to scroll · pinch to zoom · hold a cast to move it</span>
+            <span className="muted small">Drag the ruler to seek · swipe to scroll · pinch to zoom · hold a cast to move it</span>
             <button type="button" className="m-chip" aria-label="Zoom out" onClick={() => zoomBy(m, 1.5)}>−</button>
             <button type="button" className="m-chip" aria-label="Zoom in" onClick={() => zoomBy(m, 1 / 1.5)}>+</button>
           </div>

@@ -149,6 +149,13 @@ export function useTimeline(app: App, resolved: ResolvedConfig) {
   const seek = (t: number) => {
     setPlayhead(t);
     setPlaying(false);
+    // keep the playhead on screen
+    setView((v) => {
+      if (t >= v.start && t <= v.end) return v;
+      const s = v.end - v.start;
+      const start = Math.min(Math.max(0, t - s / 2), Math.max(0, sim.length - s));
+      return { start, end: start + s };
+    });
   };
   const clear = () => {
     setPlan(() => []);

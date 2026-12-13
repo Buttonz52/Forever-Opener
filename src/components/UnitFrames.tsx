@@ -25,16 +25,16 @@ export function UnitFrames({ sim, playhead, race }: { sim: SimResult; playhead: 
             </span>
           </div>
           <div className="bar hp"><div style={{ width: '100%' }} /></div>
+          <span className="cps" aria-label={`${cp} combo points`}>
+            {Array.from({ length: 5 }, (_, i) => (
+              <i key={i} className={i < cp ? 'on' : ''} />
+            ))}
+          </span>
           <div className="bar energy" title={`${energy} / ${sim.maxEnergy} energy`}>
             <div style={{ width: `${(energy / sim.maxEnergy) * 100}%` }} />
             <span>{energy} / {sim.maxEnergy}</span>
           </div>
           <div className="unit-status">
-            <span className="cps" aria-label={`${cp} combo points`}>
-              {Array.from({ length: 5 }, (_, i) => (
-                <i key={i} className={i < cp ? 'on' : ''} />
-              ))}
-            </span>
             <span>{list('self')}</span>
           </div>
         </div>

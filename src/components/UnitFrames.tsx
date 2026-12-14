@@ -119,7 +119,7 @@ export function UnitFrames({ sim, playhead, enemyClass, onEnemyClass }: { sim: S
             )}
           </div>
           <div className="wf-plate">
-            <div className="wf-name">You · Rogue</div>
+            <div className="wf-name">You</div>
             <div className="wf-bar hp">
               <div style={{ width: '100%' }} />
               <span className="wf-left">100%</span>

@@ -94,6 +94,7 @@ h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: v
 .wf-plate { flex: 1; min-width: 0; margin-left: -14px; padding: 4px 8px 6px 20px; background: linear-gradient(#1d1a14, #0e0d0a); border: 2px solid #a77a1c; border-left: 0; border-radius: 0 6px 6px 0; box-shadow: inset 0 0 0 1px #000, 0 2px 8px #000a; display: flex; flex-direction: column; gap: 3px; }
 .wf.target .wf-plate { margin-left: 0; margin-right: -14px; padding: 4px 20px 6px 8px; border-left: 2px solid #a77a1c; border-right: 0; border-radius: 6px 0 0 6px; }
 .wf-name { height: 18px; margin: 0 -2px 1px; padding: 0 8px; border-radius: 2px; background: linear-gradient(#6b4a16, #3d2a0b); border: 1px solid #000; color: #ffd100; font: 600 13px/16px system-ui, sans-serif; text-shadow: 0 1px 2px #000; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wf.player .wf-name { background: linear-gradient(#6b4a1640, #3d2a0b30); border-color: #00000066; }
 .wf.target .wf-name { background: linear-gradient(#7a1d12, #3f0c07); }
 .wf-bar { position: relative; height: 16px; border: 1px solid #000; border-radius: 2px; background: #141414; overflow: hidden; }
 .wf-bar > div { height: 100%; transition: width .08s linear; }
@@ -120,8 +121,8 @@ h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: v
 .m-target-head .enemy-select > span { display: none; }
 .m-target-head select { min-width: 0; width: 100%; }
 .m-class { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #a77a1c; flex-shrink: 0; }
-.cps.big { gap: 7px; height: 32px; align-items: center; padding-left: 86px; }
-.cps.big i { width: 20px; height: 20px; border-width: 2px; box-shadow: inset 0 0 4px #0008; }
+.cps.big { gap: 9px; height: 34px; align-items: center; align-self: stretch; justify-content: center; padding-left: 62px; }
+.cps.big i { width: 24px; height: 24px; border-width: 2px; box-shadow: inset 0 0 4px #0008; }
 .cps.big i.on { background: radial-gradient(circle at 35% 30%, #ffc49a, var(--orange) 55%, #b0441c); box-shadow: 0 0 8px #ff7a3c99; }
 .aura-icon { cursor: default; }
 .aura-tip { display: none; position: absolute; z-index: 40; top: calc(100% + 6px); left: 0; width: 240px; flex-direction: column; gap: 2px; background: rgba(8, 10, 20, .96); border: 1px solid #5b5440; border-radius: 6px; padding: 8px 10px; font-size: 12px; line-height: 1.4; box-shadow: 0 6px 24px #000a; pointer-events: none; text-align: left; }

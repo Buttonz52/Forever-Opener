@@ -251,9 +251,6 @@ dd { margin: 0; }
 .m-energy { height: 8px; background: #2b2a14; border-radius: 4px; overflow: hidden; margin: 2px 0 4px; }
 .m-energy > div { height: 100%; background: var(--rogue); transition: width .08s linear; }
 .m-unit-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-variant-numeric: tabular-nums; }
-.m-auras { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; font-size: 11px; }
-.m-aura { color: #c9c5b9; }
-.m-aura.stun, .m-aura.incapacitate { color: #ff9c8c; } .m-aura.bleed { color: #e8b26a; } .m-aura.buff, .m-aura.stealth { color: #8fd8a8; }
 .m-track-panel { padding: 8px; }
 .m-app .timeline { grid-template-columns: 46px minmax(0, 1fr); gap: 0 6px; overflow: hidden; }
 .m-app .lbl { font-size: 9px; text-transform: uppercase; letter-spacing: .04em; }

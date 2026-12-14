@@ -120,10 +120,6 @@ function MobileTimeline({ app, resolved }: { app: App; resolved: ResolvedConfig 
   const energy = Math.round(sim.energy[t] ?? 0);
   const cp = sim.comboPoints[t] ?? 0;
   const active = sim.auras.filter((a) => playhead >= a.start && playhead < a.end);
-  const list = (who: 'self' | 'target') =>
-    active.filter((a) => a.target === who).map((a) => (
-      <span key={a.key} className={`m-aura ${a.category}`}>{a.name} {((a.end - playhead) / 10).toFixed(1)}s</span>
-    ));
 
 
   return (
@@ -138,12 +134,11 @@ function MobileTimeline({ app, resolved }: { app: App; resolved: ResolvedConfig 
             <div className="m-energy"><div style={{ width: `${(energy / sim.maxEnergy) * 100}%` }} /></div>
             <div className="m-unit-row"><span>{energy} / {sim.maxEnergy} energy</span></div>
             <AuraIcons sim={sim} playhead={playhead} target="self" />
-            <div className="m-auras">{list('self')}</div>
           </div>
           <div className="m-unit">
             <div className="m-label">Target</div>
             <AuraIcons sim={sim} playhead={playhead} target="target" />
-            <div className="m-auras">{list('target').length ? list('target') : <span className="muted small">No effects</span>}</div>
+            {!active.some((a) => a.target === 'target') && <span className="muted small">No effects</span>}
           </div>
         </div>
 

@@ -42,12 +42,6 @@ export function UnitFrames({ sim, playhead, race }: { sim: SimResult; playhead: 
   const t = Math.min(sim.length, Math.max(0, Math.floor(playhead)));
   const energy = Math.round(sim.energy[t] ?? 0);
   const cp = sim.comboPoints[t] ?? 0;
-  const active = sim.auras.filter((a) => playhead >= a.start && playhead < a.end);
-  const list = (target: 'self' | 'target') =>
-    active
-      .filter((a) => a.target === target)
-      .map((a) => `${a.name}${a.dr ? ` (${DR_LABEL[a.dr]})` : ""} ${((a.end - playhead) / 10).toFixed(1)}s`)
-      .join(' · ') || '—';
 
   return (
     <div className="unit-frames">
@@ -71,9 +65,6 @@ export function UnitFrames({ sim, playhead, race }: { sim: SimResult; playhead: 
             <span>{energy} / {sim.maxEnergy}</span>
           </div>
           <AuraIcons sim={sim} playhead={playhead} target="self" />
-          <div className="unit-status">
-            <span>{list('self')}</span>
-          </div>
         </div>
       </div>
       <div className="unit">
@@ -85,7 +76,6 @@ export function UnitFrames({ sim, playhead, race }: { sim: SimResult; playhead: 
           </div>
           <div className="bar hp"><div style={{ width: '100%' }} /></div>
           <AuraIcons sim={sim} playhead={playhead} target="target" />
-          <div className="unit-status target-status">{list('target')}</div>
         </div>
       </div>
     </div>

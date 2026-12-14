@@ -43,7 +43,6 @@ export function TimelinePage({ app, resolved }: { app: App; resolved: ResolvedCo
         <UnitFrames
           sim={sim}
           playhead={playhead}
-          race={state.config.race}
           enemyClass={state.opener.enemyClass}
           onEnemyClass={(v) => setState((s) => ({ ...s, opener: { ...s.opener, enemyClass: v } }))}
         />

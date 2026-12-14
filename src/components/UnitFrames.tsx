@@ -1,6 +1,5 @@
 import { DR_LABEL } from './Timeline';
 import type { SimResult } from '../engine/types';
-import { RACE_BY_ID } from '../data/races';
 import { ABILITY_BY_ID, iconUrl } from '../data/abilities';
 import { CLASSES, CLASS_BY_ID, classIcon } from '../data/classes';
 
@@ -54,7 +53,7 @@ export function AuraIcons({ sim, playhead, target }: { sim: SimResult; playhead:
 export const combatStatus = (sim: SimResult, t: number) =>
   (sim.stealth[t] ? 'stealthed' : sim.combat[t] ? 'in combat' : 'out of combat') + (sim.poised[t] ? ' · Poised' : '');
 
-export function UnitFrames({ sim, playhead, race, enemyClass, onEnemyClass }: { sim: SimResult; playhead: number; race: string; enemyClass?: string; onEnemyClass: (v: string | undefined) => void }) {
+export function UnitFrames({ sim, playhead, enemyClass, onEnemyClass }: { sim: SimResult; playhead: number; enemyClass?: string; onEnemyClass: (v: string | undefined) => void }) {
   const enemy = enemyClass ? CLASS_BY_ID[enemyClass] : undefined;
   const t = Math.min(sim.length, Math.max(0, Math.floor(playhead)));
   const energy = Math.round(sim.energy[t] ?? 0);
@@ -103,7 +102,7 @@ export function UnitFrames({ sim, playhead, race, enemyClass, onEnemyClass }: { 
               <i key={i} className={i < cp ? 'on' : ''} />
             ))}
           </span>
-          <span className="wf-status">{[RACE_BY_ID[race]?.name, sim.stealth[t] && 'stealthed', sim.poised[t] && 'Poised'].filter(Boolean).join(' · ')}</span>
+          <span className="wf-status">{[sim.stealth[t] && 'stealthed', sim.poised[t] && 'Poised'].filter(Boolean).join(' · ')}</span>
         </div>
         <AuraIcons sim={sim} playhead={playhead} target="self" />
       </div>
@@ -136,7 +135,6 @@ export function UnitFrames({ sim, playhead, race, enemyClass, onEnemyClass }: { 
             <span className="wf-level">60</span>
           </div>
         </div>
-        <div className="wf-under"><span className="wf-status">Enemy player</span></div>
         <AuraIcons sim={sim} playhead={playhead} target="target" />
       </div>
     </div>

@@ -524,3 +524,16 @@ describe('combat and Vanish in the same instant', () => {
     expect(r.combat[20]).toBe(false);
   });
 });
+
+describe('reapplying an effect', () => {
+  it('Hemorrhage reapplied restarts at its full 15 s, and the earlier one remembers its own end', () => {
+    const t = real({ talents: { hemorrhage: 1 } });
+    const r = simulate([p('hemorrhage', 0), p('hemorrhage', 1)], { ...t, regenPerDs: t.regenPerDs * 10 });
+    const hemo = r.auras.filter((a) => a.auraId === 'hemorrhage');
+    expect(hemo).toHaveLength(2);
+    expect(hemo[0].end).toBe(10);
+    expect(hemo[0].fullEnd).toBe(150);
+    expect(hemo[1].start).toBe(10);
+    expect(hemo[1].end).toBe(160);
+  });
+});

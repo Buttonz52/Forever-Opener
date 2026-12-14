@@ -264,7 +264,11 @@ export function simulate(plan: PlanItem[], rc: ResolvedConfig, opts: SimOptions 
       const dr = spec.target === 'target' && spec.drCategory ? drStep(spec.drCategory, at) : undefined;
       const dur = Math.round(auraDuration(spec, cpSpent) * 10 * DR_MULT[dr ?? 0]);
       for (const a of auras) {
-        if (a.auraId === spec.id && a.target === spec.target && a.end > at) a.end = at; // refresh
+        // refresh: the old one ends here (remembering when it would have run out) and the new one starts in full
+        if (a.auraId === spec.id && a.target === spec.target && a.end > at) {
+          a.fullEnd = a.end;
+          a.end = at;
+        }
       }
       const inst: AuraInstance = {
         key: `${item.uid}:${spec.id}`, auraId: spec.id, name: spec.name, target: spec.target, category: spec.category,

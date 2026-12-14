@@ -153,6 +153,8 @@ export interface AuraInstance {
   ticks?: number[];
   /** What ended a breaks-on-damage effect early. */
   brokenBy?: string;
+  /** Set when a reapplication cut this one short: when it would otherwise have run out. */
+  fullEnd?: number;
   /** Diminishing returns step when applied: 0 full, 1 half, 2 quarter, 3 immune. */
   dr?: number;
 }

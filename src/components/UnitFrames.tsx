@@ -57,7 +57,8 @@ export function AuraIcons({ sim, playhead, target }: { sim: SimResult; playhead:
       )}
       {active.map((a) => {
         const icon = ABILITY_BY_ID[a.sourceAbility]?.icon;
-        const left = a.end - playhead;
+        // an effect that is about to be reapplied still counts down from its own full duration until then
+        const left = (a.fullEnd ?? a.end) - playhead;
         return (
           <span key={a.key} className={`aura-icon ${a.category} ${target === 'target' ? 'debuff' : 'buff'}`} tabIndex={0}>
             <AuraTip

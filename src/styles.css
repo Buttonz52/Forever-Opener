@@ -148,6 +148,7 @@ h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: v
 .timeline-panel { display: flex; flex-direction: column; gap: 10px; }
 .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .clock { margin-left: auto; font-family: ui-monospace, monospace; font-size: 15px; color: var(--rogue); }
+.timeline-panel .controls .clock { font-size: 17px; font-weight: 600; min-width: 13ch; font-variant-numeric: tabular-nums; }
 
 .timeline { display: grid; grid-template-columns: 96px 1fr; gap: 0 10px; overflow-x: auto; }
 .lane-labels { display: flex; flex-direction: column; gap: 6px; }

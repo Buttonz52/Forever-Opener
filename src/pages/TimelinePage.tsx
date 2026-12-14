@@ -67,17 +67,17 @@ export function TimelinePage({ app, resolved }: { app: App; resolved: ResolvedCo
                 </button>
               ))}
             </div>
-            <label className="muted" htmlFor="snap">Snap</label>
+            <span className="clock" style={{ marginLeft: 0 }}>
+              {fmt(playhead)} / {fmt(sim.length)}
+            </span>
+            <label className="sr-only" htmlFor="seek">Seek</label>
+            <input id="seek" className="seek" type="range" min={0} max={sim.length} step={1} value={Math.round(playhead)} onChange={(e) => seek(Number(e.target.value))} />
+            <label className="muted snap-lbl" htmlFor="snap">Snap</label>
             <select id="snap" className="input small" value={snap} onChange={(e) => setSnap(Number(e.target.value))}>
               <option value={1}>0.1 s</option>
               <option value={5}>0.5 s</option>
               <option value={10}>1 s</option>
             </select>
-            <label className="sr-only" htmlFor="seek">Seek</label>
-            <input id="seek" className="seek" type="range" min={0} max={sim.length} step={1} value={Math.round(playhead)} onChange={(e) => seek(Number(e.target.value))} />
-            <span className="clock" style={{ marginLeft: 0 }}>
-              {fmt(playhead)} / {fmt(sim.length)}
-            </span>
           </div>
 
           <Timeline

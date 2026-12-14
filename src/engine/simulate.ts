@@ -239,6 +239,9 @@ export function simulate(plan: PlanItem[], rc: ResolvedConfig, opts: SimOptions 
     e -= costAt(ab, t);
     // buffs like Boot Knife ("your next finisher") are used up by this cast
     for (const a of costAuras(ab, t)) if (specOf(a)!.consumedOnUse) a.end = t;
+    // Seal Fate 3/3: Cold Blood guarantees the crit, and a crit on a builder adds a point
+    const guaranteedCrit = auras.some((a) => a.target === 'self' && t >= a.start && t < a.end && specOf(a)?.consumedBy?.includes(ab.id));
+    const sealFatePoint = rc.coldBloodBonusComboPoint && guaranteedCrit && !ab.finisher && (ab.comboPoints ?? 0) > 0 ? 1 : 0;
     // buffs like Cold Blood are used up by the next ability they affect
     for (const a of auras) if (a.target === 'self' && t >= a.start && t < a.end && specOf(a)?.consumedBy?.includes(ab.id)) a.end = t;
     if (bypass) bypass.end = t;
@@ -250,7 +253,9 @@ export function simulate(plan: PlanItem[], rc: ResolvedConfig, opts: SimOptions 
     }
     const cpSpent = ab.finisher ? cp : 0;
     if (ab.finisher) cp = 0;
-    cp = Math.min(MAX_COMBO_POINTS, cp + (ab.comboPoints ?? 0));
+    cp = Math.min(MAX_COMBO_POINTS, cp + (ab.comboPoints ?? 0) + sealFatePoint);
+    // Relentless Strikes 5/5 is only certain (20% per point) when all 5 points are spent
+    if (ab.finisher && cpSpent === MAX_COMBO_POINTS && rc.finisherEnergyAtFive) e = Math.min(rc.maxEnergy, e + rc.finisherEnergyAtFive);
     if (ab.refundAtFive && cpSpent === MAX_COMBO_POINTS) cp = Math.min(MAX_COMBO_POINTS, cp + ab.refundAtFive);
     const wasStealthed = stealthed;
     if (ab.entersStealth) stealthed = true;

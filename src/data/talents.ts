@@ -35,6 +35,14 @@ const EFFECTS: Record<string, { modifiers: (n: number) => Modifier[]; note?: str
   vigor: { modifiers: (n) => [{ type: 'maxEnergy', delta: 5 * n }] },
   'blood-splatter': { modifiers: () => [{ type: 'auraDuration', aura: 'rupture', delta: 6 }, { type: 'auraDuration', aura: 'garrote', delta: 9 }] },
   'cold-blood': { modifiers: () => [{ type: 'unlock', ability: 'cold-blood' }] },
+  'relentless-strikes': {
+    modifiers: (n) => (n < 5 ? [] : [{ type: 'finisherEnergyAtFive', delta: 25 }]),
+    note: 'Only counted at 5/5 on a 5-combo-point finisher (20% per point = 100%). Otherwise it is a chance, so it is ignored.',
+  },
+  'seal-fate': {
+    modifiers: (n) => (n < 3 ? [] : [{ type: 'coldBloodBonusComboPoint' }]),
+    note: 'Only counted at 3/3, on a builder used with Cold Blood (a guaranteed crit). Other crits are left to chance and ignored.',
+  },
   venom: { modifiers: () => [{ type: 'addAura', ability: 'shank', aura: { id: 'venom', name: 'Venom', target: 'self', category: 'buff', duration: 6 } }] },
   mutilate: { modifiers: () => [{ type: 'unlock', ability: 'mutilate' }] },
   // Combat

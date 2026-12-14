@@ -98,6 +98,10 @@ export type Modifier =
   | { type: 'refundAtFive'; ability: string; delta: number }
   /** Extra energy off Poised (Composure). */
   | { type: 'poisedDiscount'; delta: number }
+  /** Relentless Strikes 5/5: a finisher spending 5 combo points always restores this much energy. */
+  | { type: 'finisherEnergyAtFive'; delta: number }
+  /** Seal Fate 3/3: a guaranteed crit (Cold Blood) on a combo point builder adds 1 more point. */
+  | { type: 'coldBloodBonusComboPoint' }
   | { type: 'comboPoints'; ability: string; delta: number }
   | { type: 'auraDuration'; aura: string; delta?: number; multiplier?: number }
   | { type: 'maxEnergy'; delta: number }

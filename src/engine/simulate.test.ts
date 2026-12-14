@@ -564,3 +564,42 @@ describe('reapplying bleeds', () => {
     expect(ru[1].ticks![0]).toBe(60); // first tick 2 s after the reapplication
   });
 });
+
+describe('chance-based talents count only when guaranteed', () => {
+  const fastT = (talents: Record<string, number>) => {
+    const r = real({ talents, startStealthed: false });
+    return { ...r, regenPerDs: r.regenPerDs * 10, poised: false };
+  };
+  const five = (fin: string) => [p('sinister-strike', 0), p('sinister-strike', 1), p('sinister-strike', 2), p('sinister-strike', 3), p('sinister-strike', 4), p(fin, 5)];
+
+  it('Relentless Strikes 5/5 restores 25 energy on a 5-point finisher', () => {
+    const r = simulate(five('eviscerate'), fastT({ 'relentless-strikes': 5 }));
+    const ev = r.casts[5];
+    expect(ev.cpSpent).toBe(5);
+    expect(ev.energyAfter).toBe(Math.min(r.maxEnergy, ev.energyBefore - 35 + 25));
+  });
+  it('Relentless Strikes 5/5 does nothing on a 4-point finisher, and 4/5 never counts', () => {
+    const four = simulate([...five('eviscerate')].filter((_, i) => i !== 4), fastT({ 'relentless-strikes': 5 })).casts[4];
+    expect(four.energyAfter).toBe(four.energyBefore - 35);
+    const r4 = simulate(five('eviscerate'), fastT({ 'relentless-strikes': 4 })).casts[5];
+    expect(r4.energyAfter).toBe(r4.energyBefore - 35);
+  });
+  it('Seal Fate 3/3 adds a point to a builder used with Cold Blood, not otherwise', () => {
+    const t = { 'seal-fate': 3, 'cold-blood': 1 };
+    const r = simulate([p('cold-blood', 0), p('sinister-strike', 0), p('sinister-strike', 1)], fastT(t));
+    expect(r.casts[1].cpAfter).toBe(2); // 1 + Seal Fate
+    expect(r.casts[2].cpAfter).toBe(3); // no Cold Blood → just 1
+    const r2 = simulate([p('cold-blood', 0), p('sinister-strike', 0)], fastT({ 'seal-fate': 2, 'cold-blood': 1 }));
+    expect(r2.casts[1].cpAfter).toBe(1);
+  });
+  it('Seal Fate does not add a point when Cold Blood goes on a finisher', () => {
+    const r = simulate([p('sinister-strike', 0), p('cold-blood', 1), p('eviscerate', 1)], fastT({ 'seal-fate': 3, 'cold-blood': 1 }));
+    expect(r.casts[2].cpAfter).toBe(0);
+  });
+  it('Boot Knife below 5/5 gives no combo points and no finisher discount', () => {
+    const r = simulate([p('shank', 0), p('sinister-strike', 1), p('eviscerate', 2)], fastT({ 'boot-knife': 4 }));
+    expect(r.casts[0].cpAfter).toBe(0);
+    expect(r.casts[2].energyBefore - r.casts[2].energyAfter).toBe(35);
+    expect(r.auras.some((a) => a.auraId === 'boot-knife')).toBe(false);
+  });
+});

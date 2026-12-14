@@ -43,6 +43,10 @@ export interface ResolvedConfig {
   poised?: boolean;
   /** Energy Poised takes off (10, more with Composure). */
   poisedDiscount: number;
+  /** Energy a 5-point finisher restores (Relentless Strikes 5/5), else 0. */
+  finisherEnergyAtFive: number;
+  /** Seal Fate 3/3: Cold Blood on a builder adds a combo point. */
+  coldBloodBonusComboPoint: boolean;
 }
 
 /** Settings saved on the Advanced page: everything except talents. */
@@ -150,6 +154,8 @@ export function resolveConfig(cfg: PlayerConfig, base: Ability[] = ABILITIES): R
     startStealthed: cfg.startStealthed,
     modifiers: mods,
     poisedDiscount: POISED_BASE + mods.reduce((n, m) => n + (m.type === 'poisedDiscount' ? m.delta : 0), 0),
+    finisherEnergyAtFive: mods.reduce((n, m) => n + (m.type === 'finisherEnergyAtFive' ? m.delta : 0), 0),
+    coldBloodBonusComboPoint: mods.some((m) => m.type === 'coldBloodBonusComboPoint'),
   };
 }
 

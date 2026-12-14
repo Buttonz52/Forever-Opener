@@ -283,7 +283,14 @@ export function Timeline(props: Props) {
         <span className="lbl" style={{ height: offRows * 34 + 6 }}>Off-GCD</span>
         <span className="lbl rogue">Rogue · GCD</span>
         <span className="lbl cp-lbl">Combo pts</span>
-        <span className="lbl" style={{ height: 70 }}>Energy</span>
+        <span className="lbl" style={{ height: 70 }}>
+          <span className="lbl-text">Energy</span>
+          <span className="eaxis">
+            {[0, 50, sim.maxEnergy].filter((v, i, all) => i === all.length - 1 || v < sim.maxEnergy - 15).map((v) => (
+              <i key={v} style={{ top: `${(1 - v / sim.maxEnergy) * 100}%` }}>{v}</i>
+            ))}
+          </span>
+        </span>
         <span className="lbl buff" style={{ height: selfRows * 24 + 6 }}>Buffs</span>
         <span className="lbl target" style={{ height: targetRows * 24 + 6 }}>Target</span>
       </div>
@@ -361,7 +368,6 @@ export function Timeline(props: Props) {
             <polygon points={energyPts.fill} className="efill" />
             <polyline points={energyPts.line} fill="none" stroke="#fff569" strokeWidth="2" vectorEffect="non-scaling-stroke" />
           </svg>
-          <span className="lane-note">max {sim.maxEnergy} · +{Math.round(resolved.regenPerDs * 100) / 10}/s</span>
         </div>
 
         <AuraLane packed={selfAuras} rows={selfRows} pct={pct} w={w} playhead={playhead} />

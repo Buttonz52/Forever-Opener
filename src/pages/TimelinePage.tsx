@@ -42,7 +42,7 @@ export function TimelinePage({ app, resolved }: { app: App; resolved: ResolvedCo
 
         <UnitFrames sim={sim} playhead={playhead} race={state.config.race} />
 
-        <section className="panel timeline-panel">
+        <section className="panel timeline-panel" onContextMenu={(e) => e.preventDefault()}>
           <div className="controls">
             <button type="button" className="btn-icon primary" onClick={togglePlay} aria-label={playing ? 'Pause' : 'Play'}>
               {playing ? (

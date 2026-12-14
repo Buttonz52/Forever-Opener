@@ -145,7 +145,7 @@ function MobileTimeline({ app, resolved }: { app: App; resolved: ResolvedConfig 
           </div>
         </div>
 
-        <section className="panel m-track-panel">
+        <section className="panel m-track-panel" onContextMenu={(e) => e.preventDefault()}>
           <Timeline
             sim={sim}
             resolved={resolved}

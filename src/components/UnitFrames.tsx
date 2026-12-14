@@ -67,6 +67,23 @@ export function UnitFrames({ sim, playhead, race, enemyClass, onEnemyClass }: { 
           <div className="wf-portrait">
             <img src={`${import.meta.env.BASE_URL}portraits/rogue.jpg`} alt="" />
             <span className="wf-level">60</span>
+            {sim.combat[t] && (
+              <span className="wf-combat" title="In combat" aria-label="In combat">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  {[0, 1].map((k) => (
+                    <g key={k} transform={k ? 'translate(24 0) scale(-1 1)' : undefined} strokeLinecap="round">
+                      <path d="M3.5 3.5L15 15" stroke="#1a1206" strokeWidth="4" />
+                      <path d="M3.5 3.5L15 15" stroke="#ece6d2" strokeWidth="2.2" />
+                      <path d="M12.6 17.4l4.8-4.8" stroke="#1a1206" strokeWidth="3.4" />
+                      <path d="M12.6 17.4l4.8-4.8" stroke="#e0b43c" strokeWidth="1.8" />
+                      <path d="M16 16l3.4 3.4" stroke="#1a1206" strokeWidth="3.2" />
+                      <path d="M16 16l3.4 3.4" stroke="#8a5a1c" strokeWidth="1.6" />
+                      <circle cx="20.2" cy="20.2" r="1.5" fill="#e0b43c" stroke="#1a1206" strokeWidth="0.8" />
+                    </g>
+                  ))}
+                </svg>
+              </span>
+            )}
           </div>
           <div className="wf-plate">
             <div className="wf-name">You · Rogue</div>
@@ -86,7 +103,7 @@ export function UnitFrames({ sim, playhead, race, enemyClass, onEnemyClass }: { 
               <i key={i} className={i < cp ? 'on' : ''} />
             ))}
           </span>
-          <span className="wf-status">{RACE_BY_ID[race]?.name} · {combatStatus(sim, t)}</span>
+          <span className="wf-status">{[RACE_BY_ID[race]?.name, sim.stealth[t] && 'stealthed', sim.poised[t] && 'Poised'].filter(Boolean).join(' · ')}</span>
         </div>
         <AuraIcons sim={sim} playhead={playhead} target="self" />
       </div>

@@ -37,7 +37,11 @@ function AuraTip({ name, lines, left }: { name: string; lines: string[]; left?: 
 /** Small buff/debuff icons with a timer underneath, like the in-game unit frames. */
 export function AuraIcons({ sim, playhead, target }: { sim: SimResult; playhead: number; target: 'self' | 'target' }) {
   const t = Math.min(sim.length, Math.max(0, Math.floor(playhead)));
-  const active = sim.auras.filter((a) => a.target === target && playhead >= a.start && playhead < a.end);
+  // crowd control first, so stuns and incapacitates sit next to each other
+  const isCC = (c: string) => c === 'stun' || c === 'incapacitate';
+  const active = sim.auras
+    .filter((a) => a.target === target && playhead >= a.start && playhead < a.end)
+    .sort((x, y) => Number(isCC(y.category)) - Number(isCC(x.category)));
   const stealthed = target === 'self' && sim.stealth[t];
   const poised = target === 'self' && sim.poised[t];
   if (!active.length && !stealthed && !poised) return null;

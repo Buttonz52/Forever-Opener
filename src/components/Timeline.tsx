@@ -53,6 +53,8 @@ const AURA_COLOR: Record<AuraInstance['category'], [string, string]> = {
 };
 
 /** Greedy interval packing → row index per item. */
+const isCC = (a: AuraInstance) => a.category === 'stun' || a.category === 'incapacitate';
+
 function pack<T>(items: T[], start: (x: T) => number, end: (x: T) => number): { item: T; row: number }[] {
   const rowsEnd: number[] = [];
   return [...items]
@@ -196,7 +198,15 @@ export function Timeline(props: Props) {
     return bars;
   }, [sim, resolved]);
   const selfAuras = useMemo(() => pack([...stealthBars, ...sim.auras.filter((a) => a.target === 'self')], (a) => a.start, (a) => a.end), [stealthBars, sim]);
-  const targetAuras = useMemo(() => pack(sim.auras.filter((a) => a.target === 'target' && a.end > a.start), (a) => a.start, (a) => a.end), [sim]);
+  // Stuns and incapacitates (Cheap Shot, Kidney Shot, Gouge, Sap, Blind) keep the top rows together;
+  // other debuffs like Hemorrhage and bleeds go in the rows below.
+  const targetAuras = useMemo(() => {
+    const all = sim.auras.filter((a) => a.target === 'target' && a.end > a.start);
+    const cc = pack(all.filter((a) => isCC(a)), (a) => a.start, (a) => a.end);
+    const ccRows = cc.length ? Math.max(...cc.map((x) => x.row)) + 1 : 0;
+    const rest = pack(all.filter((a) => !isCC(a)), (a) => a.start, (a) => a.end).map((x) => ({ ...x, row: x.row + ccRows }));
+    return [...cc, ...rest];
+  }, [sim]);
   const selfRows = Math.max(1, ...selfAuras.map((x) => x.row + 1));
   const targetRows = Math.max(1, ...targetAuras.map((x) => x.row + 1));
 

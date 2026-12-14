@@ -45,38 +45,52 @@ export function UnitFrames({ sim, playhead, race }: { sim: SimResult; playhead: 
 
   return (
     <div className="unit-frames">
-      <div className="unit">
-        <div className="portrait rogue" aria-hidden="true">R</div>
-        <div className="unit-body">
-          <div className="unit-head">
-            <strong>You · Rogue</strong>
-            <span>
-              {RACE_BY_ID[race]?.name} · {combatStatus(sim, t)}
-            </span>
+      <div className="wf-wrap">
+        <div className="wf player">
+          <div className="wf-portrait">
+            <img src={`${import.meta.env.BASE_URL}portraits/rogue.jpg`} alt="" />
+            <span className="wf-level">60</span>
           </div>
-          <div className="bar hp"><div style={{ width: '100%' }} /></div>
+          <div className="wf-plate">
+            <div className="wf-name">You · Rogue</div>
+            <div className="wf-bar hp">
+              <div style={{ width: '100%' }} />
+              <span className="wf-left">100%</span>
+            </div>
+            <div className="wf-bar energy" title={`${energy} / ${sim.maxEnergy} energy`}>
+              <div style={{ width: `${(energy / sim.maxEnergy) * 100}%` }} />
+              <span className="wf-mid">{energy} / {sim.maxEnergy}</span>
+            </div>
+          </div>
+        </div>
+        <div className="wf-under">
           <span className="cps" aria-label={`${cp} combo points`}>
             {Array.from({ length: 5 }, (_, i) => (
               <i key={i} className={i < cp ? 'on' : ''} />
             ))}
           </span>
-          <div className="bar energy" title={`${energy} / ${sim.maxEnergy} energy`}>
-            <div style={{ width: `${(energy / sim.maxEnergy) * 100}%` }} />
-            <span>{energy} / {sim.maxEnergy}</span>
-          </div>
-          <AuraIcons sim={sim} playhead={playhead} target="self" />
+          <span className="wf-status">{RACE_BY_ID[race]?.name} · {combatStatus(sim, t)}</span>
         </div>
+        <AuraIcons sim={sim} playhead={playhead} target="self" />
       </div>
-      <div className="unit">
-        <div className="portrait target" aria-hidden="true">T</div>
-        <div className="unit-body">
-          <div className="unit-head">
-            <strong>Target</strong>
-            <span>Enemy player</span>
+
+      <div className="wf-wrap">
+        <div className="wf target">
+          <div className="wf-plate">
+            <div className="wf-name">Target</div>
+            <div className="wf-bar hp">
+              <div style={{ width: '100%' }} />
+              <span className="wf-left">100%</span>
+            </div>
+            <div className="wf-bar empty" />
           </div>
-          <div className="bar hp"><div style={{ width: '100%' }} /></div>
-          <AuraIcons sim={sim} playhead={playhead} target="target" />
+          <div className="wf-portrait enemy">
+            <span aria-hidden="true">?</span>
+            <span className="wf-level">60</span>
+          </div>
         </div>
+        <div className="wf-under"><span className="wf-status">Enemy player</span></div>
+        <AuraIcons sim={sim} playhead={playhead} target="target" />
       </div>
     </div>
   );

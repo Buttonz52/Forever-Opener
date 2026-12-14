@@ -42,6 +42,8 @@ export interface AuraSpec {
 export type AbilityCategory = 'opener' | 'builder' | 'finisher' | 'utility' | 'cooldown' | 'racial';
 
 export interface Ability {
+  /** Advice from the planner, shown in the tooltip (e.g. Sap's 10-second rule). */
+  plannerTip?: string;
   id: string;
   name: string;
   /** Wowhead/zamimg icon name, e.g. "ability_cheapshot". */

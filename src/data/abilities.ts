@@ -34,6 +34,7 @@ const BASE: Ability[] = [
     cost: 65, cooldown: 0, onGcd: true, requiresStealth: true, breaksStealth: false,
     auras: [{ id: 'sap', name: 'Sap', target: 'target', category: 'incapacitate', duration: 45, breaksOnDamage: true, drCategory: 'incapacitate', note: 'Breaks on damage' }],
     tooltip: { range: '10 yd range', castTime: 'Instant', text: 'Requires Stealth. Incapacitates the target for up to 45 sec. Must be out of combat. Any damage caused will revive the target.' },
+    plannerTip: 'Tip: leave Sap on for at least 10 seconds before opening. Earlier, the server heartbeat can break it at random.',
     verified: false,
   },
   {

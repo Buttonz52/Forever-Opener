@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ResolvedConfig } from '../engine/config';
 import { simulate } from '../engine/simulate';
+import { sapWarnings } from '../engine/warnings';
 import type { CastResult, PlanItem } from '../engine/types';
 import { newUid, shareUrl, type useAppState } from '../state';
 import { ICON_PX, type DragPayload, type View } from '../components/Timeline';
@@ -133,6 +134,7 @@ export function useTimeline(app: App, resolved: ResolvedConfig) {
     })
     .filter((x): x is NonNullable<typeof x> => !!x)
     .concat(
+      sapWarnings(sim, resolved),
       sim.auras
         .filter((a) => a.brokenBy)
         .map((a) => ({ kind: 'late' as const, text: `${a.name} from ${fmt(a.start)} is broken by ${a.brokenBy} at ${fmt(a.end)}.` })),

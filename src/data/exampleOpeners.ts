@@ -29,8 +29,8 @@ export const EXAMPLE_OPENERS: ExampleOpener[] = [
   },
   {
     name: "Sap, pool, Cheap Shot",
-    about: "Sap first (it doesn't start combat), wait for full energy and Poised, then the normal stun chain.",
-    plan: [{ uid: 'ex4-0', abilityId: 'sap', requestedAt: 0 }, { uid: 'ex4-1', abilityId: 'cheap-shot', requestedAt: 60 }, { uid: 'ex4-2', abilityId: 'hemorrhage', requestedAt: 70 }, { uid: 'ex4-3', abilityId: 'hemorrhage', requestedAt: 80 }, { uid: 'ex4-4', abilityId: 'kidney-shot', requestedAt: 100 }],
+    about: "Sap first (it doesn't start combat), leave it for 10 s so the heartbeat can't break it, then open at full energy with Poised into the normal stun chain.",
+    plan: [{ uid: 'ex4-0', abilityId: 'sap', requestedAt: 0 }, { uid: 'ex4-1', abilityId: 'cheap-shot', requestedAt: 100 }, { uid: 'ex4-2', abilityId: 'hemorrhage', requestedAt: 110 }, { uid: 'ex4-3', abilityId: 'hemorrhage', requestedAt: 120 }, { uid: 'ex4-4', abilityId: 'kidney-shot', requestedAt: 140 }],
   },
   {
     name: "Shank Boot Knife Kidney",
@@ -49,7 +49,7 @@ export const EXAMPLE_OPENERS: ExampleOpener[] = [
   },
   {
     name: "Blind, restealth, Sap reset",
-    about: "Stun chain, Blind as Kidney Shot ends, restealth when combat drops, Sap before Blind runs out, then a full-length Cheap Shot once stun diminishing returns reset at 24 s.",
-    plan: [{ uid: 'ex8-0', abilityId: 'cheap-shot', requestedAt: 0 }, { uid: 'ex8-1', abilityId: 'hemorrhage', requestedAt: 10 }, { uid: 'ex8-2', abilityId: 'hemorrhage', requestedAt: 20 }, { uid: 'ex8-3', abilityId: 'kidney-shot', requestedAt: 40 }, { uid: 'ex8-4', abilityId: 'blind', requestedAt: 100 }, { uid: 'ex8-5', abilityId: 'stealth', requestedAt: 160 }, { uid: 'ex8-6', abilityId: 'sap', requestedAt: 195 }, { uid: 'ex8-7', abilityId: 'cheap-shot', requestedAt: 240 }, { uid: 'ex8-8', abilityId: 'hemorrhage', requestedAt: 250 }, { uid: 'ex8-9', abilityId: 'hemorrhage', requestedAt: 260 }],
+    about: "Stun chain, Blind as Kidney Shot ends, restealth when combat drops, Sap before Blind runs out, leave Sap for 10 s, then a full-length Cheap Shot (stun diminishing returns have reset by then).",
+    plan: [{ uid: 'ex8-0', abilityId: 'cheap-shot', requestedAt: 0 }, { uid: 'ex8-1', abilityId: 'hemorrhage', requestedAt: 10 }, { uid: 'ex8-2', abilityId: 'hemorrhage', requestedAt: 20 }, { uid: 'ex8-3', abilityId: 'kidney-shot', requestedAt: 40 }, { uid: 'ex8-4', abilityId: 'blind', requestedAt: 100 }, { uid: 'ex8-5', abilityId: 'stealth', requestedAt: 160 }, { uid: 'ex8-6', abilityId: 'sap', requestedAt: 195 }, { uid: 'ex8-7', abilityId: 'cheap-shot', requestedAt: 295 }, { uid: 'ex8-8', abilityId: 'hemorrhage', requestedAt: 305 }, { uid: 'ex8-9', abilityId: 'hemorrhage', requestedAt: 315 }],
   },
 ];

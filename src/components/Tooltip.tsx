@@ -84,6 +84,7 @@ export function TooltipProvider({ resolved, children }: { resolved: ResolvedConf
           {ab.requiresTalent && !resolved.available.some((a) => a.id === ab.id) && <div className="tip-red">Requires talent</div>}
           <div className="tip-desc">{ab.tooltip.text}</div>
           {!ab.onGcd && <div className="tip-meta">Not on the global cooldown</div>}
+          {ab.plannerTip && <div className="tip-advice">{ab.plannerTip}</div>}
           {changes.length > 0 && (
             <div className="tip-mods">
               {changes.map((c) => (

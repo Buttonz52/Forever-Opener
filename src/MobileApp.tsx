@@ -1,4 +1,4 @@
-import { combatStatus } from './components/UnitFrames';
+import { AuraIcons, combatStatus } from './components/UnitFrames';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { ResolvedConfig } from './engine/config';
 import type { Ability } from './engine/types';
@@ -137,10 +137,12 @@ function MobileTimeline({ app, resolved }: { app: App; resolved: ResolvedConfig 
             </span>
             <div className="m-energy"><div style={{ width: `${(energy / sim.maxEnergy) * 100}%` }} /></div>
             <div className="m-unit-row"><span>{energy} / {sim.maxEnergy} energy</span></div>
+            <AuraIcons sim={sim} playhead={playhead} target="self" />
             <div className="m-auras">{list('self')}</div>
           </div>
           <div className="m-unit">
             <div className="m-label">Target</div>
+            <AuraIcons sim={sim} playhead={playhead} target="target" />
             <div className="m-auras">{list('target').length ? list('target') : <span className="muted small">No effects</span>}</div>
           </div>
         </div>

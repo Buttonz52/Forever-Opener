@@ -537,3 +537,30 @@ describe('reapplying an effect', () => {
     expect(hemo[1].end).toBe(160);
   });
 });
+
+describe('reapplying bleeds', () => {
+  it('Garrote reapplied restarts at its full 18 s; the earlier one remembers its own end', () => {
+    const r = simulate([p('garrote', 0), p('vanish', 1), p('garrote', 1)], fast());
+    expect(r.casts.every((c) => !c.invalid)).toBe(true);
+    const g = r.auras.filter((a) => a.auraId === 'garrote');
+    expect(g).toHaveLength(2);
+    expect(g[0]).toMatchObject({ start: 0, end: 10, fullEnd: 180 });
+    expect(g[1]).toMatchObject({ start: 10, end: 190 });
+    expect(g[1].fullEnd).toBeUndefined();
+    // ticks every 3 s from the new application, none on application
+    expect(g[1].ticks).toEqual([40, 70, 100, 130, 160, 190]);
+  });
+
+  it('Rupture reapplied restarts at its full duration for the new combo points', () => {
+    const r = simulate([p('sinister-strike', 0), p('rupture', 1), p('sinister-strike', 2), p('sinister-strike', 3), p('rupture', 4)], fast());
+    expect(r.casts.every((c) => !c.invalid)).toBe(true);
+    const ru = r.auras.filter((a) => a.auraId === 'rupture');
+    expect(ru).toHaveLength(2);
+    const first = ru[0].fullEnd! - ru[0].start;
+    const second = ru[1].end - ru[1].start;
+    expect(ru[0]).toMatchObject({ start: 10, end: 40 });
+    expect(first).toBe(80); // 1 combo point
+    expect(second).toBe(100); // 2 combo points
+    expect(ru[1].ticks![0]).toBe(60); // first tick 2 s after the reapplication
+  });
+});

@@ -1,4 +1,4 @@
-import { DEFAULT_KEYBINDS, upsert } from '../state';
+import { upsert } from '../state';
 import { useTimelineKeys } from './useTimelineKeys';
 import type { ResolvedConfig } from '../engine/config';
 import { SavedPanel } from '../components/SavedPanel';
@@ -16,11 +16,10 @@ export function TimelinePage({ app, resolved }: { app: App; resolved: ResolvedCo
     copied, copyShare, togglePlay, restart, seek, clear,
   } = m;
   useTimelineKeys(app, m, resolved);
-  const keyOf = Object.fromEntries(Object.entries({ ...DEFAULT_KEYBINDS, ...state.keybinds }).map(([k, id]) => [id, k]));
 
   return (
     <main className="timeline-page">
-      <AbilityTray resolved={resolved} setDrag={setDrag} onAppend={(id) => onAppend(id)} keyOf={keyOf} />
+      <AbilityTray resolved={resolved} setDrag={setDrag} onAppend={(id) => onAppend(id)} />
       <div className="content">
         <div className="opener-bar">
           <label className="sr-only" htmlFor="opener-name">Opener name</label>
@@ -141,8 +140,6 @@ export function TimelinePage({ app, resolved }: { app: App; resolved: ResolvedCo
               <details className="shortcuts">
                 <summary>Keyboard shortcuts</summary>
                 <dl>
-                  <dt>1–9, 0</dt><dd>Add the ability on that key after the last cast (keys show on the tray icons)</dd>
-                  <dt>Hover + 1–9, 0</dt><dd>Put the hovered tray ability on that key</dd>
                   <dt>← / →</dt><dd>Move the selected cast 0.1 s (hold Shift for 1 s)</dd>
                   <dt>Delete</dt><dd>Remove the selected cast</dd>
                   <dt>Ctrl+Z</dt><dd>Undo</dd>

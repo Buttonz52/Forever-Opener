@@ -27,14 +27,7 @@ export interface AppState {
   saved: Opener[];
   savedTalents: SavedTalents[];
   savedSettings: SavedSettings[];
-  /** Number keys (1–9, 0) → ability id, for adding abilities from the keyboard. */
-  keybinds?: Record<string, string>;
 }
-
-export const DEFAULT_KEYBINDS: Record<string, string> = {
-  '1': 'cheap-shot', '2': 'hemorrhage', '3': 'sinister-strike', '4': 'kidney-shot', '5': 'eviscerate',
-  '6': 'garrote', '7': 'ambush', '8': 'premeditation', '9': 'vanish', '0': 'blind',
-};
 
 /** The part of an opener that undo/redo restores (renaming isn't an undo step). */
 type Snapshot = Pick<Opener, 'plan' | 'enemyClass'>;

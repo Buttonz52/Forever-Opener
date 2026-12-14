@@ -3,7 +3,7 @@
 Plan rogue PvP opener combos for **World of Warcraft: Forever**.
 
 - **Timeline:** drag abilities from the tray onto a per-second timeline that shows energy, combo points, your buffs and the target's debuffs. Play it back at 1×, 2× or 4×, and zoom with the overview bar.
-- **Keyboard and undo:** number keys 1–9 and 0 add abilities (hover a tray ability and press a number to rebind), arrows nudge the selected cast, Delete removes it, Space plays, and Ctrl+Z / Ctrl+Shift+Z undo and redo timeline edits.
+- **Keyboard and undo:** arrows nudge the selected cast, Delete removes it, Space plays, and Ctrl+Z / Ctrl+Shift+Z undo and redo timeline edits.
 - **Error checking:** an ability you can't afford yet is moved to the first moment you can, with a note explaining why. Impossible casts are flagged in red: no stealth, no combo points, or a missing talent.
 - **Combat and Poised:** you leave combat 6 s after your last attack, or straight away with Vanish; ticking bleeds don't keep you in combat, and Sap, Distract and self buffs don't count. Out of combat you can use Stealth again (off the GCD; its 10 s cooldown starts when stealth breaks). Poised: out of combat at max energy, your next ability costs 10 less. The Buffs lane shows In combat and Poised bars.
 - **Diminishing returns:** repeating crowd control in the same category within 20 s of the last one ending lasts ½, then ¼, then the target is immune. Categories: stuns (Cheap Shot), Kidney Shot on its own, incapacitates (Gouge and Sap together), Blind on its own. An effect broken early starts its 20 s reset when it breaks. Bars and the Problems list show the DR step.

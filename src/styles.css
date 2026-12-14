@@ -120,7 +120,16 @@ h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: v
 .m-target-head .enemy-select > span { display: none; }
 .m-target-head select { min-width: 0; width: 100%; }
 .m-class { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #a77a1c; flex-shrink: 0; }
-.wf-wrap:first-child { margin-top: 38px; }
+.cps.big { gap: 7px; height: 32px; align-items: center; padding-left: 86px; }
+.cps.big i { width: 20px; height: 20px; border-width: 2px; box-shadow: inset 0 0 4px #0008; }
+.cps.big i.on { background: radial-gradient(circle at 35% 30%, #ffc49a, var(--orange) 55%, #b0441c); box-shadow: 0 0 8px #ff7a3c99; }
+.aura-icon { cursor: default; }
+.aura-tip { display: none; position: absolute; z-index: 40; top: calc(100% + 6px); left: 0; width: 240px; flex-direction: column; gap: 2px; background: rgba(8, 10, 20, .96); border: 1px solid #5b5440; border-radius: 6px; padding: 8px 10px; font-size: 12px; line-height: 1.4; box-shadow: 0 6px 24px #000a; pointer-events: none; text-align: left; }
+.aura-icons.target .aura-tip { left: auto; right: 0; }
+.aura-icon:hover .aura-tip, .aura-icon:focus .aura-tip { display: flex; }
+.aura-tip .tip-name { color: #fff; font-weight: 600; font-size: 13px; }
+.aura-tip-line { color: #ffd100; }
+.aura-tip-left { color: #c9c5b9; }
 .wf-status { font-size: 12px; color: var(--muted); }
 .aura-icons { display: flex; flex-wrap: wrap; gap: 4px 5px; margin: 2px 0 0; }
 .aura-icon { position: relative; display: flex; flex-direction: column; align-items: center; width: 26px; }

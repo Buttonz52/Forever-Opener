@@ -21,6 +21,19 @@ export function EnemyClassSelect({ value, onChange, id = 'enemy-class' }: { valu
 /** In-game style timer: one decimal under 10 s, whole seconds above. */
 const timer = (ds: number) => (ds < 100 ? (ds / 10).toFixed(1) : `${Math.ceil(ds / 10)}s`);
 
+/** Tooltip shown while hovering an aura icon, styled like the in-game one. */
+function AuraTip({ name, lines, left }: { name: string; lines: string[]; left?: number }) {
+  return (
+    <span className="aura-tip" role="tooltip">
+      <span className="tip-name">{name}</span>
+      {lines.map((l) => (
+        <span key={l} className="aura-tip-line">{l}</span>
+      ))}
+      {left !== undefined && <span className="aura-tip-left">{(left / 10).toFixed(1)} seconds remaining</span>}
+    </span>
+  );
+}
+
 /** Small buff/debuff icons with a timer underneath, like the in-game unit frames. */
 export function AuraIcons({ sim, playhead, target }: { sim: SimResult; playhead: number; target: 'self' | 'target' }) {
   const t = Math.min(sim.length, Math.max(0, Math.floor(playhead)));
@@ -31,20 +44,30 @@ export function AuraIcons({ sim, playhead, target }: { sim: SimResult; playhead:
   return (
     <div className={`aura-icons ${target}`}>
       {stealthed && (
-        <span className="aura-icon buff" title="Stealth">
+        <span className="aura-icon buff" tabIndex={0}>
           <img src={iconUrl('ability_stealth')} alt="Stealth" />
+          <AuraTip name="Stealth" lines={['Stealthed. Openers like Cheap Shot, Ambush and Garrote can be used.']} />
         </span>
       )}
       {poised && (
-        <span className="aura-icon buff" title={`Poised · out of combat at max energy: your next ability costs ${sim.poisedDiscount} less energy`}>
+        <span className="aura-icon buff" tabIndex={0}>
           <img src={iconUrl('ability_rogue_fleetfooted')} alt="Poised" />
+          <AuraTip name="Poised" lines={[`Out of combat at maximum energy: your next ability costs ${sim.poisedDiscount} less energy.`]} />
         </span>
       )}
       {active.map((a) => {
         const icon = ABILITY_BY_ID[a.sourceAbility]?.icon;
         const left = a.end - playhead;
         return (
-          <span key={a.key} className={`aura-icon ${a.category} ${target === 'target' ? 'debuff' : 'buff'}`} title={`${a.name}${a.dr ? ` (${DR_LABEL[a.dr]})` : ''} · ${(left / 10).toFixed(1)}s left`}>
+          <span key={a.key} className={`aura-icon ${a.category} ${target === 'target' ? 'debuff' : 'buff'}`} tabIndex={0}>
+            <AuraTip
+              name={a.name}
+              left={left}
+              lines={[
+                ...(ABILITY_BY_ID[a.sourceAbility] && ABILITY_BY_ID[a.sourceAbility].name !== a.name ? [`From ${ABILITY_BY_ID[a.sourceAbility].name}`] : []),
+                ...(a.dr ? [`Diminishing returns: ${DR_LABEL[a.dr]}`] : []),
+              ]}
+            />
             {icon ? <img src={iconUrl(icon)} alt={a.name} /> : <b>{a.name.slice(0, 2)}</b>}
             {a.dr ? <em className="aura-dr">{['', '½', '¼', '✕'][a.dr]}</em> : null}
             <small className={left < 50 ? 'low' : ''}>{timer(left)}</small>
@@ -68,6 +91,11 @@ export function UnitFrames({ sim, playhead, enemyClass, onEnemyClass }: { sim: S
   return (
     <div className="unit-frames">
       <div className="wf-wrap">
+        <span className="cps big" aria-label={`${cp} combo points`}>
+          {Array.from({ length: 5 }, (_, i) => (
+            <i key={i} className={i < cp ? 'on' : ''} />
+          ))}
+        </span>
         <div className="wf player">
           <div className="wf-portrait">
             <img src={`${import.meta.env.BASE_URL}portraits/rogue.jpg`} alt="" />
@@ -101,13 +129,6 @@ export function UnitFrames({ sim, playhead, enemyClass, onEnemyClass }: { sim: S
               <span className="wf-mid">{energy} / {sim.maxEnergy}</span>
             </div>
           </div>
-        </div>
-        <div className="wf-under">
-          <span className="cps" aria-label={`${cp} combo points`}>
-            {Array.from({ length: 5 }, (_, i) => (
-              <i key={i} className={i < cp ? 'on' : ''} />
-            ))}
-          </span>
         </div>
         <AuraIcons sim={sim} playhead={playhead} target="self" />
       </div>

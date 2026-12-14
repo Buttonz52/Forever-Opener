@@ -26,12 +26,18 @@ export function AuraIcons({ sim, playhead, target }: { sim: SimResult; playhead:
   const t = Math.min(sim.length, Math.max(0, Math.floor(playhead)));
   const active = sim.auras.filter((a) => a.target === target && playhead >= a.start && playhead < a.end);
   const stealthed = target === 'self' && sim.stealth[t];
-  if (!active.length && !stealthed) return null;
+  const poised = target === 'self' && sim.poised[t];
+  if (!active.length && !stealthed && !poised) return null;
   return (
     <div className={`aura-icons ${target}`}>
       {stealthed && (
         <span className="aura-icon buff" title="Stealth">
           <img src={iconUrl('ability_stealth')} alt="Stealth" />
+        </span>
+      )}
+      {poised && (
+        <span className="aura-icon buff" title={`Poised · out of combat at max energy: your next ability costs ${sim.poisedDiscount} less energy`}>
+          <img src={iconUrl('ability_rogue_fleetfooted')} alt="Poised" />
         </span>
       )}
       {active.map((a) => {
@@ -102,7 +108,6 @@ export function UnitFrames({ sim, playhead, enemyClass, onEnemyClass }: { sim: S
               <i key={i} className={i < cp ? 'on' : ''} />
             ))}
           </span>
-          <span className="wf-status">{[sim.stealth[t] && 'stealthed', sim.poised[t] && 'Poised'].filter(Boolean).join(' · ')}</span>
         </div>
         <AuraIcons sim={sim} playhead={playhead} target="self" />
       </div>

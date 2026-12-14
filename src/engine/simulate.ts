@@ -312,7 +312,7 @@ export function simulate(plan: PlanItem[], rc: ResolvedConfig, opts: SimOptions 
     combat[i] = inCombatAt(i);
     poisedUp[i] = !combat[i] && energy[i] >= rc.maxEnergy - EPS;
   }
-  return { casts, auras, energy, comboPoints, stealth, combat, poised: poisedUp, length, maxEnergy: rc.maxEnergy };
+  return { casts, auras, energy, comboPoints, stealth, combat, poised: poisedUp, poisedDiscount: rc.poisedDiscount, length, maxEnergy: rc.maxEnergy };
 }
 
 /** Where would this ability land if dropped at `requestedAt`? Used for the drag preview. */

@@ -170,6 +170,8 @@ export interface SimResult {
   combat: boolean[];
   /** Poised is up (out of combat, max energy) at each decisecond. */
   poised: boolean[];
+  /** Energy Poised takes off (10, more with Composure). */
+  poisedDiscount: number;
   length: number;
   maxEnergy: number;
 }

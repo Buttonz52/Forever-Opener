@@ -2,6 +2,22 @@ import { DR_LABEL } from './Timeline';
 import type { SimResult } from '../engine/types';
 import { RACE_BY_ID } from '../data/races';
 import { ABILITY_BY_ID, iconUrl } from '../data/abilities';
+import { CLASSES, CLASS_BY_ID, classIcon } from '../data/classes';
+
+/** Choose the enemy's class; saved with the opener. */
+export function EnemyClassSelect({ value, onChange, id = 'enemy-class' }: { value?: string; onChange: (v: string | undefined) => void; id?: string }) {
+  return (
+    <label className="enemy-select" htmlFor={id}>
+      <span>Enemy class</span>
+      <select id={id} className="input" value={value ?? ''} onChange={(e) => onChange(e.target.value || undefined)}>
+        <option value="">Unknown</option>
+        {CLASSES.map((c) => (
+          <option key={c.id} value={c.id}>{c.name}</option>
+        ))}
+      </select>
+    </label>
+  );
+}
 
 /** In-game style timer: one decimal under 10 s, whole seconds above. */
 const timer = (ds: number) => (ds < 100 ? (ds / 10).toFixed(1) : `${Math.ceil(ds / 10)}s`);
@@ -38,7 +54,8 @@ export function AuraIcons({ sim, playhead, target }: { sim: SimResult; playhead:
 export const combatStatus = (sim: SimResult, t: number) =>
   (sim.stealth[t] ? 'stealthed' : sim.combat[t] ? 'in combat' : 'out of combat') + (sim.poised[t] ? ' · Poised' : '');
 
-export function UnitFrames({ sim, playhead, race }: { sim: SimResult; playhead: number; race: string }) {
+export function UnitFrames({ sim, playhead, race, enemyClass, onEnemyClass }: { sim: SimResult; playhead: number; race: string; enemyClass?: string; onEnemyClass: (v: string | undefined) => void }) {
+  const enemy = enemyClass ? CLASS_BY_ID[enemyClass] : undefined;
   const t = Math.min(sim.length, Math.max(0, Math.floor(playhead)));
   const energy = Math.round(sim.energy[t] ?? 0);
   const cp = sim.comboPoints[t] ?? 0;
@@ -75,9 +92,10 @@ export function UnitFrames({ sim, playhead, race }: { sim: SimResult; playhead: 
       </div>
 
       <div className="wf-wrap">
+        <EnemyClassSelect value={enemyClass} onChange={onEnemyClass} />
         <div className="wf target">
           <div className="wf-plate">
-            <div className="wf-name">Target</div>
+            <div className="wf-name" style={enemy ? { color: enemy.color } : undefined}>{enemy ? enemy.name : 'Target'}</div>
             <div className="wf-bar hp">
               <div style={{ width: '100%' }} />
               <span className="wf-left">100%</span>
@@ -85,7 +103,7 @@ export function UnitFrames({ sim, playhead, race }: { sim: SimResult; playhead: 
             <div className="wf-bar empty" />
           </div>
           <div className="wf-portrait enemy">
-            <span aria-hidden="true">?</span>
+            {enemy ? <img src={classIcon(enemy.id)} alt={enemy.name} /> : <span aria-hidden="true">?</span>}
             <span className="wf-level">60</span>
           </div>
         </div>

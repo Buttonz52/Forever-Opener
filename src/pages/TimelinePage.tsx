@@ -40,7 +40,13 @@ export function TimelinePage({ app, resolved }: { app: App; resolved: ResolvedCo
           </button>
         </div>
 
-        <UnitFrames sim={sim} playhead={playhead} race={state.config.race} />
+        <UnitFrames
+          sim={sim}
+          playhead={playhead}
+          race={state.config.race}
+          enemyClass={state.opener.enemyClass}
+          onEnemyClass={(v) => setState((s) => ({ ...s, opener: { ...s.opener, enemyClass: v } }))}
+        />
 
         <section className="panel timeline-panel" onContextMenu={(e) => e.preventDefault()}>
           <div className="controls">

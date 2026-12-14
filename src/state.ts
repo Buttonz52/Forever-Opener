@@ -5,6 +5,8 @@ import type { PlanItem } from './engine/types';
 export interface Opener {
   name: string;
   plan: PlanItem[];
+  /** The class you are planning against (warrior, mage, …); shown on the target frame. */
+  enemyClass?: string;
 }
 
 export interface SavedTalents {

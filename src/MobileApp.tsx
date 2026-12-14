@@ -1,4 +1,5 @@
-import { AuraIcons, combatStatus } from './components/UnitFrames';
+import { AuraIcons, EnemyClassSelect, combatStatus } from './components/UnitFrames';
+import { classIcon } from './data/classes';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { ResolvedConfig } from './engine/config';
 import type { Ability } from './engine/types';
@@ -136,7 +137,10 @@ function MobileTimeline({ app, resolved }: { app: App; resolved: ResolvedConfig 
             <AuraIcons sim={sim} playhead={playhead} target="self" />
           </div>
           <div className="m-unit">
-            <div className="m-label">Target</div>
+            <div className="m-target-head">
+              {app.state.opener.enemyClass && <img className="m-class" src={classIcon(app.state.opener.enemyClass)} alt="" />}
+              <EnemyClassSelect id="m-enemy-class" value={app.state.opener.enemyClass} onChange={(v) => app.setState((s) => ({ ...s, opener: { ...s.opener, enemyClass: v } }))} />
+            </div>
             <AuraIcons sim={sim} playhead={playhead} target="target" />
             {!active.some((a) => a.target === 'target') && <span className="muted small">No effects</span>}
           </div>

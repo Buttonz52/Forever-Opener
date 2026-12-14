@@ -596,10 +596,19 @@ describe('chance-based talents count only when guaranteed', () => {
     const r = simulate([p('sinister-strike', 0), p('cold-blood', 1), p('eviscerate', 1)], fastT({ 'seal-fate': 3, 'cold-blood': 1 }));
     expect(r.casts[2].cpAfter).toBe(0);
   });
-  it('Boot Knife below 5/5 gives no combo points and no finisher discount', () => {
-    const r = simulate([p('shank', 0), p('sinister-strike', 1), p('eviscerate', 2)], fastT({ 'boot-knife': 4 }));
+  it('Boot Knife at 1/5 gives the finisher discount but no combo points', () => {
+    const r = simulate([p('shank', 0), p('sinister-strike', 1), p('eviscerate', 2)], fastT({ 'boot-knife': 1 }));
     expect(r.casts[0].cpAfter).toBe(0);
-    expect(r.casts[2].energyBefore - r.casts[2].energyAfter).toBe(35);
-    expect(r.auras.some((a) => a.auraId === 'boot-knife')).toBe(false);
+    expect(r.casts[2].energyBefore - r.casts[2].energyAfter).toBe(25);
+    expect(r.auras.some((a) => a.auraId === 'boot-knife')).toBe(true);
+  });
+  it('Boot Knife at 5/5 also gives 2 combo points', () => {
+    const r = simulate([p('shank', 0)], fastT({ 'boot-knife': 5 }));
+    expect(r.casts[0].cpAfter).toBe(2);
+  });
+  it('Initiative only adds its combo point at 3/3', () => {
+    const t = (n: number) => ({ ...real({ talents: { initiative: n } }), poised: false });
+    expect(simulate([p('cheap-shot', 0)], t(2)).casts[0].cpAfter).toBe(2);
+    expect(simulate([p('cheap-shot', 0)], t(3)).casts[0].cpAfter).toBe(3);
   });
 });

@@ -73,14 +73,13 @@ const EFFECTS: Record<string, { modifiers: (n: number) => Modifier[]; note?: str
   preparation: { modifiers: () => [{ type: 'unlock', ability: 'preparation' }] },
   hemorrhage: { modifiers: () => [{ type: 'unlock', ability: 'hemorrhage' }] },
   'boot-knife': {
-    modifiers: (n) =>
-      n < 5
-        ? []
-        : [
-            { type: 'comboPoints', ability: 'shank', delta: 2 },
-            { type: 'addAura', ability: 'shank', aura: { id: 'boot-knife', name: 'Boot Knife', target: 'self', category: 'buff', duration: 10, costDelta: -10, costAffects: 'finishers', consumedOnUse: true, note: 'Next finisher within 10 sec' } },
-          ],
-    note: 'Only counted at 5/5, when it is guaranteed.',
+    modifiers: (n) => [
+      // the finisher discount applies at any rank
+      { type: 'addAura', ability: 'shank', aura: { id: 'boot-knife', name: 'Boot Knife', target: 'self', category: 'buff', duration: 10, costDelta: -10, costAffects: 'finishers', consumedOnUse: true, note: 'Next finisher within 10 sec' } },
+      // the 2 combo points are a 20% chance per rank, so only counted at 5/5
+      ...(n < 5 ? [] : [{ type: 'comboPoints' as const, ability: 'shank', delta: 2 }]),
+    ],
+    note: 'The next-finisher discount applies at any rank; the 2 combo points only at 5/5, when they are guaranteed.',
   },
   'death-mark': { modifiers: () => [{ type: 'unlock', ability: 'death-mark' }] },
 };

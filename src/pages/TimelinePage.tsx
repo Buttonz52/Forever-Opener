@@ -1,4 +1,5 @@
-import { upsert } from '../state';
+import { DEFAULT_KEYBINDS, upsert } from '../state';
+import { useTimelineKeys } from './useTimelineKeys';
 import type { ResolvedConfig } from '../engine/config';
 import { SavedPanel } from '../components/SavedPanel';
 import { AbilityTray } from '../components/AbilityTray';
@@ -14,10 +15,12 @@ export function TimelinePage({ app, resolved }: { app: App; resolved: ResolvedCo
     selected, setSelected, notice, setNotice, onDrop, onAppend, remove, nudge, problems, sel, selAb, stunCoverage, lastCast,
     copied, copyShare, togglePlay, restart, seek, clear,
   } = m;
+  useTimelineKeys(app, m, resolved);
+  const keyOf = Object.fromEntries(Object.entries({ ...DEFAULT_KEYBINDS, ...state.keybinds }).map(([k, id]) => [id, k]));
 
   return (
     <main className="timeline-page">
-      <AbilityTray resolved={resolved} setDrag={setDrag} onAppend={(id) => onAppend(id)} />
+      <AbilityTray resolved={resolved} setDrag={setDrag} onAppend={(id) => onAppend(id)} keyOf={keyOf} />
       <div className="content">
         <div className="opener-bar">
           <label className="sr-only" htmlFor="opener-name">Opener name</label>
@@ -34,6 +37,12 @@ export function TimelinePage({ app, resolved }: { app: App; resolved: ResolvedCo
             onClick={copyShare}
           >
             {copied ? 'Link copied' : 'Share link'}
+          </button>
+          <button type="button" className="btn-icon" onClick={() => { if (app.undo()) setSelected(null); }} disabled={!app.canUndo} aria-label="Undo" title="Undo (Ctrl+Z)">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M6 3L2.5 6.5 6 10" /><path d="M3 6.5h6.5a4 4 0 0 1 0 8H7" /></svg>
+          </button>
+          <button type="button" className="btn-icon" onClick={() => { if (app.redo()) setSelected(null); }} disabled={!app.canRedo} aria-label="Redo" title="Redo (Ctrl+Shift+Z)">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M10 3l3.5 3.5L10 10" /><path d="M13 6.5H6.5a4 4 0 0 0 0 8H9" /></svg>
           </button>
           <button type="button" className="btn ghost-btn" onClick={clear}>
             Clear
@@ -127,7 +136,22 @@ export function TimelinePage({ app, resolved }: { app: App; resolved: ResolvedCo
                 </div>
               </>
             ) : (
+              <>
               <p className="muted">Select a cast to inspect it. Drag casts to move them; right-click, shift-click, double-click or press Delete to remove.</p>
+              <details className="shortcuts">
+                <summary>Keyboard shortcuts</summary>
+                <dl>
+                  <dt>1–9, 0</dt><dd>Add the ability on that key after the last cast (keys show on the tray icons)</dd>
+                  <dt>Hover + 1–9, 0</dt><dd>Put the hovered tray ability on that key</dd>
+                  <dt>← / →</dt><dd>Move the selected cast 0.1 s (hold Shift for 1 s)</dd>
+                  <dt>Delete</dt><dd>Remove the selected cast</dd>
+                  <dt>Ctrl+Z</dt><dd>Undo</dd>
+                  <dt>Ctrl+Shift+Z / Ctrl+Y</dt><dd>Redo</dd>
+                  <dt>Space</dt><dd>Play / pause</dd>
+                  <dt>Esc</dt><dd>Deselect</dd>
+                </dl>
+              </details>
+              </>
             )}
           </section>
           <section className="panel summary">

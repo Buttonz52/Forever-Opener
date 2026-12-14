@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { DEFAULT_CONFIG, cleanConfig, type AdvancedSettings, type PlayerConfig } from './engine/config';
 import type { PlanItem } from './engine/types';
 import { EXAMPLE_OPENER, EXAMPLE_TALENTS } from './data/exampleOpeners';
@@ -27,7 +27,18 @@ export interface AppState {
   saved: Opener[];
   savedTalents: SavedTalents[];
   savedSettings: SavedSettings[];
+  /** Number keys (1–9, 0) → ability id, for adding abilities from the keyboard. */
+  keybinds?: Record<string, string>;
 }
+
+export const DEFAULT_KEYBINDS: Record<string, string> = {
+  '1': 'cheap-shot', '2': 'hemorrhage', '3': 'sinister-strike', '4': 'kidney-shot', '5': 'eviscerate',
+  '6': 'garrote', '7': 'ambush', '8': 'premeditation', '9': 'vanish', '0': 'blind',
+};
+
+/** The part of an opener that undo/redo restores (renaming isn't an undo step). */
+type Snapshot = Pick<Opener, 'plan' | 'enemyClass'>;
+const HISTORY_LIMIT = 100;
 
 const KEY = 'opener-forge:v1';
 
@@ -89,9 +100,41 @@ export function useAppState() {
     localStorage.setItem(KEY, JSON.stringify(state));
   }, [state]);
 
+  // undo / redo of timeline edits (casts and enemy class)
+  const hist = useRef<{ past: Snapshot[]; future: Snapshot[]; prev: Snapshot; restoring: boolean }>({
+    past: [], future: [], prev: { plan: state.opener.plan, enemyClass: state.opener.enemyClass }, restoring: false,
+  });
+  const [, bump] = useState(0);
+  useEffect(() => {
+    const h = hist.current;
+    const cur = { plan: state.opener.plan, enemyClass: state.opener.enemyClass };
+    if (cur.plan === h.prev.plan && cur.enemyClass === h.prev.enemyClass) return;
+    if (!h.restoring) {
+      h.past.push(h.prev);
+      if (h.past.length > HISTORY_LIMIT) h.past.shift();
+      h.future = [];
+    }
+    h.restoring = false;
+    h.prev = cur;
+    bump((n) => n + 1);
+  }, [state.opener.plan, state.opener.enemyClass]);
+  const restore = (from: 'past' | 'future') => {
+    const h = hist.current;
+    const snap = h[from].pop();
+    if (!snap) return false;
+    (from === 'past' ? h.future : h.past).push(h.prev);
+    h.restoring = true;
+    setState((s) => ({ ...s, opener: { ...s.opener, plan: snap.plan, enemyClass: snap.enemyClass } }));
+    return true;
+  };
+  const undo = useCallback(() => restore('past'), []);
+  const redo = useCallback(() => restore('future'), []);
+  const canUndo = hist.current.past.length > 0;
+  const canRedo = hist.current.future.length > 0;
+
   const setPlan = useCallback((fn: (p: PlanItem[]) => PlanItem[]) => setState((s) => ({ ...s, opener: { ...s.opener, plan: fn(s.opener.plan) } })), []);
   const setConfig = useCallback((fn: (c: PlayerConfig) => PlayerConfig) => setState((s) => ({ ...s, config: fn(s.config) })), []);
-  return { state, setState, setPlan, setConfig };
+  return { state, setState, setPlan, setConfig, undo, redo, canUndo, canRedo };
 }
 
 export function withoutTalents(c: PlayerConfig): AdvancedSettings {

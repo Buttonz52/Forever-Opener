@@ -71,6 +71,14 @@ h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: v
 .tray-item.locked { opacity: .45; cursor: not-allowed; }
 .tray-name { font-size: 11px; text-align: center; line-height: 1.2; }
 .tray-cost { font-size: 10px; color: var(--rogue); }
+.tray-item { position: relative; }
+.tray-key { position: absolute; top: 3px; left: 5px; z-index: 1; font-size: 11px; font-weight: 700; color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000, 1px 1px 0 #000; pointer-events: none; }
+.btn-icon:disabled, .m-icon-btn:disabled { opacity: .35; cursor: default; }
+.shortcuts { margin-top: 6px; font-size: 12px; }
+.shortcuts summary { cursor: pointer; color: var(--dim); }
+.shortcuts dl { display: grid; grid-template-columns: max-content 1fr; gap: 3px 12px; margin: 6px 0 0; }
+.shortcuts dt { font-family: ui-monospace, monospace; color: var(--text); }
+.shortcuts dd { margin: 0; color: var(--dim); }
 .icon { border-radius: 6px; border: 1px solid #000; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; object-fit: cover; }
 .icon-fallback { color: #0d0e12; font-weight: 700; }
 

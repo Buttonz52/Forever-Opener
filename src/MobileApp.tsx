@@ -58,6 +58,12 @@ export function MobileApp({ app, resolved, setViewMode }: { app: App; resolved: 
     <div className="m-app">
       <header className="m-header">
         <h1 className="m-brand">Forever Opener</h1>
+        <button type="button" className="m-icon-btn" aria-label="Undo" onClick={app.undo} disabled={!app.canUndo}>
+          <Icon size={18}><path d="M9 5L4 10l5 5" /><path d="M4 10h10a6 6 0 0 1 0 12h-3" /></Icon>
+        </button>
+        <button type="button" className="m-icon-btn" aria-label="Redo" onClick={app.redo} disabled={!app.canRedo}>
+          <Icon size={18}><path d="M15 5l5 5-5 5" /><path d="M20 10H10a6 6 0 0 0 0 12h3" /></Icon>
+        </button>
         <button type="button" className="m-icon-btn" aria-label="Save opener" onClick={saveOpener}>
           <Icon size={18}><path d="M5 3h11l3 3v15H5z" /><path d="M8 3v6h8" /></Icon>
         </button>

@@ -99,6 +99,8 @@ h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: v
 .wf-bar.energy > div { background: linear-gradient(#fff7a0, #ffe13a 55%, #c9a90f); }
 .wf-bar.energy { background: #2b2a14; }
 .wf-bar.empty { background: #1a1a1a; }
+.wf-bar.rage { background: #2b1010; } .wf-bar.rage > div { background: linear-gradient(#ff6b5a, #d21f1f 55%, #8e0e0e); }
+.wf-bar.mana { background: #0f1a2e; } .wf-bar.mana > div { background: linear-gradient(#6fa8ff, #1f5fd2 55%, #0e3a8e); }
 .wf-bar span { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; font: 700 12px/1 system-ui, sans-serif; color: #fff; font-variant-numeric: tabular-nums;
   -webkit-text-stroke: 0.6px #000; paint-order: stroke fill;
   text-shadow: 1px 0 0 #000, -1px 0 0 #000, 0 1px 0 #000, 0 -1px 0 #000, 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; }

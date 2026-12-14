@@ -100,7 +100,19 @@ export function UnitFrames({ sim, playhead, race, enemyClass, onEnemyClass }: { 
               <div style={{ width: '100%' }} />
               <span className="wf-left">100%</span>
             </div>
-            <div className="wf-bar empty" />
+            {enemy ? (
+              (() => {
+                const res = enemy.id === 'warrior' ? { kind: 'rage', value: 0 } : enemy.id === 'rogue' ? { kind: 'energy', value: 100 } : { kind: 'mana', value: 100 };
+                return (
+                  <div className={`wf-bar ${res.kind}`} title={`${res.value} / 100 ${res.kind}`}>
+                    <div style={{ width: `${res.value}%` }} />
+                    <span className="wf-mid">{res.value} / 100</span>
+                  </div>
+                );
+              })()
+            ) : (
+              <div className="wf-bar empty" />
+            )}
           </div>
           <div className="wf-portrait enemy">
             {enemy ? <img src={classIcon(enemy.id)} alt={enemy.name} /> : <span aria-hidden="true">?</span>}

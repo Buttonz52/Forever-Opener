@@ -56,7 +56,7 @@ export function MobileApp({ app, resolved, setViewMode }: { app: App; resolved: 
   return (
     <div className="m-app">
       <header className="m-header">
-        <h1 className="m-brand">Opener Forge</h1>
+        <h1 className="m-brand">Forever Opener</h1>
         <button type="button" className="m-icon-btn" aria-label="Save opener" onClick={saveOpener}>
           <Icon size={18}><path d="M5 3h11l3 3v15H5z" /><path d="M8 3v6h8" /></Icon>
         </button>

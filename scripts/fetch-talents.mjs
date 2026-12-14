@@ -11,7 +11,7 @@ const URL_ = 'https://nether.wowhead.com/data/talents-classic?dataEnv=16&locale=
 // Calculator links list the trees in this order.
 const TREES = { assassination: 182, combat: 181, subtlety: 183 };
 
-const res = await fetch(URL_, { headers: { 'User-Agent': 'opener-forge-data-script' } });
+const res = await fetch(URL_, { headers: { 'User-Agent': 'forever-opener-data-script' } });
 if (!res.ok) throw new Error(`HTTP ${res.status}`);
 const text = await res.text();
 const marker = 'WH.setPageData("wow.talentCalcClassic.classicplus.data",';

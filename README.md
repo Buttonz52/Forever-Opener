@@ -1,4 +1,4 @@
-# Opener Forge
+# Forever Opener
 
 Plan rogue PvP opener combos for **World of Warcraft: Forever**.
 
@@ -39,7 +39,7 @@ All the logic lives in `src/engine/` and is unit-tested.
 
 Every push runs the tests and publishes the build to the `gh-pages` branch:
 
-- `main` → `https://<user>.github.io/opener-forge/`
-- other branches → `https://<user>.github.io/opener-forge/preview/<branch>/`
+- `main` → `https://<user>.github.io/Forever-Opener/`
+- other branches → `https://<user>.github.io/Forever-Opener/preview/<branch>/`
 
 One-time setup: **Settings → Pages → Source: Deploy from a branch → `gh-pages` / root**.

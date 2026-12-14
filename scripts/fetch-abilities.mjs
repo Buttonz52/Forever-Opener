@@ -17,7 +17,7 @@ export const SPELLS = {
   'blood-fury': 20572, berserking: 20554, eureka: 1259812, 'elunes-light': 1259799,
 };
 
-const UA = 'opener-forge data script';
+const UA = 'forever-opener data script';
 const env = process.env.WH_ENV ?? 'forever';
 
 async function tooltip(id) {

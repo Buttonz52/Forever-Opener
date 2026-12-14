@@ -1,7 +1,7 @@
 name: Test & deploy
 
-# main      → https://<user>.github.io/opener-forge/
-# any other → https://<user>.github.io/opener-forge/preview/<branch>/
+# main      → https://<user>.github.io/Forever-Opener/
+# any other → https://<user>.github.io/Forever-Opener/preview/<branch>/
 on:
   push:
     branches: ['**']

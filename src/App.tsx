@@ -47,7 +47,7 @@ export default function App() {
     <TooltipProvider resolved={resolved}>
       <div className="app">
         <header className="topbar">
-          <div className="brand">Opener Forge</div>
+          <div className="brand">Forever Opener</div>
           <nav className="tabs" aria-label="Pages">
             {PAGES.map((p) => (
               <a key={p.id} href={`#/${p.id}`} className={page === p.id ? 'active' : ''} aria-current={page === p.id ? 'page' : undefined}>

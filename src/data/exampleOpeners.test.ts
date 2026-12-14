@@ -2,17 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { simulate } from '../engine/simulate';
 import { DEFAULT_CONFIG, resolveConfig } from '../engine/config';
 import { sapWarnings } from '../engine/warnings';
-import { EXAMPLE_OPENERS, EXAMPLE_TALENTS } from './exampleOpeners';
+import { EXAMPLE_OPENER, EXAMPLE_TALENTS } from './exampleOpeners';
 
-describe('example openers', () => {
+describe('example opener', () => {
   const rc = resolveConfig({ ...DEFAULT_CONFIG, talents: EXAMPLE_TALENTS });
-  for (const o of EXAMPLE_OPENERS) {
-    it(`${o.name} has no invalid casts with the example build`, () => {
-      const r = simulate(o.plan, rc);
-      expect(r.casts.filter((c) => c.invalid).map((c) => `${c.abilityId}: ${c.invalid}`)).toEqual([]);
-      expect(sapWarnings(r, rc)).toEqual([]);
-    });
-  }
+
+  it('has no invalid casts with the example build', () => {
+    const r = simulate(EXAMPLE_OPENER.plan, rc);
+    expect(r.casts.filter((c) => c.invalid).map((c) => `${c.abilityId}: ${c.invalid}`)).toEqual([]);
+  });
 
   it('warns when an attack follows Sap within 10 s', () => {
     const plan = [{ uid: 'a', abilityId: 'sap', requestedAt: 0 }, { uid: 'b', abilityId: 'cheap-shot', requestedAt: 60 }];

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { DEFAULT_CONFIG, cleanConfig, type AdvancedSettings, type PlayerConfig } from './engine/config';
 import type { PlanItem } from './engine/types';
+import { EXAMPLE_OPENER, EXAMPLE_TALENTS } from './data/exampleOpeners';
 
 export interface Opener {
   name: string;
@@ -30,18 +31,14 @@ export interface AppState {
 
 const KEY = 'opener-forge:v1';
 
-const EXAMPLE: Opener = {
-  name: 'Cheap Shot → Kidney',
-  plan: [
-    { uid: 'ex1', abilityId: 'cheap-shot', requestedAt: 0 },
-    { uid: 'ex2', abilityId: 'sinister-strike', requestedAt: 10 },
-    { uid: 'ex3', abilityId: 'kidney-shot', requestedAt: 30 },
-    { uid: 'ex4', abilityId: 'sinister-strike', requestedAt: 75 },
-    { uid: 'ex5', abilityId: 'eviscerate', requestedAt: 110 },
-  ],
+/** First time the app opens: the example opener on the timeline and in Saved openers, with the talent build it was made for. */
+const initial: AppState = {
+  opener: structuredClone(EXAMPLE_OPENER),
+  config: { ...DEFAULT_CONFIG, talents: { ...EXAMPLE_TALENTS } },
+  saved: [structuredClone(EXAMPLE_OPENER)],
+  savedTalents: [{ name: 'Example build (16/5/30)', talents: { ...EXAMPLE_TALENTS } }],
+  savedSettings: [],
 };
-
-const initial: AppState = { opener: EXAMPLE, config: DEFAULT_CONFIG, saved: [], savedTalents: [], savedSettings: [] };
 
 function fromHash(): Partial<AppState> | null {
   const m = location.hash.match(/[#&]share=([^&]+)/);
@@ -74,6 +71,8 @@ function load(): AppState {
       stored = {
         ...initial,
         ...s,
+        saved: s.saved ?? [],
+        savedTalents: s.savedTalents ?? [],
         config: cleanConfig(s.config),
         savedSettings: (s.savedSettings ?? []).map((x) => ({ ...x, settings: withoutTalents(cleanConfig({ ...x.settings, talents: {} })) })),
       };

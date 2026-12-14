@@ -9,8 +9,6 @@ import { Timeline } from './components/Timeline';
 import { AbilityIcon } from './components/AbilityIcon';
 import { GROUPS } from './components/AbilityTray';
 import { SavedPanel } from './components/SavedPanel';
-import { ExamplesPanel } from './components/ExamplesPanel';
-import { EXAMPLE_TALENTS } from './data/exampleOpeners';
 import { useTooltip } from './components/Tooltip';
 import { TalentsPage } from './pages/TalentsPage';
 import { AdvancedPage } from './pages/AdvancedPage';
@@ -95,11 +93,6 @@ export function MobileApp({ app, resolved, setViewMode }: { app: App; resolved: 
             onSave={(name) => setState((s) => ({ ...s, opener: { ...s.opener, name }, saved: upsert(s.saved, structuredClone({ ...s.opener, name })) }))}
             onLoad={(o) => { setState((s) => ({ ...s, opener: structuredClone(o) })); flash(`Loaded “${o.name}”`); }}
             onDelete={(name) => setState((s) => ({ ...s, saved: s.saved.filter((o) => o.name !== name) }))}
-          />
-          <ExamplesPanel
-            talents={state.config.talents}
-            onLoad={(o) => { setState((s) => ({ ...s, opener: { name: o.name, plan: structuredClone(o.plan), enemyClass: s.opener.enemyClass } })); flash(`Loaded “${o.name}”`); }}
-            onUseTalents={() => { setState((s) => ({ ...s, config: { ...s.config, talents: { ...EXAMPLE_TALENTS } } })); flash('Talents set to the example build'); }}
           />
           <p className="muted small">Talent builds and settings are saved on the Talents and Advanced tabs. Saves live in this browser; use a share link to move an opener to another device.</p>
           <button type="button" className="btn ghost-btn" onClick={() => setViewMode('desktop')}>Switch to desktop view</button>

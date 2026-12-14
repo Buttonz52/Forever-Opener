@@ -1,6 +1,8 @@
 import { upsert } from '../state';
 import type { ResolvedConfig } from '../engine/config';
 import { SavedPanel } from '../components/SavedPanel';
+import { ExamplesPanel } from '../components/ExamplesPanel';
+import { EXAMPLE_TALENTS } from '../data/exampleOpeners';
 import { AbilityTray } from '../components/AbilityTray';
 import { Timeline } from '../components/Timeline';
 import { Overview } from '../components/Overview';
@@ -156,6 +158,11 @@ export function TimelinePage({ app, resolved }: { app: App; resolved: ResolvedCo
             onSave={(name) => setState((s) => ({ ...s, opener: { ...s.opener, name }, saved: upsert(s.saved, structuredClone({ ...s.opener, name })) }))}
             onLoad={(o) => { setState((s) => ({ ...s, opener: structuredClone(o) })); setSelected(null); setNotice(null); }}
             onDelete={(name) => setState((s) => ({ ...s, saved: s.saved.filter((o) => o.name !== name) }))}
+          />
+          <ExamplesPanel
+            talents={state.config.talents}
+            onLoad={(o) => { setState((s) => ({ ...s, opener: { name: o.name, plan: structuredClone(o.plan), enemyClass: s.opener.enemyClass } })); setSelected(null); setNotice(null); }}
+            onUseTalents={() => setState((s) => ({ ...s, config: { ...s.config, talents: { ...EXAMPLE_TALENTS } } }))}
           />
         </div>
       </div>

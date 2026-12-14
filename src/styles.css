@@ -279,7 +279,7 @@ dd { margin: 0; }
 .saved-list { list-style: none; margin: 0; padding: 0; }
 .saved-list li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid #1d2028; }
 .saved-name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.saved-list .link-btn { margin-left: 0; }
+.saved-list .link-btn, .examples .link-btn { margin-left: 0; color: var(--rogue); }
 .fixed-stat { display: flex; justify-content: space-between; padding: 8px 0; border-top: 1px solid #1d2028; }
 .fixed-stat span:last-child { font-variant-numeric: tabular-nums; }
 

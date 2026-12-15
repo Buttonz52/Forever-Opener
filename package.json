@@ -1,6 +1,6 @@
 {
   "name": "forever-opener",
-  "version": "0.1.0",
+  "version": "0.1.0-alpha",
   "description": "Plan rogue PvP opener combos for World of Warcraft: Forever",
   "scripts": {
     "dev": "vite --host",

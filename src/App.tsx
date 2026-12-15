@@ -67,6 +67,7 @@ export default function App() {
         {page === 'advanced' && <AdvancedPage app={app} resolved={resolved} />}
         <footer className="footer">
           Ability and talent data (costs, cooldowns, durations, talent trees and tooltips) come from Wowhead's WoW Forever data.
+          <div style={{ marginTop: 6 }}>© 2026 Forever Opener. All rights reserved. World of Warcraft is a trademark of Blizzard Entertainment; this fan-made tool is not affiliated with Blizzard or Wowhead.</div>
           <div style={{ marginTop: 6 }}>
             <button type="button" className="link-btn" style={{ margin: 0 }} onClick={() => view.setMode('mobile')}>Switch to phone layout</button>
             {view.mode !== 'auto' && (

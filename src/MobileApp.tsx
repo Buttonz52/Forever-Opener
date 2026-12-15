@@ -104,6 +104,7 @@ export function MobileApp({ app, resolved, setViewMode }: { app: App; resolved: 
           />
           <div className="m-support"><SupportLink /></div>
           <p className="muted small">Talent builds and settings are saved on the Talents and Advanced tabs. Saves live in this browser; use a share link to move an opener to another device.</p>
+          <p className="muted small">© 2026 Forever Opener. All rights reserved. World of Warcraft is a trademark of Blizzard Entertainment; this fan-made tool is not affiliated with Blizzard or Wowhead.</p>
           <button type="button" className="btn ghost-btn" onClick={() => setViewMode('desktop')}>Switch to desktop view</button>
         </div>
       )}

@@ -44,3 +44,9 @@ Every push runs the tests and publishes the build to the `gh-pages` branch:
 - other branches → `https://<user>.github.io/Forever-Opener/preview/<branch>/`
 
 One-time setup: **Settings → Pages → Source: Deploy from a branch → `gh-pages` / root**.
+
+## License
+
+Copyright (c) 2026 Buttonz52. **All rights reserved.** The source is public for viewing only; copying, modifying, redistributing or hosting it requires written permission. See [LICENSE](LICENSE).
+
+World of Warcraft and WoW: Forever names, icons and game data belong to Blizzard Entertainment; tooltip and talent data come from Wowhead. Forever Opener is a fan-made tool, not affiliated with or endorsed by Blizzard or Wowhead.

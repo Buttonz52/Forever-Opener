@@ -59,7 +59,7 @@ export function MobileApp({ app, resolved, setViewMode }: { app: App; resolved: 
     <div className="m-app">
       <header className="m-header">
         <h1 className="m-brand">Forever Opener</h1>
-        <SupportLink compact />
+        <SupportLink compact short />
         <button type="button" className="m-icon-btn" aria-label="Undo" onClick={app.undo} disabled={!app.canUndo}>
           <Icon size={18}><path d="M9 5L4 10l5 5" /><path d="M4 10h10a6 6 0 0 1 0 12h-3" /></Icon>
         </button>

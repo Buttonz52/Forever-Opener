@@ -89,6 +89,8 @@ h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: v
 .kofi { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; background: #29abe0; color: #fff; font-weight: 600; font-size: 13px; text-decoration: none; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
 .kofi:hover { background: #1f97c8; }
 .kofi.compact { padding: 5px 10px; font-size: 12px; gap: 5px; }
+.m-header .kofi { margin-right: auto; flex-shrink: 0; }
+.m-support { display: flex; justify-content: center; margin: 12px 0; }
 .wf-wrap { display: flex; flex-direction: column; gap: 6px; width: 380px; max-width: 100%; }
 .wf-wrap:last-child { align-items: flex-end; }
 .wf { position: relative; display: flex; align-items: center; height: 76px; width: 100%; }
@@ -402,3 +404,11 @@ dd { margin: 0; }
 
 .touch-only { display: none; }
 @media (hover: none) { .touch-only { display: inline; } .hover-only { display: none; } }
+@media (max-width: 380px) {
+  .m-header { gap: 6px; }
+  .m-header .kofi .kofi-text { display: none; }
+  .m-header .kofi.compact { padding: 6px 8px; }
+  .m-header { padding-left: 10px; padding-right: 10px; }
+  .m-brand { font-size: 15px; }
+  .m-header .m-icon-btn { width: 40px; height: 40px; }
+}

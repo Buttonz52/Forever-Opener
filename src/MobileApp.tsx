@@ -13,6 +13,7 @@ import { useTooltip } from './components/Tooltip';
 import { TalentsPage } from './pages/TalentsPage';
 import { AdvancedPage } from './pages/AdvancedPage';
 import { SPEEDS, fmt, useTimeline, type App, type TimelineModel } from './pages/useTimeline';
+import { SupportLink } from './components/SupportLink';
 import type { ViewMode } from './useIsMobile';
 
 type Tab = 'timeline' | 'talents' | 'advanced' | 'saved';
@@ -58,6 +59,7 @@ export function MobileApp({ app, resolved, setViewMode }: { app: App; resolved: 
     <div className="m-app">
       <header className="m-header">
         <h1 className="m-brand">Forever Opener</h1>
+        <SupportLink compact />
         <button type="button" className="m-icon-btn" aria-label="Undo" onClick={app.undo} disabled={!app.canUndo}>
           <Icon size={18}><path d="M9 5L4 10l5 5" /><path d="M4 10h10a6 6 0 0 1 0 12h-3" /></Icon>
         </button>
@@ -100,6 +102,7 @@ export function MobileApp({ app, resolved, setViewMode }: { app: App; resolved: 
             onLoad={(o) => { setState((s) => ({ ...s, opener: structuredClone(o) })); flash(`Loaded “${o.name}”`); }}
             onDelete={(name) => setState((s) => ({ ...s, saved: s.saved.filter((o) => o.name !== name) }))}
           />
+          <div className="m-support"><SupportLink /></div>
           <p className="muted small">Talent builds and settings are saved on the Talents and Advanced tabs. Saves live in this browser; use a share link to move an opener to another device.</p>
           <button type="button" className="btn ghost-btn" onClick={() => setViewMode('desktop')}>Switch to desktop view</button>
         </div>

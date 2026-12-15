@@ -8,6 +8,7 @@ import { AdvancedPage } from './pages/AdvancedPage';
 import { TooltipProvider } from './components/Tooltip';
 import { TREES, TREE_ORDER } from './data/talentTrees';
 import { MobileApp } from './MobileApp';
+import { SupportLink } from './components/SupportLink';
 import { useIsMobile } from './useIsMobile';
 
 type Page = 'timeline' | 'talents' | 'advanced';
@@ -56,6 +57,7 @@ export default function App() {
             ))}
           </nav>
           <div className="chips">
+            <SupportLink compact />
             <a className="chip" href="#/talents">Talents {split}</a>
             <a className="chip" href="#/advanced">{RACE_BY_ID[app.state.config.race]?.name} · {resolved.maxEnergy} energy</a>
           </div>

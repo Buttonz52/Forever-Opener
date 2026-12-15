@@ -1,7 +1,6 @@
 import { DR_LABEL } from './Timeline';
 import type { SimResult } from '../engine/types';
 import { ABILITY_BY_ID, iconUrl } from '../data/abilities';
-import { SupportLink } from './SupportLink';
 import { CLASSES, CLASS_BY_ID, classIcon } from '../data/classes';
 
 /** Choose the enemy's class; saved with the opener. */
@@ -139,7 +138,6 @@ export function UnitFrames({ sim, playhead, enemyClass, onEnemyClass }: { sim: S
         <AuraIcons sim={sim} playhead={playhead} target="self" />
       </div>
 
-      <div className="support-slot"><SupportLink /></div>
 
       <div className="wf-wrap">
         <EnemyClassSelect value={enemyClass} onChange={onEnemyClass} />

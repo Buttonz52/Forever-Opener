@@ -117,9 +117,8 @@ h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: v
 .wf-bar .wf-mid { left: 0; right: 0; justify-content: center; font-size: 13px; }
 .wf-under { display: flex; align-items: center; gap: 10px; padding-left: 82px; min-height: 12px; }
 .wf-wrap:last-child .wf-under { padding: 0 82px 0 0; }
-.wf-wrap:last-child .aura-icons { justify-content: flex-end; }
 .wf-wrap:first-child .aura-icons { padding-left: 82px; }
-.wf-wrap:last-child .aura-icons { padding-right: 82px; }
+.wf-wrap:last-child .aura-icons { align-self: stretch; padding: 0 82px 0 8px; }
 .wf-portrait.enemy img { width: 100%; height: 100%; border-radius: 50%; display: block; border: 2px solid #2a1c05; object-fit: cover; }
 .enemy-select { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
 .enemy-select select { padding: 4px 8px; font-size: 13px; }
@@ -132,7 +131,6 @@ h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: v
 .cps.big i.on { background: radial-gradient(circle at 35% 30%, #ffc49a, var(--orange) 55%, #b0441c); box-shadow: 0 0 8px #ff7a3c99; }
 .aura-icon { cursor: default; }
 .aura-tip { display: none; position: absolute; z-index: 40; top: calc(100% + 6px); left: 0; width: 240px; flex-direction: column; gap: 2px; background: rgba(8, 10, 20, .96); border: 1px solid #5b5440; border-radius: 6px; padding: 8px 10px; font-size: 12px; line-height: 1.4; box-shadow: 0 6px 24px #000a; pointer-events: none; text-align: left; }
-.aura-icons.target .aura-tip { left: auto; right: 0; }
 .aura-icon:hover .aura-tip, .aura-icon:focus .aura-tip { display: flex; }
 .aura-tip .tip-name { color: #fff; font-weight: 600; font-size: 13px; }
 .aura-tip-line { color: #ffd100; }

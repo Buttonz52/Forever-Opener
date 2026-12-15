@@ -2,6 +2,7 @@
 export const KOFI_URL = 'https://ko-fi.com/REPLACE_ME';
 
 export function SupportLink({ compact }: { compact?: boolean }) {
+  if (KOFI_URL.endsWith('REPLACE_ME')) return null; // hidden until the real page address is set
   return (
     <a className={`kofi ${compact ? 'compact' : ''}`} href={KOFI_URL} target="_blank" rel="noopener noreferrer" title="Support Forever Opener on Ko-fi">
       <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">

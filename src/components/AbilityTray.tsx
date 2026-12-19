@@ -10,9 +10,7 @@ export const GROUPS: { label: string; cats: AbilityCategory[] }[] = [
   { label: 'Builders', cats: ['builder'] },
   { label: 'Finishers', cats: ['finisher'] },
   { label: 'Utility', cats: ['utility'] },
-  { label: 'Cooldowns', cats: ['cooldown'] },
-  { label: 'Racials', cats: ['racial'] },
-  { label: 'Consumables', cats: ['consumable'] },
+  { label: 'Cooldowns', cats: ['cooldown', 'racial', 'consumable'] },
 ];
 
 interface Props {

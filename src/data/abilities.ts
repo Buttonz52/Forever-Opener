@@ -38,7 +38,7 @@ const BASE: Ability[] = [
     verified: false,
   },
   {
-    id: 'premeditation', name: 'Premeditation', icon: 'spell_shadow_possession', category: 'opener',
+    id: 'premeditation', name: 'Premeditation', icon: 'spell_shadow_possession', category: 'cooldown',
     cost: 0, cooldown: 60, onGcd: false, comboPoints: 2, comboPointsExpire: 20, requiresStealth: false, breaksStealth: false, requiresTalent: 'premeditation',
     tooltip: { range: '30 yd range', castTime: 'Instant', text: 'Requires Stealth. When used, adds 2 combo points to your target. You must add to or use those combo points within 10 sec or the combo points are lost.' },
     verified: false,

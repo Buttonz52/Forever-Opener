@@ -81,7 +81,7 @@ const BASE: Ability[] = [
     verified: false,
   },
   {
-    id: 'gouge', name: 'Gouge', icon: 'ability_gouge', category: 'builder',
+    id: 'gouge', name: 'Gouge', icon: 'ability_gouge', category: 'utility',
     cost: 45, cooldown: 10, onGcd: true, comboPoints: 1,
     auras: [{ id: 'gouge', name: 'Gouge', target: 'target', category: 'incapacitate', duration: 4, breaksOnDamage: true, drCategory: 'incapacitate', note: 'Breaks on damage' }],
     tooltip: { range: 'Melee Range', castTime: 'Instant', text: 'Causes damage, incapacitating the opponent for 4 sec. Any damage caused will revive the target. Awards 1 combo point.' },

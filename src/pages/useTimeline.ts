@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ResolvedConfig } from '../engine/config';
 import { simulate } from '../engine/simulate';
 import { sapWarnings } from '../engine/warnings';
+import { insertCast } from '../engine/edit';
 import type { CastResult, PlanItem } from '../engine/types';
 import { newUid, shareUrl, type useAppState } from '../state';
 import { ICON_PX, type DragPayload, type View } from '../components/Timeline';
@@ -96,7 +97,7 @@ export function useTimeline(app: App, resolved: ResolvedConfig) {
   const onDrop = (p: DragPayload, requestedAt: number) => {
     if (p.kind === 'new') {
       const uid = newUid();
-      const next = [...plan, { uid, abilityId: p.abilityId, requestedAt }];
+      const next = insertCast(plan, sim, resolved, { uid, abilityId: p.abilityId, requestedAt });
       setPlan(() => next);
       report(next, uid);
       setSelected(uid);

@@ -75,7 +75,7 @@ const BASE: Ability[] = [
     verified: false,
   },
   {
-    id: 'shank', name: 'Shank', icon: 'ability_theblackarrow', category: 'builder',
+    id: 'shank', name: 'Shank', icon: 'ability_theblackarrow', category: 'utility',
     cost: 5, cooldown: 10, onGcd: true, energyGain: 25,
     tooltip: { range: 'Melee Range', castTime: 'Instant', text: 'Instantly strike with your off-hand weapon, dealing 50% weapon damage and generating 25 Energy. Shank cannot Miss.' },
     verified: false,
@@ -146,7 +146,7 @@ const BASE: Ability[] = [
     verified: false,
   },
   {
-    id: 'blind', name: 'Blind', icon: 'spell_shadow_mindsteal', category: 'utility',
+    id: 'blind', name: 'Blind', icon: 'spell_shadow_mindsteal', category: 'cooldown',
     cost: 30, cooldown: 300, onGcd: true,
     auras: [{ id: 'blind', name: 'Blind', target: 'target', category: 'incapacitate', duration: 10, breaksOnDamage: true, drCategory: 'blind', note: 'Breaks on damage' }],
     tooltip: { range: '10 yd range', castTime: 'Instant', text: 'Blinds the target, causing it to wander disoriented for up to 10 sec. Any damage caused will remove the effect.' },
@@ -179,7 +179,7 @@ const BASE: Ability[] = [
     verified: false,
   },
   {
-    id: 'vanish', name: 'Vanish', icon: 'ability_vanish', category: 'utility',
+    id: 'vanish', name: 'Vanish', icon: 'ability_vanish', category: 'cooldown',
     cost: 0, cooldown: 300, onGcd: false, breaksStealth: false, entersStealth: true, leavesCombat: true,
     tooltip: { range: 'Self', castTime: 'Instant', text: 'Allows the rogue to vanish from sight, entering an improved stealth mode for 10 sec. Also breaks movement impairing effects.' },
     verified: false,

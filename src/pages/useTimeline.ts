@@ -102,7 +102,13 @@ export function useTimeline(app: App, resolved: ResolvedConfig) {
       report(next, uid);
       setSelected(uid);
     } else {
-      const next = plan.map((x) => (x.uid === p.uid ? { ...x, requestedAt } : x));
+      const moving = plan.find((x) => x.uid === p.uid);
+      if (!moving) return;
+      // keep its place in the plan order unless it lands on another cast
+      const swapped = insertCast(plan, sim, resolved, { ...moving, requestedAt });
+      const next = swapped.some((x) => x.uid !== p.uid && plan.find((y) => y.uid === x.uid)!.requestedAt !== x.requestedAt)
+        ? swapped
+        : plan.map((x) => (x.uid === p.uid ? { ...x, requestedAt } : x));
       setPlan(() => next);
       report(next, p.uid);
     }

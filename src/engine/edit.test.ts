@@ -31,4 +31,14 @@ describe('insertCast', () => {
     const next = insertCast(plan, simulate(plan, rc), rc, item('tt', 'thistle-tea', 1));
     expect(next.filter((x) => x.uid !== 'tt')).toEqual(plan);
   });
+
+  it('moving an existing GCD cast onto another takes its place and pushes that one later', () => {
+    // drag Kidney Shot (4 s… after 6 s) onto the first Hemorrhage
+    const next = insertCast(plan, simulate(plan, rc), rc, { ...plan[3], requestedAt: 12 });
+    const t = times(next);
+    expect(t.ks).toBe(1);
+    expect(t.h1).toBe(2);
+    expect(t.h2).toBe(3);
+    expect(next.filter((x) => x.uid === 'ks')).toHaveLength(1);
+  });
 });

@@ -276,6 +276,16 @@ export function Timeline(props: Props) {
     </>
   );
 
+  /** Combo point marks: every GCD cast that has or spends points, but off-GCD casts only when they change them
+   *  (Premeditation). When casts land at the same moment, only the last one's points are shown. */
+  const cpMarks = useMemo(() => {
+    const shown = sim.casts.filter((c) => {
+      if (c.invalid || (c.cpAfter === 0 && c.cpSpent === 0)) return false;
+      return resolved.abilities[c.abilityId]?.onGcd || c.cpAfter !== c.cpBefore || c.cpSpent > 0;
+    });
+    return shown.filter((c, i) => shown[i + 1]?.at !== c.at);
+  }, [sim, resolved]);
+
   return (
     <div className="timeline">
       <div className="lane-labels" aria-hidden="true">
@@ -353,14 +363,12 @@ export function Timeline(props: Props) {
         </div>
 
         <div className="lane cp-lane">
-          {sim.casts
-            .filter((c) => !c.invalid && (c.cpAfter > 0 || c.cpSpent > 0))
-            .map((c) => (
+          {cpMarks.map((c) => (
               <span key={c.uid} className="cp" style={{ left: pct(c.at), width: w(resolved.gcdDs) }} title={`${c.cpAfter} combo points`}>
                 {c.cpSpent > 0 ? <s>{'●'.repeat(c.cpSpent)}</s> : null}
                 {'●'.repeat(c.cpAfter)}
               </span>
-            ))}
+          ))}
         </div>
 
         <div className="lane energy-lane" style={{ height: 70 }}>

@@ -612,3 +612,22 @@ describe('chance-based talents count only when guaranteed', () => {
     expect(simulate([p('cheap-shot', 0)], t(3)).casts[0].cpAfter).toBe(3);
   });
 });
+
+describe('Thistle Tea', () => {
+  it('restores 100 energy instantly, off the global cooldown', () => {
+    // Cheap Shot 100 → 40, Sinister Strike right away is impossible; Thistle Tea at 0 refills it
+    const r = simulate([p('cheap-shot', 0), p('thistle-tea', 0), p('sinister-strike', 1)], cfg());
+    expect(r.casts[1].energyBefore).toBe(40);
+    expect(r.casts[1].energyAfter).toBe(100); // capped at max energy
+    expect(at(r, 2)).toBe(1); // Sinister Strike isn't held up by a GCD or energy
+    expect(r.casts[2].invalid).toBeUndefined();
+  });
+
+  it("doesn't break stealth or start combat, and has a 5-minute cooldown", () => {
+    const r = simulate([p('sinister-strike', 0), p('thistle-tea', 0.5), p('thistle-tea', 1)], cfg({ startStealthed: false }));
+    expect(at(r, 2)).toBe(300.5); // second one waits for the 5-minute cooldown
+    const s = simulate([p('thistle-tea', 0), p('cheap-shot', 1)], cfg());
+    expect(s.casts[1].invalid).toBeUndefined(); // still stealthed
+    expect(s.combat[5]).toBe(false); // drinking it doesn't start combat
+  });
+});

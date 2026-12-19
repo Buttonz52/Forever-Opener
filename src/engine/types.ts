@@ -39,7 +39,7 @@ export interface AuraSpec {
   drCategory?: string;
 }
 
-export type AbilityCategory = 'opener' | 'builder' | 'finisher' | 'utility' | 'cooldown' | 'racial';
+export type AbilityCategory = 'opener' | 'builder' | 'finisher' | 'utility' | 'cooldown' | 'racial' | 'consumable';
 
 export interface Ability {
   /** Advice from the planner, shown in the tooltip (e.g. Sap's 10-second rule). */

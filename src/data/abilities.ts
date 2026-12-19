@@ -213,6 +213,14 @@ const BASE: Ability[] = [
     tooltip: { castTime: 'Instant', text: 'When activated, this ability immediately finishes the cooldown on your other Rogue abilities.' },
     verified: false,
   },
+  // ── Consumables ──────────────────────────────────────────
+  {
+    id: 'thistle-tea', name: 'Thistle Tea', icon: 'inv_drink_milk_05', category: 'consumable',
+    cost: 0, cooldown: 300, onGcd: false, breaksStealth: false, entersCombat: false, energyGain: 100,
+    tooltip: { range: 'Self', castTime: 'Instant', text: 'Use: Instantly restores 100 energy. (5 Min Cooldown)' },
+    verified: false,
+  },
+
   // ── Racials (only usable by that race; all instant and off the GCD) ──
   {
     id: 'blood-fury', name: 'Blood Fury', icon: 'racial_orc_berserkerstrength', category: 'racial', requiresRace: 'orc',
